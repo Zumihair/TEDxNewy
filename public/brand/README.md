@@ -53,7 +53,7 @@ Referenced by absolute URL from sent mail, so keep names stable.
 | File | What it is | Displayed at |
 |---|---|---|
 | `x-mark.png` | Solid TED red X, official TEDx x outline, 2x | 91x88 (full signature) |
-| `x-mark-sm.png` | Same mark, 2x | 46x44 (reply signature) |
+| `x-mark-sm.png` | Same mark, 2x | unused since 2026-11-23 (reply signature has no X now); kept for older sent mail |
 | `banner.png` | Campaign banner, 1200x240 (logo, tagline, headline, button, geometric bands) | 600x120 full, 480x96 reply |
 | `icon-mail.png`, `icon-phone.png` | Small contact icons | 13x13 |
 | `logo.png`, `icon-web.png` | Old signature logo and web icon, kept in case anything still links to them | n/a |

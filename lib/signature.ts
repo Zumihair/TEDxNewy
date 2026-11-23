@@ -87,16 +87,14 @@ ${aoc}<div style="padding:8px 0 0 0">${iconRow(i, base, 20)}</div></td></tr>
 </table>`;
 }
 
-// Shorter signature for replies and forwards: small X, name and role, social icons, then a smaller banner.
-// No contact rows, since those already went out on the first email in the thread.
+// Shorter signature for replies and forwards: no X mark, everything flush left. Name and role, social icons,
+// then a smaller banner. No contact rows, since those already went out on the first email in the thread.
 export function signatureReplyHtml(i: SigInput, base = "https://tedxnewy.com.au"): string {
   const name = esc(i.name || "Your name");
   const role = esc(i.role || "Role");
-  const web = esc((i.web || "tedxnewy.com.au").replace(/^https?:\/\//i, ""));
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="480" style="width:480px;max-width:480px;border-collapse:collapse;${F};color:${INK}">
-<tr><td valign="top" width="58" style="width:58px;padding:0 12px 0 0;vertical-align:top"><a href="https://${web}" style="text-decoration:none"><img src="${base}/brand/sig/x-mark-sm.png" width="46" height="44" alt="TEDxNewy" style="display:block;border:0;width:46px;height:44px"></a></td>
-<td valign="top" style="vertical-align:top"><div style="${F};font-size:14px;line-height:18px;font-weight:700;color:${INK}">${name} <span style="color:${RED}">&nbsp;${role}</span></div>
+<tr><td align="left" style="text-align:left;padding:0;vertical-align:top"><div style="${F};font-size:14px;line-height:18px;font-weight:700;color:${INK}">${name} <span style="color:${RED}">&nbsp;${role}</span></div>
 <div style="padding:6px 0 0 0">${iconRow(i, base, 17)}</div></td></tr>
-<tr><td colspan="2" style="padding:10px 0 0 0">${banner(base, 480, 96)}</td></tr>
+<tr><td align="left" style="text-align:left;padding:10px 0 0 0">${banner(base, 480, 96)}</td></tr>
 </table>`;
 }

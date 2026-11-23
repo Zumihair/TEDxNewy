@@ -3132,8 +3132,8 @@ Will chose the **M1 Block** mark plus the **V2 Geometric bands** banner after si
 workspace under `Website/Assets/09_Created_Resources/Email_Signatures/`, finals in `2027 final/`).
 
 - **Design.** Full signature (new emails): solid TED red X (88px) left, then name, role (red), email and phone rows (small
-  icon plus live text), social icons, then the banner (600x120). Reply signature: X at 44px, name and role on one line,
-  social icons, then the banner at 480x96. No licence line, no hairline, no tagline next to the icons (the tagline is
+  icon plus live text), social icons, then the banner (600x120). Reply signature (changed 2026-11-23): NO X mark, everything
+  flush left: name and role on one line, social icons, then the banner at 480x96. The main signature keeps the X. No licence line, no hairline, no tagline next to the icons (the tagline is
   inside the banner). Only the X and the banner are designed images; everything else is live text.
 - **Code.** `lib/signature.ts` (`signatureHtml`, `signatureReplyHtml`), previewed and copied from
   `components/team-brand/Studio.tsx` (Resources, Email signature; also `/dev/admin-preview/studio/signature`).
@@ -3142,7 +3142,7 @@ workspace under `Website/Assets/09_Created_Resources/Email_Signatures/`, finals 
   plus the member's own LinkedIn from their profile. Other personal socials are not used in the signature.
   The optional Acknowledgement of Country line (`aoc`, default off) sits under the contact rows in the full signature only.
   The phone row only shows when the member has a phone.
-- **Files** in `public/brand/sig/`: `x-mark.png` (182x176, shown at 91x88), `x-mark-sm.png` (91x88, shown at 46x44),
+- **Files** in `public/brand/sig/`: `x-mark.png` (182x176, shown at 91x88), `x-mark-sm.png` (91x88, no longer used since the reply signature dropped the X on 2026-11-23; kept because sent mail may still link it),
   `banner.png` (1200x240, shown at 600x120 and 480x96). Older `logo.png` and `icon-*.png` stay (mail and phone icons are
   still used). The red social icons come from `public/brand/social/`.
 - **How to swap the banner (one commit):** replace `public/brand/sig/banner.png` (keep 1200x240) and, if the target page
