@@ -234,6 +234,7 @@ export default function PostEditor({
   // ---- publish (Buffer) ----
   const [publishChannel, setPublishChannel] = useState<ChannelId | null>(null);
   const [publishPending, setPublishPending] = useState(false);
+  const publishingRef = useRef(false);
 
   /** A post is either one video or a set of images, so this switches the
    *  whole media section between the two modes. */
@@ -301,9 +302,48 @@ export default function PostEditor({
     });
   };
 
+  /** Save the form exactly as the Save button would (same field names as the
+   *  <form> below, so updatePost sees the same thing). Returns an error
+   *  message, or null when saved. */
+  const saveNow = async (): Promise<string | null> => {
+    const fd = new FormData();
+    fd.set("id", post.id);
+    fd.set("title", title);
+    fd.set("caption", caption);
+    fd.set("notes", notes);
+    fd.set("publish_at", localInputToIso(publishLocal));
+    for (const c of channels) fd.append("channels", c);
+    // Same rule as the form: a channel version is only submitted while that
+    // channel is picked and has its own version switched on.
+    for (const c of CHANNELS) {
+      if (channels.includes(c.id) && customChannels.includes(c.id)) {
+        fd.set(`caption_${c.id}`, overrides[c.id] ?? "");
+      }
+    }
+    const res = await updatePost(null, fd);
+    if (!res.ok) {
+      return res.errors[0]?.message ?? "Couldn't save your changes.";
+    }
+    setBaseline(serialize());
+    return null;
+  };
+
   const handlePublish = async (channel: ChannelId) => {
+    // A ref, not just state: two quick clicks land before a re-render.
+    if (publishingRef.current) return;
+    publishingRef.current = true;
     setPublishPending(true);
     try {
+      // The confirm modal previews what is on screen, but publishToChannel
+      // reads the saved row. Save first so they are the same thing, and stop
+      // if the save fails rather than posting stale text.
+      if (dirty) {
+        const err = await saveNow();
+        if (err) {
+          toast.error(`Not posted. Your changes didn't save: ${err}`);
+          return;
+        }
+      }
       const res = await publishToChannel(post.id, channel);
       if (!res.ok) {
         toast.error(res.error);
@@ -315,6 +355,7 @@ export default function PostEditor({
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Publish failed.");
     } finally {
+      publishingRef.current = false;
       setPublishPending(false);
     }
   };
@@ -759,7 +800,7 @@ export default function PostEditor({
                 <Smartphone className="h-4 w-4" strokeWidth={2.25} />
                 Preview post
               </button>
-              <PendingButton disabled={pending}>Save changes</PendingButton>
+              <PendingButton disabled={pending || publishPending}>Save changes</PendingButton>
             </div>
           </div>
         </Card>
