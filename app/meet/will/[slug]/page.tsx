@@ -41,9 +41,6 @@ export default async function MeetPage({
       />
       <section className="bg-white pb-20 md:pb-28">
         <div className="mx-auto max-w-[1100px] px-5 md:px-6">
-          <p className="mb-4 text-[16px] font-medium text-[#000000]">
-            {page.minutes} minute meeting on Google Meet
-          </p>
           <MeetEmbed calLink={`bvrrry/${eventSlug}?duration=${page.minutes}`} />
         </div>
       </section>

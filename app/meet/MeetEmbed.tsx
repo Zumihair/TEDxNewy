@@ -31,13 +31,27 @@ export default function MeetEmbed({ calLink }: { calLink: string }) {
       if (cancelled) return;
       cal("ui", {
         theme: "light",
-        // Hides Cal's event panel, which holds the duration picker, so the
-        // fixed ?duration= in calLink cannot be changed by the visitor.
-        hideEventTypeDetails: true,
+        // Native three column booker: details left, calendar middle, times
+        // right. The duration is preselected by ?duration= in calLink.
+        hideEventTypeDetails: false,
         layout: "month_view",
+        // Flatten Cal's booker so it blends into the white page: same
+        // background as the page, no booker border or inner box.
         cssVarsPerTheme: {
-          light: { "cal-brand": "#E62B1E" },
-          dark: { "cal-brand": "#E62B1E" },
+          light: {
+            "cal-brand": "#E62B1E",
+            "cal-bg": "#ffffff",
+            "cal-bg-muted": "#ffffff",
+            "cal-border-booker": "transparent",
+            "cal-border-booker-width": "0px",
+          },
+          dark: {
+            "cal-brand": "#E62B1E",
+            "cal-bg": "#ffffff",
+            "cal-bg-muted": "#ffffff",
+            "cal-border-booker": "transparent",
+            "cal-border-booker-width": "0px",
+          },
         },
       });
       cal("on", { action: "bookingSuccessfulV2", callback: onBooked });
@@ -75,16 +89,14 @@ export default function MeetEmbed({ calLink }: { calLink: string }) {
   }
 
   return (
-    <div className="min-h-[560px] overflow-hidden rounded-[24px] border border-[#e7e1d8] bg-white">
-      <Cal
-        calLink={calLink}
-        config={{
-          layout: "month_view",
-          theme: "light",
-          "metadata[brand]": BRAND,
-        }}
-        style={{ width: "100%" }}
-      />
-    </div>
+    <Cal
+      calLink={calLink}
+      config={{
+        layout: "month_view",
+        theme: "light",
+        "metadata[brand]": BRAND,
+      }}
+      style={{ width: "100%" }}
+    />
   );
 }
