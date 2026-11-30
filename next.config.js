@@ -64,6 +64,11 @@ const nextConfig = {
   },
   async headers() {
     return [
+      // Private booking page: never indexed (also a robots meta tag in the page).
+      {
+        source: "/meet",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
       // Gmail and Outlook cache signature images; a short cache lets a swapped
       // banner.png refresh on new opens (sent mail can take up to a day).
       {

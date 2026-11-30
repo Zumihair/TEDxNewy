@@ -55,6 +55,7 @@ const EXCLUDED_PREFIXES = [
   "/volunteer",
   "/speak",
   "/partner",
+  "/meet",
 ];
 
 type Stored = "minimized" | "done" | null;
