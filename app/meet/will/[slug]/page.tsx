@@ -37,7 +37,7 @@ export default async function MeetPage({
     <>
       <PageHero
         titleTop="Book a time with Will."
-        intro="Pick a time that suits you. Your confirmation arrives by email straight away."
+        intro="Pick a time that suits you. A confirmation email will arrive after booking with a meeting link."
       />
       <section className="bg-white pb-20 md:pb-28">
         <div className="mx-auto max-w-[1100px] px-5 md:px-6">
