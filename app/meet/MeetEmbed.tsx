@@ -5,10 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import Cal, { getCalApi } from "@calcom/embed-react";
 
-// Which Cal.com event this page embeds. `remote` is the Remote Meeting
-// (Mon to Fri, 15/30/60 minutes picked on the booker via duration).
-const CAL_LINK = "bvrrry/remote?duration=30";
-
 // The brand is fixed by this page, so every booking made here carries it.
 // Cal stores it as booking metadata.brand, which the meetings system reads to
 // pick the TEDx reminder and recap look. Passed as a query param on the embed
@@ -17,7 +13,7 @@ const BRAND = "tedx";
 
 const REDIRECT_AFTER_MS = 6000;
 
-export default function MeetEmbed() {
+export default function MeetEmbed({ calLink }: { calLink: string }) {
   const router = useRouter();
   const [booked, setBooked] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -35,7 +31,9 @@ export default function MeetEmbed() {
       if (cancelled) return;
       cal("ui", {
         theme: "light",
-        hideEventTypeDetails: false,
+        // Hides Cal's event panel, which holds the duration picker, so the
+        // fixed ?duration= in calLink cannot be changed by the visitor.
+        hideEventTypeDetails: true,
         layout: "month_view",
         cssVarsPerTheme: {
           light: { "cal-brand": "#E62B1E" },
@@ -79,13 +77,13 @@ export default function MeetEmbed() {
   return (
     <div className="min-h-[560px] overflow-hidden rounded-[24px] border border-[#e7e1d8] bg-white">
       <Cal
-        calLink={CAL_LINK}
+        calLink={calLink}
         config={{
           layout: "month_view",
           theme: "light",
           "metadata[brand]": BRAND,
         }}
-        style={{ width: "100%", height: "100%", overflow: "scroll" }}
+        style={{ width: "100%" }}
       />
     </div>
   );
