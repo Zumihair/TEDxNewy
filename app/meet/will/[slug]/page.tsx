@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/PageHero";
-import MeetEmbed from "../MeetEmbed";
+import MeetEmbed from "../../MeetEmbed";
 
 // Private booking pages, shared by Will only. Never indexed, never linked from
 // the site, left out of sitemap.ts and robots.txt. Indexing is blocked three
