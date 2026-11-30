@@ -32,7 +32,7 @@ export default function MeetEmbed({ calLink }: { calLink: string }) {
       cal("ui", {
         theme: "light",
         // Native three column booker: details left, calendar middle, times
-        // right. The duration is preselected by ?duration= in calLink.
+        // right. The length is fixed by the Cal event type in calLink.
         hideEventTypeDetails: false,
         layout: "month_view",
         // Flatten Cal's booker so it blends into the white page: same
@@ -94,6 +94,9 @@ export default function MeetEmbed({ calLink }: { calLink: string }) {
       config={{
         layout: "month_view",
         theme: "light",
+        // Phones: calendar first, tap a date and the times replace it (two steps)
+        // instead of one very tall stacked column. Desktop stays three columns.
+        useSlotsViewOnSmallScreen: "true",
         "metadata[brand]": BRAND,
       }}
       style={{ width: "100%" }}
