@@ -32,7 +32,9 @@ export default async function MeetPage({
   const page = PAGES[slug];
   if (!page) notFound();
   // Weekday availability by default; ?days=7 uses the seven day type.
-  const eventSlug = days === "7" ? "remote-7day" : "remote";
+  // Fixed-length Cal event types, one per duration (length is set in Cal).
+  const eventSlug =
+    days === "7" ? `remote-7day-${page.minutes}` : `remote-${page.minutes}`;
   return (
     <>
       <PageHero
@@ -41,7 +43,7 @@ export default async function MeetPage({
       />
       <section className="bg-white pb-20 md:pb-28">
         <div className="mx-auto max-w-[1100px] px-5 md:px-6">
-          <MeetEmbed calLink={`bvrrry/${eventSlug}?duration=${page.minutes}`} />
+          <MeetEmbed calLink={`bvrrry/${eventSlug}`} />
         </div>
       </section>
     </>
