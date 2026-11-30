@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageHero from "@/components/PageHero";
 import MeetEmbed from "../../MeetEmbed";
+import EventPanel from "../../EventPanel";
 
 // Private booking pages, shared by Will only. Never indexed, never linked from
 // the site, left out of sitemap.ts and robots.txt. Indexing is blocked three
@@ -41,10 +42,10 @@ export default async function MeetPage({
       />
       <section className="bg-white pb-20 md:pb-28">
         <div className="mx-auto max-w-[1100px] px-5 md:px-6">
-          <p className="mb-4 text-[16px] font-medium text-[#000000]">
-            {page.minutes} minute meeting on Google Meet
-          </p>
-          <MeetEmbed calLink={`bvrrry/${eventSlug}?duration=${page.minutes}`} />
+          <MeetEmbed
+            calLink={`bvrrry/${eventSlug}?duration=${page.minutes}`}
+            panel={<EventPanel minutes={page.minutes} />}
+          />
         </div>
       </section>
     </>

@@ -13,7 +13,14 @@ const BRAND = "tedx";
 
 const REDIRECT_AFTER_MS = 6000;
 
-export default function MeetEmbed({ calLink }: { calLink: string }) {
+export default function MeetEmbed({
+  calLink,
+  panel,
+}: {
+  calLink: string;
+  /** Read-only event info shown beside the calendar (left on desktop). */
+  panel?: React.ReactNode;
+}) {
   const router = useRouter();
   const [booked, setBooked] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -35,9 +42,23 @@ export default function MeetEmbed({ calLink }: { calLink: string }) {
         // fixed ?duration= in calLink cannot be changed by the visitor.
         hideEventTypeDetails: true,
         layout: "month_view",
+        // Flatten Cal's booker so it blends into the white page: same
+        // background as the page, no booker border or inner box.
         cssVarsPerTheme: {
-          light: { "cal-brand": "#E62B1E" },
-          dark: { "cal-brand": "#E62B1E" },
+          light: {
+            "cal-brand": "#E62B1E",
+            "cal-bg": "#ffffff",
+            "cal-bg-muted": "#ffffff",
+            "cal-border-booker": "transparent",
+            "cal-border-booker-width": "0px",
+          },
+          dark: {
+            "cal-brand": "#E62B1E",
+            "cal-bg": "#ffffff",
+            "cal-bg-muted": "#ffffff",
+            "cal-border-booker": "transparent",
+            "cal-border-booker-width": "0px",
+          },
         },
       });
       cal("on", { action: "bookingSuccessfulV2", callback: onBooked });
@@ -75,16 +96,19 @@ export default function MeetEmbed({ calLink }: { calLink: string }) {
   }
 
   return (
-    <div className="min-h-[560px] overflow-hidden rounded-[24px] border border-[#e7e1d8] bg-white">
-      <Cal
-        calLink={calLink}
-        config={{
-          layout: "month_view",
-          theme: "light",
-          "metadata[brand]": BRAND,
-        }}
-        style={{ width: "100%" }}
-      />
+    <div className="md:grid md:grid-cols-[260px_1fr] md:gap-8">
+      {panel}
+      <div className="-mx-4 min-w-0 md:mx-0">
+        <Cal
+          calLink={calLink}
+          config={{
+            layout: "month_view",
+            theme: "light",
+            "metadata[brand]": BRAND,
+          }}
+          style={{ width: "100%" }}
+        />
+      </div>
     </div>
   );
 }
