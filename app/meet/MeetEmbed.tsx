@@ -13,10 +13,36 @@ const BRAND = "tedx";
 
 const REDIRECT_AFTER_MS = 6000;
 
+// Phones only (same breakpoint as the layout switch).
+const isPhone = () =>
+  typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
+// Clear the fixed site header when bringing the widget top into view.
+const TOP_OFFSET = 84;
+
 export default function MeetEmbed({ calLink }: { calLink: string }) {
   const router = useRouter();
   const [booked, setBooked] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wrap = useRef<HTMLDivElement | null>(null);
+  // Remounting Cal (key bump) returns the booker to its calendar step.
+  const [calKey, setCalKey] = useState(0);
+  // True once the visitor has moved past the calendar step (date or time tapped).
+  const [moved, setMoved] = useState(false);
+
+  // Bring the top of the widget (Cal's back arrow and date header) into view.
+  const showWidgetTop = useCallback(() => {
+    if (!isPhone() || !wrap.current) return;
+    const top = wrap.current.getBoundingClientRect().top;
+    if (top >= TOP_OFFSET - 4) return; // already visible
+    window.scrollTo({ top: window.scrollY + top - TOP_OFFSET, behavior: "smooth" });
+  }, []);
+
+  const onStep = useCallback(() => {
+    setMoved(true);
+    // Let the iframe resize first. Not fired on first load (Cal only sends
+    // __routeChanged when the visitor moves between steps).
+    setTimeout(showWidgetTop, 150);
+  }, [showWidgetTop]);
 
   const onBooked = useCallback(() => {
     setBooked(true);
@@ -54,6 +80,7 @@ export default function MeetEmbed({ calLink }: { calLink: string }) {
           },
         },
       });
+      cal("on", { action: "__routeChanged", callback: onStep });
       cal("on", { action: "bookingSuccessfulV2", callback: onBooked });
       cal("on", { action: "bookingSuccessful", callback: onBooked });
     })();
@@ -61,7 +88,7 @@ export default function MeetEmbed({ calLink }: { calLink: string }) {
       cancelled = true;
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [onBooked]);
+  }, [onBooked, onStep]);
 
   if (booked) {
     return (
@@ -89,17 +116,37 @@ export default function MeetEmbed({ calLink }: { calLink: string }) {
   }
 
   return (
-    <Cal
-      calLink={calLink}
-      config={{
-        layout: "month_view",
-        theme: "light",
-        // Phones: calendar first, tap a date and the times replace it (two steps)
-        // instead of one very tall stacked column. Desktop stays three columns.
-        useSlotsViewOnSmallScreen: "true",
-        "metadata[brand]": BRAND,
-      }}
-      style={{ width: "100%" }}
-    />
+    <>
+      <div ref={wrap}>
+        <Cal
+          key={calKey}
+          calLink={calLink}
+          config={{
+            layout: "month_view",
+            theme: "light",
+            // Phones: calendar first, tap a date and the times replace it (two steps)
+            // instead of one very tall stacked column. Desktop stays three columns.
+            useSlotsViewOnSmallScreen: "true",
+            "metadata[brand]": BRAND,
+          }}
+          style={{ width: "100%" }}
+        />
+      </div>
+      {moved && (
+        <div className="sticky bottom-3 z-10 mt-4 md:hidden">
+          <button
+            type="button"
+            onClick={() => {
+              setMoved(false);
+              setCalKey((k) => k + 1);
+              setTimeout(showWidgetTop, 50);
+            }}
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#E62B1E] px-6 text-[16px] font-medium text-white shadow-[0_4px_14px_rgba(0,0,0,0.18)] active:bg-[#c81e10]"
+          >
+            Back to dates
+          </button>
+        </div>
+      )}
+    </>
   );
 }
