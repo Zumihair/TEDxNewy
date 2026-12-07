@@ -169,21 +169,6 @@ export function reminderMessage(input: { kind: "day" | "hour"; startsAtIso: stri
   };
 }
 
-export function minutesMessage(input: { startsAtIso: string; isTest: boolean }): Payload {
-  return {
-    text: `Minutes for ${longWhen(input.startsAtIso)}`,
-    blocks: [
-      {
-        type: "section",
-        text: {
-          type: "mrkdwn",
-          text: `${testTag(input.isTest)}:pencil: *Minutes for ${longWhen(input.startsAtIso)}*\nReply in this thread with the notes and any action items.`,
-        },
-      },
-    ],
-  };
-}
-
 export function agendaModal(pollId: string): Record<string, unknown> {
   return {
     type: "modal",

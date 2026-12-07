@@ -1,7 +1,7 @@
 /**
  * Monthly team huddle bot: poll in #team-meetings, organiser confirms, a
  * Google Calendar invite goes to everyone in the workspace, reminders, an
- * agenda thread and a minutes thread. Driven by Slack button clicks
+ * agenda thread, and an agenda PDF emailed to the team an hour before. Driven by Slack button clicks
  * (app/api/slack/interactivity) and the existing 5-minute cron
  * (processHuddles, called from app/api/cron/newsletter).
  *
@@ -12,6 +12,7 @@
 import "server-only";
 import { getAdminSupabase } from "@/lib/supabase-admin";
 import { slackApi, slackBotConfigured, slackGet } from "@/lib/slack-api";
+import { emailAgenda, type AgendaItem } from "@/lib/huddle-agenda";
 import { createCalendarEvent, googleCalendarConfigured } from "@/lib/google-calendar";
 import {
   isPollOpenTime,
@@ -25,7 +26,6 @@ import {
   agendaModal,
   bookedMessage,
   confirmDm,
-  minutesMessage,
   pollMessage,
   reminderMessage,
   type VotesBySlot,
@@ -52,7 +52,7 @@ type Poll = {
   chosen_slot: string | null;
   starts_at: string | null;
   agenda_ts: string | null;
-  minutes_ts: string | null;
+  agenda_sent: boolean;
   r24_sent: boolean;
   r1_sent: boolean;
 };
@@ -236,7 +236,7 @@ export async function confirmPoll(pollId: string, slotKey: string, byUserId: str
   const endsAt = new Date(Date.parse(slot.startsAt) + MEETING_MINUTES * 60000).toISOString();
   const ev = await createCalendarEvent({
     summary: `${poll.is_test ? "TEST: " : ""}TEDxNewy team huddle`,
-    description: `Monthly TEDxNewy team huddle.\nJoin in Slack: ${link}\nAgenda and minutes live in #team-meetings.`,
+    description: `Monthly TEDxNewy team huddle.\nJoin in Slack: ${link}\nAdd agenda items in #team-meetings; the agenda is emailed an hour before.`,
     location: link,
     startsAt: slot.startsAt,
     endsAt,
@@ -271,18 +271,36 @@ export async function openAgendaModal(pollId: string, triggerId: string) {
 export async function addAgendaItem(pollId: string, text: string, userId: string) {
   const poll = await loadPoll(pollId);
   if (!poll?.agenda_ts) return;
+  const info = await slackGet("users.info", { user: userId });
+  const prof = ((info.user as { profile?: { display_name?: string; real_name?: string } } | undefined)?.profile) ?? {};
+  const userName = (prof.real_name || prof.display_name || "").trim();
+  await getAdminSupabase().from("huddle_agenda_items").insert({ poll_id: pollId, text, user_id: userId, user_name: userName });
   await slackApi("chat.postMessage", {
     channel: poll.channel_id, thread_ts: poll.agenda_ts,
     text: `• ${text} (added by <@${userId}>)`,
   });
 }
 
+/** Emails the agenda PDF to the team. Claims the send first so a slow second sweep cannot double send. */
+async function sendAgendaEmail(poll: Poll): Promise<boolean> {
+  if (!poll.starts_at) return false;
+  const supabase = getAdminSupabase();
+  const { data: claimed } = await supabase.from("huddle_polls").update({ agenda_sent: true }).eq("id", poll.id).eq("agenda_sent", false).select("id");
+  if (!claimed?.length) return false;
+  const { data } = await supabase.from("huddle_agenda_items").select("text, user_name").eq("poll_id", poll.id).order("created_at");
+  const items: AgendaItem[] = ((data ?? []) as { text: string; user_name: string }[]).map((r) => ({ text: r.text, userName: r.user_name }));
+  const recipients = poll.is_test ? [cfg().ownerEmail.toLowerCase()] : await workspaceEmails();
+  const ok = await emailAgenda({ recipients, startsAtIso: poll.starts_at, huddleLink: cfg().link, items, isTest: poll.is_test, replyTo: cfg().ownerEmail });
+  if (!ok) await supabase.from("huddle_polls").update({ agenda_sent: false }).eq("id", poll.id); // retry on the next sweep
+  return ok;
+}
+
 // --- the 5-minute sweep --------------------------------------------------
 
-export type HuddleSweep = { opened: boolean; closed: number; reminders: number; minutes: number };
+export type HuddleSweep = { opened: boolean; closed: number; reminders: number; agendas: number };
 
 export async function processHuddles(nowMs: number = Date.now()): Promise<HuddleSweep> {
-  const out: HuddleSweep = { opened: false, closed: 0, reminders: 0, minutes: 0 };
+  const out: HuddleSweep = { opened: false, closed: 0, reminders: 0, agendas: 0 };
   if (!huddleConfigured()) return out;
   const supabase = getAdminSupabase();
 
@@ -300,7 +318,7 @@ export async function processHuddles(nowMs: number = Date.now()): Promise<Huddle
     out.closed += 1;
   }
 
-  // 3. Reminders and the minutes thread for booked huddles.
+  // 3. Reminders and the agenda email for booked huddles.
   const { data: booked } = await supabase.from("huddle_polls").select("*").eq("status", "booked");
   for (const poll of (booked ?? []) as Poll[]) {
     if (!poll.starts_at) continue;
@@ -321,9 +339,8 @@ export async function processHuddles(nowMs: number = Date.now()): Promise<Huddle
         out.reminders += 1;
       }
     }
-    if (!poll.minutes_ts && nowMs >= start + 90 * 60000) {
-      const res = await slackApi("chat.postMessage", { channel: poll.channel_id, ...minutesMessage({ startsAtIso: poll.starts_at, isTest: poll.is_test }) });
-      if (res.ts) { await patch(poll.id, { minutes_ts: res.ts }); out.minutes += 1; }
+    if (!poll.agenda_sent && nowMs >= start - 3600000 && nowMs < start) {
+      if (await sendAgendaEmail(poll)) out.agendas += 1;
     }
   }
   return out;
