@@ -11,8 +11,7 @@ import { getResendFrom } from "@/lib/email-notify";
 export type AgendaItem = { text: string; userName: string };
 
 const RED = "#E62B1E";
-const LOGO_URL = "https://tedxnewy.com.au/brand/tedxnewy-black.png";
-const MIN_ROWS = 8; // blank rows pad the table so people can write notes
+const LOGO_URL = "https://tedxnewy.com.au/brand/tedxnewy-black-signature.png";
 
 const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -42,13 +41,12 @@ export function dayPart(startsAtIso: string): string {
 export function agendaHtml(input: { startsAtIso: string; huddleLink: string; items: AgendaItem[]; isTest: boolean }): string {
   const { startsAtIso, huddleLink, items, isTest } = input;
   const rows = items.map((it, i) => `<tr><td class="n">${i + 1}</td><td>${esc(it.text)}</td><td>${esc(it.userName)}</td></tr>`);
-  while (rows.length < MIN_ROWS) rows.push(`<tr class="blank"><td class="n"></td><td></td><td></td></tr>`);
   return `<!doctype html><html><head><meta charset="utf-8"><title>TEDxNewy Team Huddle Agenda</title>
 <style>
-@page { size: A4; margin: 0; }
+@page { size: A4; margin: 15mm 18mm 20mm; @bottom-left { content: "TEDxNewy, Newcastle Ideas Network Limited. This independent TEDx event is operated under licence from TED."; font: 8pt Arial, Helvetica, sans-serif; color: #8C8C8C; vertical-align: top; padding-top: 4mm; } }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: Arial, Helvetica, sans-serif; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.page { width: 210mm; height: 296mm; padding: 15mm 18mm; position: relative; overflow: hidden; }
+.page { width: 100%; }
 img.logo { height: 10mm; display: block; }
 h1 { color: #000; font-size: 22pt; font-weight: bold; margin-top: 10pt; }
 .date { font-size: 13pt; font-weight: bold; margin: 2pt 0 14pt; }
@@ -60,10 +58,9 @@ table { width: 100%; border-collapse: collapse; font-size: 10.5pt; }
 th { background: ${RED}; color: #fff; text-align: left; padding: 6pt 7pt; border: 1px solid #999; }
 td { padding: 6pt 7pt; border: 1px solid #999; vertical-align: top; }
 td.n { width: 8mm; text-align: center; }
-tr.blank td { height: 10mm; }
+tr { break-inside: avoid; }
 th:nth-child(1) { width: 8mm; } th:nth-child(3) { width: 48mm; }
 .foot { font-size: 8pt; color: #8C8C8C; }
-.pagefoot { position: absolute; left: 18mm; right: 18mm; bottom: 10mm; border-top: 1px solid #E6E6E6; padding-top: 3mm; }
 </style></head><body><div class="page">
 <img class="logo" src="${LOGO_URL}" alt="TEDxNewy">
 <h1>${isTest ? "TEST: " : ""}Team Huddle</h1>
@@ -73,7 +70,6 @@ th:nth-child(1) { width: 8mm; } th:nth-child(3) { width: 48mm; }
 <h2>Agenda</h2>
 <table><thead><tr><th>#</th><th>Item</th><th>Raised by</th></tr></thead><tbody>${rows.join("")}</tbody></table>
 ${items.length ? "" : `<p class="foot" style="font-size:10pt;color:#4D4D4D;margin-top:10pt">No items were added in Slack. Bring anything you would like to raise on the night.</p>`}
-<div class="pagefoot foot">TEDxNewy, Newcastle Ideas Network Limited. This independent TEDx event is operated under licence from TED.</div>
 </div></body></html>`;
 }
 
