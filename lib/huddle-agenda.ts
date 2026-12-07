@@ -41,18 +41,18 @@ export function dayPart(startsAtIso: string): string {
 
 export function agendaHtml(input: { startsAtIso: string; huddleLink: string; items: AgendaItem[]; isTest: boolean }): string {
   const { startsAtIso, huddleLink, items, isTest } = input;
-  const rows = items.map((it, i) => `<tr><td class="n">${i + 1}</td><td>${esc(it.text)}</td><td>${esc(it.userName)}</td><td></td></tr>`);
-  while (rows.length < MIN_ROWS) rows.push(`<tr class="blank"><td class="n"></td><td></td><td></td><td></td></tr>`);
+  const rows = items.map((it, i) => `<tr><td class="n">${i + 1}</td><td>${esc(it.text)}</td><td>${esc(it.userName)}</td></tr>`);
+  while (rows.length < MIN_ROWS) rows.push(`<tr class="blank"><td class="n"></td><td></td><td></td></tr>`);
   return `<!doctype html><html><head><meta charset="utf-8"><title>TEDxNewy Team Huddle Agenda</title>
 <style>
 @page { size: A4; margin: 0; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: Arial, Helvetica, sans-serif; color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.page { width: 210mm; min-height: 297mm; padding: 15mm 18mm; }
+.page { width: 210mm; height: 296mm; padding: 15mm 18mm; position: relative; overflow: hidden; }
 img.logo { height: 10mm; display: block; }
-h1 { color: ${RED}; font-size: 22pt; margin-top: 10pt; }
+h1 { color: #000; font-size: 22pt; font-weight: bold; margin-top: 10pt; }
 .date { font-size: 13pt; font-weight: bold; margin: 2pt 0 14pt; }
-.meta { font-size: 10.5pt; margin-bottom: 4pt; }
+.meta { font-size: 10.5pt; margin-bottom: 14pt; }
 .meta b { color: #4D4D4D; }
 .meta a { color: #000; }
 h2 { color: ${RED}; font-size: 14pt; margin: 18pt 0 8pt; }
@@ -61,18 +61,19 @@ th { background: ${RED}; color: #fff; text-align: left; padding: 6pt 7pt; border
 td { padding: 6pt 7pt; border: 1px solid #999; vertical-align: top; }
 td.n { width: 8mm; text-align: center; }
 tr.blank td { height: 10mm; }
-th:nth-child(1) { width: 8mm; } th:nth-child(2) { width: 82mm; } th:nth-child(3) { width: 34mm; }
-.foot { margin-top: 16pt; font-size: 8pt; color: #8C8C8C; }
+th:nth-child(1) { width: 8mm; } th:nth-child(3) { width: 48mm; }
+.foot { font-size: 8pt; color: #8C8C8C; }
+.pagefoot { position: absolute; left: 18mm; right: 18mm; bottom: 10mm; border-top: 1px solid #E6E6E6; padding-top: 3mm; }
 </style></head><body><div class="page">
 <img class="logo" src="${LOGO_URL}" alt="TEDxNewy">
-<h1>${isTest ? "TEST: " : ""}TEDxNewy Team Huddle</h1>
+<h1>${isTest ? "TEST: " : ""}Team Huddle</h1>
 <div class="date">${esc(dateLine(startsAtIso))}</div>
 <div class="meta"><b>Time:</b> ${esc(timeLine(startsAtIso))}</div>
 <div class="meta"><b>Location:</b> Slack huddle in #team-meetings, <a href="${esc(huddleLink)}">${esc(huddleLink)}</a></div>
 <h2>Agenda</h2>
-<table><thead><tr><th>#</th><th>Agenda item</th><th>Raised by</th><th>Notes / decisions</th></tr></thead><tbody>${rows.join("")}</tbody></table>
+<table><thead><tr><th>#</th><th>Item</th><th>Raised by</th></tr></thead><tbody>${rows.join("")}</tbody></table>
 ${items.length ? "" : `<p class="foot" style="font-size:10pt;color:#4D4D4D;margin-top:10pt">No items were added in Slack. Bring anything you would like to raise on the night.</p>`}
-<p class="foot">TEDxNewy, Newcastle Ideas Network Limited. This independent TEDx event is operated under licence from TED.</p>
+<div class="pagefoot foot">TEDxNewy, Newcastle Ideas Network Limited. This independent TEDx event is operated under licence from TED.</div>
 </div></body></html>`;
 }
 
@@ -116,9 +117,9 @@ export async function emailAgenda(input: {
   const from = getResendFrom();
   const part = dayPart(input.startsAtIso);
   const tag = input.isTest ? "TEST: " : "";
-  const subject = `${tag}TEDxNewy team huddle agenda: ${longWhen(input.startsAtIso)}`;
-  const text = `Hi team,\n\nPlease find the attached agenda for ${part === "tonight" ? "tonight's" : `${part}'s`} team huddle.\n\n~ TEDxNewy Team`;
-  const html = `<p>Hi team,</p><p>Please find the attached agenda for ${part === "tonight" ? "tonight&rsquo;s" : `${part}&rsquo;s`} team huddle.</p><p>~ TEDxNewy Team</p>`;
+  const subject = `${tag}TEDxNewy Team Huddle agenda: ${longWhen(input.startsAtIso)}`;
+  const text = `Hi Team,\n\nPlease find the attached agenda for ${part === "tonight" ? "tonight's" : `${part}'s`} Team Huddle.\n\n~ TEDxNewy Meeting Bot`;
+  const html = `<p>Hi Team,</p><p>Please find the attached agenda for ${part === "tonight" ? "tonight&rsquo;s" : `${part}&rsquo;s`} Team Huddle.</p><p>~ TEDxNewy Meeting Bot</p>`;
   const filename = `TEDxNewy Team Huddle Agenda - ${new Date(input.startsAtIso).toLocaleDateString("en-AU", { timeZone: HUDDLE_TZ, day: "numeric", month: "long", year: "numeric" })}.pdf`;
   let allOk = true;
   const CHUNK = 45;
