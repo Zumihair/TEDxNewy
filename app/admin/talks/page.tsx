@@ -10,6 +10,34 @@ import TalkForm from "./TalkForm";
 import { createTalk, refreshTalkStatsQuiet } from "./actions";
 import AutoRun from "../AutoRun";
 import FlashToast from "../FlashToast";
+import { TALK_SELECT_WITH_EVENT, talkEventInfo } from "@/lib/talk-event";
+
+type AdminSupabase = Awaited<ReturnType<typeof getServerSupabase>>;
+
+// Loose row shape: the admin client is untyped, and the event embed is optional.
+type TalkRowWithEvent = Parameters<typeof talkEventInfo>[0] & {
+  id: string;
+  display_order: number | null;
+  [key: string]: unknown;
+};
+
+/** Talks with their linked event embedded; falls back to a plain select if
+ *  the embed errors, so the admin list never goes blank. */
+async function selectTalksWithEvent(
+  supabase: AdminSupabase,
+): Promise<{ data: TalkRowWithEvent[] | null }> {
+  const withEvent = await supabase
+    .from("cms_talks")
+    .select(TALK_SELECT_WITH_EVENT)
+    .order("display_order", { ascending: true });
+  if (!withEvent.error) return { data: withEvent.data as unknown as TalkRowWithEvent[] };
+  console.error("[admin/talks] select with event", withEvent.error);
+  const plain = await supabase
+    .from("cms_talks")
+    .select("*")
+    .order("display_order", { ascending: true });
+  return { data: plain.data as unknown as TalkRowWithEvent[] | null };
+}
 
 export default async function AdminTalksPage({
   searchParams,
@@ -28,11 +56,7 @@ export default async function AdminTalksPage({
   const supabase = await getServerSupabase();
 
   const [{ data: talks }, { data: stats }, events, { count: speakerCount }] = await Promise.all([
-    supabase
-      .from("cms_talks")
-      .select("*")
-      .order("year", { ascending: false })
-      .order("display_order", { ascending: true }),
+    selectTalksWithEvent(supabase),
     supabase.from("cms_talk_stats").select("*"),
     getEventOptions(),
     supabase.from("cms_speakers").select("*", { count: "exact", head: true }),
@@ -42,11 +66,22 @@ export default async function AdminTalksPage({
   const statsById = new Map(
     (stats ?? []).map((s) => [s.talk_id as string, s]),
   );
-  const talksWithStats = (talks ?? []).map((t) => ({
-    ...t,
-    view_count: statsById.get(t.id as string)?.view_count as number | null | undefined,
-    stats_fetched_at: statsById.get(t.id as string)?.fetched_at as string | null | undefined,
-  }));
+  // Year + event name come from the linked event (lib/talk-event.ts), so a
+  // Signal talk groups under 2026 even though its legacy columns say 2025.
+  const talksWithStats = (talks ?? []).map((t) => {
+    const info = talkEventInfo(t);
+    return {
+      ...t,
+      event_year: info.year,
+      event_label: info.event,
+      view_count: statsById.get(t.id as string)?.view_count as number | null | undefined,
+      stats_fetched_at: statsById.get(t.id as string)?.fetched_at as string | null | undefined,
+    };
+  }).sort(
+    (a, b) =>
+      b.event_year - a.event_year ||
+      (a.display_order ?? 999) - (b.display_order ?? 999),
+  );
 
   const lastFetched = (stats ?? [])
     .map((s) => s.fetched_at as string | null)

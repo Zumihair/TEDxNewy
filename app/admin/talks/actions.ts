@@ -84,8 +84,10 @@ type SupabaseClient = Awaited<ReturnType<typeof getServerSupabase>>;
 
 /**
  * Resolve the back-compat `year` + `event` text columns from the linked event.
- * These columns still drive the /talks year filter and labelling, so we keep
- * them populated with valid values (the archive only supports 2024 and 2025).
+ * They are still clamped to 2024/2025 values (the columns predate the events
+ * table and may be constrained). Nothing reads them for a talk with an event
+ * linked any more: /talks and /admin/talks take the year and event name from
+ * the linked event (lib/talk-event.ts). They only matter for unlinked talks.
  */
 async function resolveLegacy(
   supabase: SupabaseClient,

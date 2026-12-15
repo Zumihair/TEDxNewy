@@ -16,6 +16,11 @@ import {
   type Sponsor,
 } from "./data";
 import {
+  TALK_SELECT_WITH_EVENT,
+  talkEventInfo,
+  type LinkedEventRow,
+} from "./talk-event";
+import {
   NAV_FALLBACK,
   type NavConfig,
   type NavItemConfig,
@@ -35,40 +40,65 @@ function publicSupabase() {
 /**
  * Read the live talk archive. Returns the static fallback on any error,
  * so /talks always renders something even if Supabase is down.
+ *
+ * Each talk's year and event name come from its linked event
+ * (`lib/talk-event.ts`), so a 2026 Signal talk shows and filters as 2026.
+ * Sorted newest year first, curated `display_order` within a year.
  */
 export async function getTalks(): Promise<Talk[]> {
   const client = publicSupabase();
   if (!client) return fallbackTalks;
-  const { data, error } = await client
-    .from("cms_talks")
-    .select("*")
-    .order("year", { ascending: false })
-    .order("display_order", { ascending: true });
-  if (error || !data) {
-    if (error) console.error("[cms-content] getTalks", error);
-    return fallbackTalks;
-  }
-  return data.map(rowToTalk);
+  const rows = await selectTalkRows(client);
+  if (!rows) return fallbackTalks;
+  return rows
+    .map((row) => ({ talk: rowToTalk(row), order: row.display_order ?? 999 }))
+    .sort((a, b) => b.talk.year - a.talk.year || a.order - b.order)
+    .map((r) => r.talk);
 }
 
-function rowToTalk(row: {
+type TalkRow = {
   id: string;
   speaker: string;
   speaker_slug: string | null;
   title: string;
   year: number;
-  event: Talk["event"];
+  event: string;
   youtube_id: string;
   blurb: string | null;
   event_id?: string | null;
-}): Talk {
+  display_order?: number | null;
+  linked_event?: LinkedEventRow | LinkedEventRow[];
+};
+
+/**
+ * Select talks with their linked event embedded. If the embed fails (for
+ * example the relationship isn't in PostgREST's schema cache yet), retry
+ * without it so the page still renders using the legacy year/event columns.
+ */
+async function selectTalkRows(
+  client: NonNullable<ReturnType<typeof publicSupabase>>,
+  eventId?: string,
+): Promise<TalkRow[] | null> {
+  for (const columns of [TALK_SELECT_WITH_EVENT, "*"]) {
+    let query = client.from("cms_talks").select(columns);
+    if (eventId) query = query.eq("event_id", eventId);
+    const { data, error } = await query.order("display_order", { ascending: true });
+    if (!error && data) return data as unknown as TalkRow[];
+    if (error) console.error("[cms-content] talks select", columns, error);
+  }
+  return null;
+}
+
+function rowToTalk(row: TalkRow): Talk {
+  const info = talkEventInfo(row);
   return {
     id: row.id,
     speaker: row.speaker,
     speakerSlug: row.speaker_slug ?? undefined,
     title: row.title,
-    year: row.year,
-    event: row.event,
+    year: info.year,
+    event: info.event,
+    venueLabel: info.venueLabel,
     youtubeId: row.youtube_id,
     blurb: row.blurb ?? undefined,
     eventId: row.event_id ?? undefined,
@@ -717,13 +747,9 @@ export async function getEventBySlug(slug: string): Promise<CmsEvent | null> {
 export async function getTalksForEvent(eventId: string): Promise<Talk[]> {
   const client = publicSupabase();
   if (!client) return [];
-  const { data, error } = await client
-    .from("cms_talks")
-    .select("*")
-    .eq("event_id", eventId)
-    .order("display_order", { ascending: true });
-  if (error || !data) return [];
-  return data.map(rowToTalk);
+  const rows = await selectTalkRows(client, eventId);
+  if (!rows) return [];
+  return rows.map(rowToTalk);
 }
 
 /** Speakers linked to an event (its lineup). Empty on any error. */
