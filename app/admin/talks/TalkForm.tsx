@@ -15,7 +15,7 @@ type Talk = {
   speaker_slug?: string | null;
   title?: string;
   year?: number;
-  event?: "Reframe" | "Beyond Boundaries" | "";
+  event?: string;
   event_id?: string | null;
   youtube_id?: string;
   blurb?: string | null;

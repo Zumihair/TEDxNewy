@@ -6,16 +6,18 @@ import { Play, Search, X } from "lucide-react";
 import TalkModal from "@/components/TalkModal";
 import type { Talk } from "@/lib/data";
 
-const YEAR_OPTIONS = [2025, 2024] as const;
-type YearOption = (typeof YEAR_OPTIONS)[number];
-
-const isYearOption = (n: number): n is YearOption =>
-  (YEAR_OPTIONS as readonly number[]).includes(n);
-
 // Use hqdefault — it's the most reliable thumbnail across all videos.
 const thumbFor = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 
 export default function WatchClient({ talks }: { talks: Talk[] }) {
+  // One filter pill per year that has talks, newest first, so a new season's
+  // talks get their own filter as soon as they are added in the admin.
+  const yearOptions = useMemo(
+    () => Array.from(new Set(talks.map((t) => t.year))).sort((a, b) => b - a),
+    [talks],
+  );
+  const isYearOption = (n: number) => yearOptions.includes(n);
+
   const params = useSearchParams();
   const requested = Number(params.get("year"));
 
@@ -41,7 +43,7 @@ export default function WatchClient({ talks }: { talks: Talk[] }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
-  // Newest first (2025 above 2024), preserving curated order within a year.
+  // Newest year first, preserving curated order within a year.
   const ordered = useMemo(
     () => [...talks].sort((a, b) => b.year - a.year),
     [talks],
@@ -142,7 +144,7 @@ export default function WatchClient({ talks }: { talks: Talk[] }) {
           <FilterPill active={yearFilter === null} onClick={() => { setYearFilter(null); setIndex(null); }}>
             All
           </FilterPill>
-          {YEAR_OPTIONS.map((y) => (
+          {yearOptions.map((y) => (
             <FilterPill
               key={y}
               active={yearFilter === y}

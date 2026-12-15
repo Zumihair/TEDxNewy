@@ -14,6 +14,7 @@ type Props = {
   onNext: () => void;
 };
 
+// Fallback for talks with no linked event (the static seed in lib/data.ts).
 const eventVenue = (year: number) =>
   year === 2025
     ? "Conservatorium of Music · October 2025"
@@ -131,7 +132,7 @@ export default function TalkModal({
           <div
             className="mt-2 font-ui text-[12px] font-semibold text-white/50"
           >
-            {eventVenue(talk.year)}
+            {talk.venueLabel ?? eventVenue(talk.year)}
           </div>
 
           {talk.blurb && (

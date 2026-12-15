@@ -16,8 +16,12 @@ type Row = {
   speaker_slug: string | null;
   title: string;
   year: number;
-  event: "Reframe" | "Beyond Boundaries";
+  /** Legacy columns, only meaningful when no event is linked. */
+  event: string;
   event_id: string | null;
+  /** Year and event name resolved from the linked event (lib/talk-event.ts). */
+  event_year: number;
+  event_label: string;
   youtube_id: string;
   blurb: string | null;
   display_order: number;
@@ -40,13 +44,13 @@ export default function TalksTable({ talks, events }: { talks: Row[]; events: Ev
   });
 
   const allYears = useMemo(
-    () => Array.from(new Set(items.map((t) => String(t.year)))).sort((a, b) => Number(b) - Number(a)),
+    () => Array.from(new Set(items.map((t) => String(t.event_year)))).sort((a, b) => Number(b) - Number(a)),
     [items],
   );
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return items.filter((t) => {
-      if (year !== "all" && String(t.year) !== year) return false;
+      if (year !== "all" && String(t.event_year) !== year) return false;
       if (!needle) return true;
       return (
         t.title.toLowerCase().includes(needle) ||
@@ -57,7 +61,7 @@ export default function TalksTable({ talks, events }: { talks: Row[]; events: Ev
   }, [items, q, year]);
   const byYear = useMemo(() => {
     const acc: Record<string, Row[]> = {};
-    for (const t of filtered) (acc[String(t.year)] ||= []).push(t);
+    for (const t of filtered) (acc[String(t.event_year)] ||= []).push(t);
     return acc;
   }, [filtered]);
   const years = Object.keys(byYear).sort((a, b) => Number(b) - Number(a));
@@ -93,7 +97,7 @@ export default function TalksTable({ talks, events }: { talks: Row[]; events: Ev
                     <span className="adm-arow__title">{t.title}</span>
                     <span className="adm-arow__sub">
                       {t.speaker}
-                      <Badge tone={t.event === "Reframe" ? "red" : "neutral"}>{t.event}</Badge>
+                      <Badge tone={String(t.event_year) === allYears[0] ? "red" : "neutral"}>{t.event_label}</Badge>
                     </span>
                   </div>
                   <div className="adm-arow__side">

@@ -20,10 +20,13 @@ export type Talk = {
   id: string;
   speaker: string;
   title: string;
-  /** Event year — drives the year filter on /talks and labelling. */
+  /** Event year, from the linked event (lib/talk-event.ts). Drives the year
+   *  filter on /talks and labelling. */
   year: number;
-  /** Event name — "Reframe" for 2025, "Beyond Boundaries" for 2024. */
-  event: "Reframe" | "Beyond Boundaries";
+  /** Event name, from the linked event, e.g. "Signal", "Reframe". */
+  event: string;
+  /** "Venue · date" line for the talk modal, from the linked event. */
+  venueLabel?: string;
   youtubeId: string;
   /** One-line description (optional). */
   blurb?: string;

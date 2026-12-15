@@ -13,7 +13,7 @@ export const metadata = {
   alternates: { canonical: "/talks" },
   title: "Talks · TEDxNewy",
   description:
-    "Talks from TEDxCooksHill (now TEDxNewy). The full 2024 Beyond Boundaries archive plus 2025 Reframe talks as they roll out on YouTube through 2026.",
+    "Talks from TEDxNewy and TEDxCooksHill: Signal (2026), Reframe (2025) and the full Beyond Boundaries (2024) archive.",
 };
 
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys
@@ -42,10 +42,9 @@ export default async function WatchPage() {
         accent="red"
         intro={
           <>
-            Every TEDxCooksHill talk we can share, in one place. The complete{" "}
-            <strong>Beyond Boundaries</strong> (2024) archive plus{" "}
-            <strong>Reframe</strong> (2025) talks as each one lands on YouTube
-            through 2026.
+            Every TEDxNewy and TEDxCooksHill talk we can share, in one place:{" "}
+            <strong>Signal</strong> (2026), <strong>Reframe</strong> (2025) and
+            the complete <strong>Beyond Boundaries</strong> (2024) archive.
           </>
         }
       />
