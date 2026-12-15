@@ -9,10 +9,12 @@ import ActivatingCollage from "@/components/ActivatingCollage";
 import SpeakerCarousel from "@/components/SpeakerCarousel";
 import SpeakerLineup from "@/components/SpeakerLineup";
 import RecentEvents from "@/components/RecentEvents";
+import EventTalkGrid from "@/components/EventTalkGrid";
 import {
   getEvents,
   getPhotosForEvent,
   getSpeakersWithTalksForEvent,
+  getTalksForEvent,
   type SpeakerWithTalk,
 } from "@/lib/cms-content";
 import {
@@ -28,8 +30,7 @@ import {
  * it is in git history if a future flagship wants the shape back. What is
  * here now follows the past flagship pages (Reframe, Beyond Boundaries, see
  * app/events/[slug]): artwork hero, the story, the speakers, then thank-yous.
- * A "Watch talks from the afternoon" section goes after the speakers once the
- * talks are online.
+ * The "Watch" section after the speakers lists the Signal talks from the CMS.
  */
 
 const HERO_PHOTO =
@@ -105,7 +106,12 @@ export default async function SignalPage() {
     ? await getSpeakersWithTalksForEvent(signalEvent.id)
     : [];
 
-  const photos = signalEvent ? await getPhotosForEvent(signalEvent.id) : [];
+  const [photos, talks] = signalEvent
+    ? await Promise.all([
+        getPhotosForEvent(signalEvent.id),
+        getTalksForEvent(signalEvent.id),
+      ])
+    : [[], []];
 
   // Peter Richardson is out (hidden by slug in lib/signal-content.ts); the
   // student speakers are ordinary cms_speakers rows linked to the event.
@@ -249,9 +255,10 @@ export default async function SignalPage() {
         </div>
       </section>
 
-      {/* WATCH: placeholder until the talk videos are online. Swap the tiles
-          for the real talk grid (see app/events/[slug]/page.tsx, "Talks from
-          the day") as each video goes live. */}
+      {/* WATCH: the Signal talks, in the same grid the other event pages use
+          (components/EventTalkGrid). Talks show here once they are rows in
+          cms_talks linked to the signal-2026 event; until the first one is,
+          the "coming soon" tile stands in. */}
       <section className="bg-white">
         <div className="mx-auto max-w-[1100px] px-5 pb-20 md:px-6 md:pb-24">
           <div className="mb-3 text-[20px] font-medium tracking-[-0.01em] text-[#000000]">
@@ -263,17 +270,32 @@ export default async function SignalPage() {
           >
             Talks from the day
           </h2>
-          <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.65] text-[#2a2521]">
-            The talks from Signal are coming soon. We&rsquo;ll add each one here
-            as it goes live.
-          </p>
-          <div className="mt-10 max-w-[720px]">
-            <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-[#1a1714]">
-              <span className="font-ui text-[12px] font-semibold text-white/60">
-                Coming soon
-              </span>
-            </div>
-          </div>
+          {talks.length > 0 ? (
+            <>
+              <EventTalkGrid talks={talks} />
+              <Link
+                href="/talks"
+                className="mt-10 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-[#b91404]"
+              >
+                See the full talk archive
+                <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+              </Link>
+            </>
+          ) : (
+            <>
+              <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.65] text-[#2a2521]">
+                The talks from Signal are coming soon. We&rsquo;ll add each one here
+                as it goes live.
+              </p>
+              <div className="mt-10 max-w-[720px]">
+                <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-[#1a1714]">
+                  <span className="font-ui text-[12px] font-semibold text-white/60">
+                    Coming soon
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </section>
 
@@ -288,7 +310,7 @@ export default async function SignalPage() {
           </h2>
           <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.65] text-[#2a2521]">
             Alex Wegner from Sketch It Live illustrated every talk as it
-            happened on stage. Here is each one, ahead of the talk videos.
+            happened on stage. Here is each one.
           </p>
           <div className="mt-10">
             <IllustrationCarousel items={ILLUSTRATIONS} />
