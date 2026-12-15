@@ -366,9 +366,9 @@ export default async function AdminPreview({ params }: { params: Promise<{ slug?
             <TalksTable
               events={[]}
               talks={[
-                { id: "t1", speaker: "Dr Maya Chen", speaker_slug: "maya-chen", title: "What a city remembers", year: 2025, event: "Reframe", event_id: null, youtube_id: "dQw4w9WgXcQ", blurb: null, display_order: 1, view_count: 1840 },
-                { id: "t2", speaker: "Tom Wallace", speaker_slug: "tom-wallace", title: "The case for slow infrastructure and very long titles that wrap", year: 2025, event: "Reframe", event_id: null, youtube_id: "dQw4w9WgXcQ", blurb: null, display_order: 2, view_count: 920 },
-                { id: "t3", speaker: "Priya Shah", speaker_slug: "priya-shah", title: "Teaching kids to disagree well", year: 2024, event: "Beyond Boundaries", event_id: null, youtube_id: "dQw4w9WgXcQ", blurb: null, display_order: 1, view_count: 4300 },
+                { id: "t1", speaker: "Dr Maya Chen", speaker_slug: "maya-chen", title: "What a city remembers", year: 2025, event: "Reframe", event_id: null, event_year: 2025, event_label: "Reframe", youtube_id: "dQw4w9WgXcQ", blurb: null, display_order: 1, view_count: 1840 },
+                { id: "t2", speaker: "Tom Wallace", speaker_slug: "tom-wallace", title: "The case for slow infrastructure and very long titles that wrap", year: 2025, event: "Reframe", event_id: null, event_year: 2025, event_label: "Reframe", youtube_id: "dQw4w9WgXcQ", blurb: null, display_order: 2, view_count: 920 },
+                { id: "t3", speaker: "Priya Shah", speaker_slug: "priya-shah", title: "Teaching kids to disagree well", year: 2024, event: "Beyond Boundaries", event_id: null, event_year: 2024, event_label: "Beyond Boundaries", youtube_id: "dQw4w9WgXcQ", blurb: null, display_order: 1, view_count: 4300 },
               ]}
             />
           ) : (

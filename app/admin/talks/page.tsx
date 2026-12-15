@@ -15,7 +15,11 @@ import { TALK_SELECT_WITH_EVENT, talkEventInfo } from "@/lib/talk-event";
 type AdminSupabase = Awaited<ReturnType<typeof getServerSupabase>>;
 
 // Loose row shape: the admin client is untyped, and the event embed is optional.
-type TalkRowWithEvent = Record<string, unknown> & Parameters<typeof talkEventInfo>[0];
+type TalkRowWithEvent = Parameters<typeof talkEventInfo>[0] & {
+  id: string;
+  display_order: number | null;
+  [key: string]: unknown;
+};
 
 /** Talks with their linked event embedded; falls back to a plain select if
  *  the embed errors, so the admin list never goes blank. */
@@ -76,7 +80,7 @@ export default async function AdminTalksPage({
   }).sort(
     (a, b) =>
       b.event_year - a.event_year ||
-      Number(a.display_order ?? 999) - Number(b.display_order ?? 999),
+      (a.display_order ?? 999) - (b.display_order ?? 999),
   );
 
   const lastFetched = (stats ?? [])
