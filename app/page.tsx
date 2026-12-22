@@ -149,6 +149,8 @@ export default async function HomePage() {
   // Hand-picked photos whose crops keep every face in frame.
   const signalGallery = galleries.find((g) => g.event.slug.startsWith("signal"));
   const signalHref = signalGallery ? `/events/${signalGallery.event.slug}/gallery` : "/events";
+  const salonGallery = galleries.find((g) => g.event.slug.includes("2050"));
+  const salonHref = salonGallery ? `/events/${salonGallery.event.slug}/gallery` : "/events";
   const rooms = [
     {
       src: "https://ob67nrhuhoyfvgao.public.blob.vercel-storage.com/event-photos/signal-2026/signal-2026_013.webp",
@@ -163,9 +165,9 @@ export default async function HomePage() {
       grid: { gridColumn: "7/10", gridRow: "2" },
     },
     {
-      src: "/images/home/signal-laugh.webp",
-      alt: "The Signal audience laughing.",
-      position: "50% 40%",
+      src: "/images/salon-2050/new-connections.webp",
+      alt: "Guests talking at Newcastle 2050: What If?",
+      position: "50% 30%",
       grid: { gridColumn: "10/13", gridRow: "1" },
     },
   ];
@@ -335,7 +337,7 @@ export default async function HomePage() {
               <span>events in {SEASON_YEAR}</span>
             </div>
             {rooms.slice(1).map((r) => (
-              <Link key={r.src} href={signalHref} className="st-t st-ph st-full" style={r.grid}>
+              <Link key={r.src} href={r.src.includes("2050") ? salonHref : signalHref} className="st-t st-ph st-full" style={r.grid}>
                 <PhotoFill src={r.src} alt={r.alt} sizes="(max-width: 700px) 100vw, 25vw" objectPosition={r.position} />
               </Link>
             ))}
