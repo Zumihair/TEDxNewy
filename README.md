@@ -155,10 +155,9 @@ Four things carry this, and they are all in code rather than a dashboard:
   event is machine-readable with no code change. Fields are only included
   when the row actually has them, so a sparse event never emits an empty
   `location` or a null date.
-- **`public/llms.txt`** is a plain-text summary of the org and its key pages
-  aimed at LLM crawlers. The convention is still emerging and adoption is
-  inconsistent, so treat it as cheap insurance rather than a load-bearing
-  channel. Keep it in step with the Pages table above when routes change.
+- **`/llms.txt`** (`app/llms.txt/route.ts`) is a plain-text summary for LLM
+  crawlers: key pages, plus events and talks read from the CMS, revalidated
+  hourly. Only the key page list is hand-written; update it when routes change.
 
 ## Meta Pixel and ads conversions
 
@@ -1170,7 +1169,7 @@ Three segments (`BrandPortal.tsx`, content in `lib/brand-portal-data.ts`):
 The partner-facing counterpart to `/team-brand` (which stays internal and
 hidden). `/press` was replaced by it on 2026-09-29 and now redirects
 permanently (`next.config.js`). It is in the footer (labelled Media), the
-sitemap, `lib/og-content.ts`, `public/llms.txt` and `BreadcrumbJsonLd`, and
+sitemap, `lib/og-content.ts`, `app/llms.txt/route.ts` and `BreadcrumbJsonLd`, and
 `/media` is in `heroIsDark` in `Nav.tsx` (dark hero).
 
 - **Files**: `app/media/page.tsx` (server page, `revalidate = 60`),

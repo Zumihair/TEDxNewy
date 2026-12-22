@@ -16,11 +16,20 @@ import {
   getPhotosForEvent,
   getSpeakersWithTalksForEvent,
   getTalksForEvent,
+  type CmsEvent,
 } from "@/lib/cms-content";
+import { eventYear } from "@/lib/talk-event";
 import { SIGNAL_LIVE } from "@/lib/feature-flags";
+import { absoluteUrl, clip, newcastlePlace, SITE } from "@/lib/seo";
 
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys.
 export const revalidate = 60;
+
+/** Title, date and venue first, then as much of the story as fits. */
+function eventDescription(event: CmsEvent): string {
+  const facts = [event.title, event.dateLabel, event.venue, "Newcastle"].filter(Boolean).join(", ");
+  return clip(`${facts}. ${event.blurb ?? event.tagline ?? "A TEDxNewy event."}`);
+}
 
 export async function generateMetadata({
   params,
@@ -30,13 +39,12 @@ export async function generateMetadata({
   const { slug } = await params;
   const event = await getEventBySlug(slug);
   if (!event) return { title: "Event · TEDxNewy" };
-  const description =
-    event.tagline ??
-    event.blurb ??
-    `A TEDxNewy event${event.venue ? ` at ${event.venue}` : ""}.`;
+  const year = eventYear(event.startsAt, event.dateLabel);
+  const name = year && !event.title.includes(String(year)) ? `${event.title} ${year}` : event.title;
+  const kind = event.kind === "flagship" ? "TEDx talks" : "TEDx event";
   return {
-    title: `${event.title} · TEDxNewy`,
-    description: description.slice(0, 300),
+    title: `${name}: ${kind} in Newcastle · TEDxNewy`,
+    description: eventDescription(event),
     alternates: { canonical: `/events/${event.slug}` },
   };
 }
@@ -72,6 +80,9 @@ export default async function EventDetailPage({
   // Signature events show speakers as a swipeable row, like /signal.
   const isFlagship = event.kind === "flagship";
 
+  const isPast =
+    event.status === "past" || (!!event.startsAt && Date.parse(event.startsAt) < Date.now());
+
   // Event structured data. Same shape /signal uses, generalised so every
   // event page (past or upcoming) is legible to search/AI crawlers, not
   // just the flagship ticket page. A past event still gets EventScheduled
@@ -82,30 +93,29 @@ export default async function EventDetailPage({
     "@context": "https://schema.org",
     "@type": "Event",
     name: event.title,
-    url: `https://tedxnewy.com.au/events/${event.slug}`,
+    url: `${SITE}/events/${event.slug}`,
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     eventStatus: "https://schema.org/EventScheduled",
-    description: event.tagline ?? event.blurb ?? `A TEDxNewy event.`,
+    description: eventDescription(event),
     organizer: {
       "@type": "Organization",
       name: "TEDxNewy",
-      url: "https://tedxnewy.com.au",
+      url: SITE,
     },
   };
-  if (event.startsAt) eventJsonLd.startDate = event.startsAt;
+  // A label like "October 2025" has no day, so don't claim one.
+  if (event.startsAt) {
+    const dayShown = !event.dateLabel || /\b\d{1,2}\b/.test(event.dateLabel);
+    eventJsonLd.startDate = dayShown ? event.startsAt : event.startsAt.slice(0, 7);
+  }
   if (event.venue) {
-    eventJsonLd.location = {
-      "@type": "Place",
-      name: event.venue,
-      address: event.venue,
-    };
+    eventJsonLd.location = newcastlePlace(event.venue);
   }
   if (event.heroImageUrl) {
-    eventJsonLd.image = event.heroImageUrl.startsWith("http")
-      ? event.heroImageUrl
-      : `https://tedxnewy.com.au${event.heroImageUrl}`;
+    eventJsonLd.image = absoluteUrl(event.heroImageUrl);
   }
-  if (event.ticketUrl) {
+  // No offer once the day has passed: nothing is on sale.
+  if (event.ticketUrl && !isPast) {
     eventJsonLd.offers = {
       "@type": "Offer",
       url: event.ticketUrl,

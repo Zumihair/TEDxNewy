@@ -11,6 +11,7 @@ import {
   EventCallout,
 } from "@/components/event";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { salonEventJsonLd } from "@/lib/seo";
 import RecapVideo from "@/components/RecapVideo";
 import QuestionTiles, { type QuestionItem } from "@/components/event/QuestionTiles";
 import { getEventBySlug, getPhotosForEvent } from "@/lib/cms-content";
@@ -18,16 +19,20 @@ import RecentEvents from "@/components/RecentEvents";
 
 export const metadata = {
   alternates: { canonical: "/youth-futures-lab" },
-  title: "Youth Futures Lab · TEDxNewy Salon recap",
+  title: "Youth Futures Lab 2026: Newcastle students · TEDxNewy",
   description:
-    "TEDxNewy's Youth Futures Lab: around 75 high school students spent a day thinking, building and sharing ideas for a smarter, kinder Newcastle. Held Friday 7 August 2026 at NUspace, University of Newcastle. See how the day unfolded.",
-  openGraph: {
-    title: "Youth Futures Lab · TEDxNewy Salon recap",
-    description:
-      "A day of collaborative thinking and idea-sharing for a smarter, kinder Newcastle, led entirely by high school teams. 7 August 2026 at NUspace, University of Newcastle.",
-    type: "website",
-  },
+    "Around 75 high school students shared ideas for a smarter, kinder Newcastle at NUspace on 7 August 2026. See how the Youth Futures Lab unfolded.",
 };
+
+const EVENT_JSON_LD = salonEventJsonLd({
+  name: "Youth Futures Lab",
+  path: "/youth-futures-lab",
+  startDate: "2026-08-07T09:30:00+10:00",
+  endDate: "2026-08-07T14:30:00+10:00",
+  venue: "NUspace, University of Newcastle",
+  image: "/images/youth-futures/yfl-card.webp",
+  description: metadata.description,
+});
 
 const DETAILS: {
   Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
@@ -158,6 +163,10 @@ export default async function YouthFuturesLabPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(EVENT_JSON_LD) }}
+      />
       <BreadcrumbJsonLd name="Youth Futures Lab" path="/youth-futures-lab" />
       <PageHero
         titleTop="Youth Futures Lab."

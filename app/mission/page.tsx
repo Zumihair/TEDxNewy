@@ -9,9 +9,9 @@ import { getEvents, getTalks, getTeamMembers } from "@/lib/cms-content";
 
 export const metadata = {
   alternates: { canonical: "/mission" },
-  title: "Mission · TEDxNewy",
+  title: "About TEDx in Newcastle, formerly TEDxCooksHill · TEDxNewy",
   description:
-    "TEDxNewy is an independently licensed TED event in Newcastle, Australia, formerly TEDxCooksHill, on Awabakal and Worimi Country. Ideas worth spreading, from Newcastle.",
+    "TEDxNewy is an independently licensed TED event in Newcastle, NSW, formerly TEDxCooksHill, run on Awabakal and Worimi Country.",
 };
 
 // Re-fetch from Supabase every 60s so the timeline and counts stay current.

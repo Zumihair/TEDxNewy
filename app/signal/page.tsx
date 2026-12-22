@@ -40,9 +40,9 @@ const HERO_PHOTO =
 
 export const metadata = {
   alternates: { canonical: "/signal" },
-  title: "Signal · TEDxNewy 2026",
+  title: "Signal 2026: TEDx talks and speakers, Newcastle · TEDxNewy",
   description:
-    "Signal was TEDxNewy's flagship 2026 event, held on Saturday 24 October at the Conservatorium of Music. Meet the speakers and the partners who made it happen.",
+    "Signal was TEDxNewy's flagship 2026 event, held on 24 October at the Conservatorium of Music, Newcastle. Meet the speakers and watch the day back.",
 };
 
 // Re-fetch from Supabase every 60s so admin edits (speakers) land live.
@@ -119,6 +119,7 @@ export default async function SignalPage() {
     "@context": "https://schema.org",
     "@type": "Event",
     name: "Signal · TEDxNewy 2026",
+    url: "https://tedxnewy.com.au/signal",
     startDate: "2026-10-24T13:30:00+11:00",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     eventStatus: "https://schema.org/EventScheduled",

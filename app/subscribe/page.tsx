@@ -7,14 +7,9 @@ import "./subscribe.css";
 
 export const metadata = {
   alternates: { canonical: "/subscribe" },
-  title: "Get the next idea first · TEDxNewy",
+  title: "Get TEDx Newcastle talks and event news first · TEDxNewy",
   description:
-    "Subscribe to TEDxNewy. Be first to know when each new talk drops, when tickets go live, and when new events are announced.",
-  openGraph: {
-    title: "Get the next idea first · TEDxNewy",
-    description:
-      "Be first to know when each new TEDxNewy talk goes live and when new events are announced.",
-  },
+    "Join the TEDxNewy email list to hear first when new TEDx talks go online, when tickets go live and when Newcastle events are announced.",
 };
 
 export default function SubscribePage() {

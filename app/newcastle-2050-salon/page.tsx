@@ -22,6 +22,7 @@ import {
   type EventPartner,
 } from "@/components/event";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { salonEventJsonLd } from "@/lib/seo";
 import RecapVideo from "@/components/RecapVideo";
 import NodeNetwork from "@/components/NodeNetwork";
 import { getEventBySlug, getPhotosForEvent } from "@/lib/cms-content";
@@ -29,10 +30,19 @@ import RecentEvents from "@/components/RecentEvents";
 
 export const metadata = {
   alternates: { canonical: "/newcastle-2050-salon" },
-  title: "Newcastle 2050: What If? · TEDxNewy Salon recap",
+  title: "Newcastle 2050: What If? TEDx Salon recap · TEDxNewy",
   description:
-    "TEDxNewy Salon Newcastle 2050: What If? was staged on Thursday 30 April 2026 at the Q Building, Honeysuckle. 122 Novocastrians across three rooms on how we move, live and gather in 2050. See what the night captured.",
+    "On 30 April 2026, 122 people met at the Q Building, Honeysuckle, to imagine Newcastle in 2050. See what the TEDxNewy Salon captured.",
 };
+
+const EVENT_JSON_LD = salonEventJsonLd({
+  name: "Newcastle 2050: What If?",
+  path: "/newcastle-2050-salon",
+  startDate: "2026-04-30T18:00:00+10:00",
+  venue: "Q Building, Honeysuckle",
+  image: "/images/salon-whatif.jpg",
+  description: metadata.description,
+});
 
 const DETAILS: {
   Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
@@ -296,6 +306,10 @@ export default async function Newcastle2050SalonPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(EVENT_JSON_LD) }}
+      />
       <BreadcrumbJsonLd
         name="Newcastle 2050: What If?"
         path="/newcastle-2050-salon"

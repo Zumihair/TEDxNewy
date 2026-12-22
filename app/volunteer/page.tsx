@@ -8,9 +8,9 @@ import { Hl } from "./shared";
 
 export const metadata = {
   alternates: { canonical: "/volunteer" },
-  title: "Volunteer with us · TEDxNewy",
+  title: "Volunteer at TEDx events in Newcastle, NSW · TEDxNewy",
   description:
-    "TEDxNewy is run entirely by volunteers. No experience needed, just reliability, curiosity and a little time. Tell us you're in and we'll find the right fit.",
+    "TEDxNewy is run entirely by volunteers. See open roles for our Newcastle TEDx events, or tell us you're keen and we'll find the right fit.",
 };
 
 const STEPS = [

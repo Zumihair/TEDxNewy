@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { clip } from "@/lib/seo";
 import { Button } from "@/components/ds";
 import { getVolunteerRole } from "@/lib/volunteer-roles";
 import { VolunteerForm } from "../../shared";
@@ -14,8 +15,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const role = await getVolunteerRole((await params).slug);
   if (!role) return { title: "Volunteer with us · TEDxNewy" };
   return {
-    title: `${role.title} · Volunteer with us · TEDxNewy`,
-    description: role.summary,
+    title: /volunteer/i.test(role.title)
+      ? `${role.title} in Newcastle · TEDxNewy`
+      : `${role.title}: volunteer in Newcastle · TEDxNewy`,
+    description: clip(`${role.summary} Volunteer with TEDxNewy in Newcastle.`.length <= 155
+      ? `${role.summary} Volunteer with TEDxNewy in Newcastle.`
+      : role.summary),
     alternates: { canonical: `/volunteer/roles/${role.slug}` },
   };
 }

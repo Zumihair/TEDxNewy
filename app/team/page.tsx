@@ -10,9 +10,9 @@ import { SocialIcon } from "@/components/SocialIcon";
 
 export const metadata = {
   alternates: { canonical: "/team" },
-  title: "The team · TEDxNewy",
+  title: "Meet the volunteer team behind TEDx Newcastle · TEDxNewy",
   description:
-    "The volunteers who run TEDxNewy: built by volunteers, for Newcastle. Curators, producers, designers and crew.",
+    "Meet the volunteers who run TEDxNewy in Newcastle, NSW: the curators, producers, designers and crew who put each TEDx event together.",
 };
 
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys

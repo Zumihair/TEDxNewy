@@ -2,9 +2,10 @@ import PageHero from "@/components/PageHero";
 import { ORG } from "@/lib/data";
 
 export const metadata = {
-  title: "Terms and Conditions · TEDxNewy",
+  alternates: { canonical: "/terms" },
+  title: "Terms and conditions for our site and events · TEDxNewy",
   description:
-    "Terms of use for the TEDxNewy website and event participation.",
+    "The terms that apply when you use the TEDxNewy website or take part in a TEDxNewy event in Newcastle, NSW. Please read them before you join us.",
 };
 
 const LAST_UPDATED = "18 October 2026";

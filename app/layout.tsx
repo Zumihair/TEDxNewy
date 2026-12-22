@@ -30,9 +30,9 @@ const ui = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "TEDxNewy · Ideas worth spreading, from Newcastle",
+  title: "TEDx talks and events in Newcastle, NSW · TEDxNewy",
   description:
-    "TEDxNewy is an independently licensed TED event on Awabakal and Worimi Country. The 2026 season opens with TEDxNewy Salon: Newcastle 2050 on 30 April at the Q Building, Honeysuckle.",
+    "TEDxNewy is an independently licensed TED event in Newcastle, NSW, on Awabakal and Worimi Country. Watch our talks and hear about 2027.",
   metadataBase: new URL("https://tedxnewy.com.au"),
   // NO `title`/`description` inside openGraph on purpose. A child page that
   // does not declare its own `openGraph` inherits this whole object, so
@@ -47,7 +47,10 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "TEDxNewy",
     locale: "en_AU",
+    // Resolved against each page's own path, so every page gets its own og:url.
+    url: "./",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 // Schema.org JSON-LD. Two graphs combined: Organization (brand identity,
@@ -60,7 +63,7 @@ const ORG_JSON_LD = {
       "@type": "Organization",
       "@id": "https://tedxnewy.com.au/#organization",
       name: "TEDxNewy",
-      alternateName: ["TEDx Newy", "TEDx Newcastle"],
+      alternateName: ["TEDx Newy", "TEDx Newcastle", "TEDxCooksHill"],
       legalName: "Newcastle Ideas Network Limited",
       url: "https://tedxnewy.com.au",
       logo: {

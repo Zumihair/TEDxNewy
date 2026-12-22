@@ -2,9 +2,10 @@ import PageHero from "@/components/PageHero";
 import { ORG } from "@/lib/data";
 
 export const metadata = {
-  title: "Privacy Policy · TEDxNewy",
+  alternates: { canonical: "/privacy" },
+  title: "Privacy policy: how we handle your details · TEDxNewy",
   description:
-    "How TEDxNewy collects, stores and uses the information you share with us through forms and email.",
+    "How TEDxNewy collects, stores and uses the information you share with us through our website forms, event registrations and email list.",
 };
 
 const LAST_UPDATED = "22 December 2026";
@@ -153,7 +154,7 @@ export default function PrivacyPage() {
               <li>To run our events, including ticketing, door check-in, prize draws and follow-up feedback.</li>
               <li>
                 To send you news. If you subscribe, or buy a ticket, your email
-                address goes on our mailing list. Our email tools record
+                address goes on our mailing list. We ask about this at the ticket checkout. Our email tools record
                 whether emails are delivered and opened, and which links are
                 clicked.
               </li>

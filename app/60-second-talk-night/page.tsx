@@ -11,6 +11,7 @@ import {
   EventCallout,
 } from "@/components/event";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
+import { salonEventJsonLd } from "@/lib/seo";
 import RecapVideo from "@/components/RecapVideo";
 import SoundWaves from "@/components/SoundWaves";
 import SixtySecondRing from "@/components/SixtySecondRing";
@@ -19,16 +20,20 @@ import RecentEvents from "@/components/RecentEvents";
 
 export const metadata = {
   alternates: { canonical: "/60-second-talk-night" },
-  title: "TEDxNewy 60-Second Talk Night · Salon 2 recap",
+  title: "60-Second Talk Night 2026 in Newcastle: recap · TEDxNewy",
   description:
-    "TEDxNewy Salon 2, the 60-Second Talk Night, was held on Thursday 16 July 2026 at The Base, Newcastle West. One idea, one minute, one audience. Watch the recap; the full line-up and content from the night are coming soon.",
-  openGraph: {
-    title: "TEDxNewy 60-Second Talk Night · Salon 2 recap",
-    description:
-      "One idea. One minute. One audience. A recap of TEDxNewy Salon 2, held on 16 July 2026 at The Base, Newcastle West.",
-    type: "website",
-  },
+    "Seventeen Novocastrians shared one idea each in 60 seconds at The Base, Newcastle West, on 16 July 2026. See the speakers, ideas and photos.",
 };
+
+const EVENT_JSON_LD = salonEventJsonLd({
+  name: "60-Second Talk Night",
+  path: "/60-second-talk-night",
+  startDate: "2026-07-16T18:00:00+10:00",
+  endDate: "2026-07-16T20:00:00+10:00",
+  venue: "The Base, Newcastle West",
+  image: "/images/talk-night/connecting-3.webp",
+  description: metadata.description,
+});
 
 const DETAILS: {
   Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
@@ -153,6 +158,10 @@ export default async function TalkNightPage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(EVENT_JSON_LD) }}
+      />
       <BreadcrumbJsonLd
         name="60-Second Talk Night"
         path="/60-second-talk-night"

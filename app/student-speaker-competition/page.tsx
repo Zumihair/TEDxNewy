@@ -3,9 +3,9 @@ import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 
 export const metadata = {
   alternates: { canonical: "/student-speaker-competition" },
-  title: "Student Speaker Competition · TEDxNewy",
+  title: "TEDx Newcastle Student Speaker Competition · TEDxNewy",
   description:
-    "TEDxNewy's Student Speaker Competition is closed for entries this year. Thanks to every student across Newcastle who sent through a talk: the competition returns in 2027.",
+    "Entries for the 2026 TEDxNewy Student Speaker Competition are closed. Thanks to every student who sent through a talk. It returns in 2027.",
 };
 
 /**

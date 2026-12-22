@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import PhotoGallery from "@/components/PhotoGallery";
 import { getEventBySlug, getPhotosForEvent } from "@/lib/cms-content";
+import { clip } from "@/lib/seo";
+import { eventYear } from "@/lib/talk-event";
 
 export const revalidate = 60;
 
@@ -15,11 +17,14 @@ export async function generateMetadata({
   const { slug } = await params;
   const event = await getEventBySlug(slug);
   if (!event) return { title: "Gallery · TEDxNewy" };
+  const year = eventYear(event.startsAt, event.dateLabel);
+  const name = year && !event.title.includes(String(year)) ? `${event.title} ${year}` : event.title;
+  const facts = [event.dateLabel, event.venue, "Newcastle"].filter(Boolean).join(", ");
   return {
-    title: `Photo gallery · ${event.title} · TEDxNewy`,
-    description: `Browse and download photos from ${event.title}.`,
+    title: `${name} photos: TEDx Newcastle gallery · TEDxNewy`,
+    description: clip(`Browse and download photos from ${event.title}, a TEDxNewy event. ${facts}.`),
     alternates: { canonical: `/events/${event.slug}/gallery` },
-    robots: { index: false },
+    robots: { index: false, follow: true },
   };
 }
 

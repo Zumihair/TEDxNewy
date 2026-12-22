@@ -7,9 +7,9 @@ import { Hl } from "@/app/volunteer/shared";
 
 export const metadata = {
   alternates: { canonical: "/partner" },
-  title: "Partner with us · TEDxNewy",
+  title: "Partner or sponsor a TEDx event in Newcastle · TEDxNewy",
   description:
-    "Partner with TEDxNewy. Start a conversation about our 2027 series and we will be in touch.",
+    "Partner with TEDxNewy and support TEDx talks in Newcastle, NSW. Tell us about your organisation and start a conversation about our 2027 series.",
 };
 
 export default async function PartnerPage({

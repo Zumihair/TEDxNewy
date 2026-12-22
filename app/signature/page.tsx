@@ -5,9 +5,9 @@ import { SIGNAL_LIVE } from "@/lib/feature-flags";
 
 export const metadata = {
   alternates: { canonical: "/signature" },
-  title: "Signature Events · TEDxNewy",
+  title: "Signature events: our flagship TEDx day · TEDxNewy",
   description:
-    "TEDxNewy's Signature events are our flagship main stage, once a year: a full day of talks, speakers and performances. See what's next and revisit the years that came before it.",
+    "Signature events are the TEDxNewy flagship, a once a year day of TEDx talks and performances in Newcastle. See Signal, Reframe and earlier years.",
 };
 
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys.

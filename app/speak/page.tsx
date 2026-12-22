@@ -7,9 +7,9 @@ import { Hl } from "@/app/volunteer/shared";
 
 export const metadata = {
   alternates: { canonical: "/speak" },
-  title: "Nominate a speaker · TEDxNewy",
+  title: "Nominate a TEDx speaker from Newcastle · TEDxNewy",
   description:
-    "Nominate a Newcastle speaker for an upcoming TEDxNewy event. Open year-round.",
+    "Know someone in Newcastle or the Hunter with an idea worth spreading? Nominate a speaker for an upcoming TEDxNewy event. Open year round.",
 };
 
 export default async function NominatePage({

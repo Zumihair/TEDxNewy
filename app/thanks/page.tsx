@@ -3,7 +3,11 @@ import GoArrow from "@/components/home/GoArrow";
 import ThanksConversion from "@/components/ThanksConversion";
 import { ORG } from "@/lib/data";
 
-export const metadata = { title: "Thanks · TEDxNewy" };
+export const metadata = {
+  title: "Your form submission · TEDxNewy",
+  description: "Confirmation of a form sent to TEDxNewy.",
+  robots: { index: false, follow: true },
+};
 
 // Where "Try again" sends someone when a submission didn't go through, keyed
 // by the form's `source`. Falls back to /contact.

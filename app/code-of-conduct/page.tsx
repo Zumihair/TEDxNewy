@@ -2,9 +2,10 @@ import PageHero from "@/components/PageHero";
 import { ORG } from "@/lib/data";
 
 export const metadata = {
-  title: "Code of Conduct · TEDxNewy",
+  alternates: { canonical: "/code-of-conduct" },
+  title: "Code of conduct for TEDx events in Newcastle · TEDxNewy",
   description:
-    "How we expect everyone (speakers, audience, crew, partners) to show up at TEDxNewy events.",
+    "How we expect everyone at TEDxNewy events in Newcastle to treat each other, including speakers, audience members, volunteers and partners.",
 };
 
 export default function CodeOfConductPage() {

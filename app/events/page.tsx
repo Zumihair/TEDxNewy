@@ -12,9 +12,9 @@ import { SIGNAL_LIVE } from "@/lib/feature-flags";
 
 export const metadata = {
   alternates: { canonical: "/events" },
-  title: "Events · TEDxNewy",
+  title: "TEDx events in Newcastle, NSW: past and next · TEDxNewy",
   description:
-    "Every TEDxNewy event, from the flagship main stage to Salon events. See what's coming up across the season and revisit the ones that have been.",
+    "Every TEDxNewy event in Newcastle, from our flagship day of TEDx talks to smaller Salons. Look back on 2026 and watch for news of 2027.",
 };
 
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys.

@@ -256,8 +256,6 @@ function Card({ route, share }: { route: string; share?: Share }) {
       </div>
 
       <div className="space-y-1.5 px-4 py-3 text-[12px] leading-[1.5] text-[#6b6459]">
-        <Row label="Card title" value={page.title} />
-        {page.eyebrow && <Row label="Eyebrow" value={page.eyebrow} />}
         <Row label="Photo" value={page.image ?? "brand gradient"} mono />
         {page.crop !== undefined && (
           <Row label="Crop" value={`${page.crop} (0 = top of photo, 1 = bottom)`} />

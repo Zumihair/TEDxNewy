@@ -7,9 +7,9 @@ import { ORG } from "@/lib/data";
 
 export const metadata = {
   alternates: { canonical: "/contact" },
-  title: "Contact · TEDxNewy",
+  title: "Contact the TEDx team in Newcastle, NSW · TEDxNewy",
   description:
-    "Get in touch with TEDxNewy. We're a 100% volunteer-run organisation in Newcastle, Australia.",
+    "Get in touch with TEDxNewy, the volunteer run TEDx organisation in Newcastle, NSW, about events, speaking, volunteering or partnerships.",
 };
 
 export default async function ContactPage({

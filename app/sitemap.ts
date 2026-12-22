@@ -1,105 +1,72 @@
 import type { MetadataRoute } from "next";
 import { getEvents } from "@/lib/cms-content";
+import { getVolunteerRoles } from "@/lib/volunteer-roles";
+import { SITE } from "@/lib/seo";
 
-const BASE = "https://tedxnewy.com.au";
+export const revalidate = 3600;
 
 /**
- * The site's sitemap. Picks up:
- *   - Static public routes (homepage + every top-level page that has SEO
- *     value). Excludes /admin/*, /api/*, and /thanks.
- *   - Event pages from the live CMS.
+ * The site's sitemap: every indexable public page, event pages from the live
+ * CMS and open volunteer roles. No redirecting or noindex URLs, and no
+ * lastModified: we don't hold a real updated date for these pages, and a
+ * "now" stamp teaches crawlers to ignore it.
  *
- * Speakers deliberately have no entries. Since /speakers was retired
- * (2026-08-16) a speaker is a `?speaker=<slug>` view on their event page, not
- * a page of its own, and publishing query-string variants of a URL already in
- * the sitemap is noise.
- *
- * Routes that aren't yet built (e.g. /talks/[id]) are intentionally
- * omitted until they exist.
+ * Speakers deliberately have no entries: a speaker is a `?speaker=<slug>` view
+ * on their event page, not a page of its own.
  */
-type Entry = {
-  url: string;
-  lastModified: Date;
-  changeFrequency:
-    | "always"
-    | "hourly"
-    | "daily"
-    | "weekly"
-    | "monthly"
-    | "yearly"
-    | "never";
-  priority: number;
-};
+type Entry = MetadataRoute.Sitemap[number];
 
-const STATIC_ROUTES: Array<{
-  path: string;
-  changeFrequency: Entry["changeFrequency"];
-  priority: number;
-}> = [
-  // Homepage — highest priority. Trailing slash matches the canonical.
-  { path: "/", changeFrequency: "weekly", priority: 1.0 },
+const STATIC_ROUTES: Array<[path: string, changeFrequency: Entry["changeFrequency"], priority: number]> = [
+  // Trailing slash matches the canonical.
+  ["/", "weekly", 1.0],
 
-  // Main editorial sections.
-  { path: "/mission", changeFrequency: "monthly", priority: 0.8 },
-  { path: "/team", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/salons", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/events", changeFrequency: "weekly", priority: 0.8 },
-  { path: "/talks", changeFrequency: "monthly", priority: 0.85 },
-  { path: "/sponsors", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/media", changeFrequency: "monthly", priority: 0.5 },
+  ["/talks", "monthly", 0.9],
+  ["/events", "weekly", 0.8],
+  ["/mission", "monthly", 0.8],
+  ["/signal", "monthly", 0.8],
+  ["/signature", "monthly", 0.7],
+  ["/salons", "monthly", 0.7],
+  ["/volunteer", "monthly", 0.7],
+  ["/speak", "monthly", 0.7],
+  ["/partner", "monthly", 0.6],
+  ["/sponsors", "monthly", 0.6],
+  ["/team", "monthly", 0.6],
+  ["/subscribe", "yearly", 0.6],
+  ["/contact", "yearly", 0.5],
+  ["/media", "monthly", 0.5],
 
-  // Active campaign pages — high SEO value while the date is live.
-  {
-    path: "/student-speaker-competition",
-    changeFrequency: "weekly",
-    priority: 0.9,
-  },
-  {
-    path: "/60-second-talk-night",
-    changeFrequency: "weekly",
-    priority: 0.9,
-  },
+  // 2026 recaps: finished events.
+  ["/newcastle-2050-salon", "yearly", 0.5],
+  ["/60-second-talk-night", "yearly", 0.5],
+  ["/youth-futures-lab", "yearly", 0.5],
+  ["/student-speaker-competition", "yearly", 0.4],
 
-  // Conversion / action pages.
-  { path: "/newcastle-2050-salon", changeFrequency: "monthly", priority: 0.75 },
-  { path: "/youth-futures-lab", changeFrequency: "monthly", priority: 0.7 },
-  { path: "/partner", changeFrequency: "monthly", priority: 0.6 },
-  { path: "/volunteer", changeFrequency: "monthly", priority: 0.65 },
-  { path: "/speak", changeFrequency: "monthly", priority: 0.65 },
-  { path: "/contact", changeFrequency: "yearly", priority: 0.55 },
-  { path: "/subscribe", changeFrequency: "yearly", priority: 0.5 },
-
-  // Legal — low priority but indexable.
-  { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },
-  { path: "/terms", changeFrequency: "yearly", priority: 0.3 },
-  { path: "/code-of-conduct", changeFrequency: "yearly", priority: 0.3 },
+  // Legal.
+  ["/privacy", "yearly", 0.2],
+  ["/terms", "yearly", 0.2],
+  ["/code-of-conduct", "yearly", 0.2],
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-
-  const staticRoutes: Entry[] = STATIC_ROUTES.map((r) => ({
-    url: `${BASE}${r.path}`,
-    lastModified: now,
-    changeFrequency: r.changeFrequency,
-    priority: r.priority,
+  const staticRoutes: Entry[] = STATIC_ROUTES.map(([path, changeFrequency, priority]) => ({
+    url: `${SITE}${path}`,
+    changeFrequency,
+    priority,
   }));
 
-  // CMS-driven detail routes. The helper returns the fallback static list
-  // if Supabase is unreachable, so we still publish a stable sitemap.
-  const events = await getEvents();
+  // Both helpers fall back to static data if Supabase is unreachable, so we
+  // still publish a stable sitemap.
+  const [events, roles] = await Promise.all([getEvents(), getVolunteerRoles()]);
 
-  // Only events that render their own generated page belong here. Events that
-  // link elsewhere (link_url set) redirect, so we skip them to avoid publishing
-  // a URL that 3xx's straight away.
+  // Events with a linkUrl redirect there, so they stay out.
   const eventRoutes: Entry[] = events
     .filter((e) => !e.linkUrl)
-    .map((e) => ({
-      url: `${BASE}/events/${e.slug}`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.6,
-    }));
+    .map((e) => ({ url: `${SITE}/events/${e.slug}`, changeFrequency: "yearly", priority: 0.6 }));
 
-  return [...staticRoutes, ...eventRoutes];
+  // The general role has no page of its own.
+  const roleRoutes: Entry[] = roles
+    .filter((r) => !r.general)
+    .map((r) => ({ url: `${SITE}/volunteer/roles/${r.slug}`, changeFrequency: "monthly", priority: 0.5 }));
+
+  return [...staticRoutes, ...eventRoutes, ...roleRoutes];
 }

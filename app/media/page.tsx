@@ -11,9 +11,9 @@ export const revalidate = 60;
 
 export const metadata = {
   alternates: { canonical: "/media" },
-  title: "Media · TEDxNewy",
+  title: "TEDx Newcastle media kit: logos and photos · TEDxNewy",
   description:
-    "Logos, colours, photos, a ready-to-use description and our social handles for anyone working with TEDxNewy, an independently licensed TED event in Newcastle, Australia.",
+    "TEDxNewy media kit: logos, colours, photos, a ready to use description and social handles for anyone working with our Newcastle TEDx events.",
 };
 
 const DESCRIPTION = `TEDxNewy is an independently licensed TED event based in Newcastle, on Awabakal and Worimi Country. Formerly TEDxCooksHill, it is run entirely by volunteers, aiming to promote ideas worth spreading. TEDxNewy stages talks, salons and community events that bring Novocastrians together around ideas that matter.`;

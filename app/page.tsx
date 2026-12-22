@@ -25,7 +25,7 @@ import { SIGNAL_LIVE, SIGNAL_PAST, SIGNAL_SOLD_OUT } from "@/lib/feature-flags";
  * own schedule, so expect a new headline to take days to appear in results.
  */
 const HOME_TITLE = SIGNAL_PAST
-  ? "TEDxNewy · Ideas change everything. Newcastle's independent TEDx"
+  ? "TEDx talks and events in Newcastle, NSW · TEDxNewy"
   : SIGNAL_SOLD_OUT
   ? "TEDxNewy · Signal has sold out! Join the waitlist"
   : SIGNAL_LIVE
@@ -146,7 +146,9 @@ export default async function HomePage() {
 
   const featured = talks.find((t) => FEATURED_TALK.test(t.title));
   const featuredHref = featured ? talkHref(featured) : "/talks";
-  const featuredImage = portrait(featured?.speakerSlug ?? "magdalena-hoeller")!;
+  // Will's pick from Signal (2026-12-22), in place of the speaker portrait.
+  const featuredImage =
+    "https://ob67nrhuhoyfvgao.public.blob.vercel-storage.com/event-photos/signal-2026/signal-2026_090.webp";
   // The showcased speakers first; if one is missing, the next talk with a portrait fills the gap.
   const withPortrait = talks.filter(
     (t) => t !== featured && speakers.some((s) => s.slug === t.speakerSlug && s.image),
@@ -258,9 +260,9 @@ export default async function HomePage() {
             <Link href={featuredHref} className="st-t st-ph block" aria-label="Watch Why love is harder in a second language">
               <PhotoFill
                 src={featuredImage}
-                alt="Magdalena Hoeller"
+                alt="Magdalena Hoeller on stage at Signal"
                 sizes="(max-width: 700px) 100vw, 620px"
-                objectPosition="50% 15%"
+                objectPosition="50% 26%"
                 hoverZoom={false}
               />
               <PlayBadge large />

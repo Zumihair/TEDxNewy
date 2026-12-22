@@ -34,18 +34,22 @@ const nextConfig = {
     NEXT_PUBLIC_SUPABASE_URL: process.env.SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.SUPABASE_PUBLISHABLE_KEY,
   },
-  // Temporary redirects from the old slugs so existing links and bookmarks
-  // keep working. Marked temporary (307) — revisit in ~30 days and either
-  // make permanent (better for SEO) or remove. Query strings are preserved.
+  // Redirects from old slugs so existing links and bookmarks keep working.
+  // Permanent (308) once long settled, temporary (307) where the target may
+  // change. Query strings are preserved.
   async redirects() {
     return [
-      { source: "/watch", destination: "/talks", permanent: false },
+      { source: "/watch", destination: "/talks", permanent: true },
       // The brand hub moved into the admin (2026-10-16).
       { source: "/team-brand", destination: "/admin/brand", permanent: false },
-      { source: "/apply", destination: "/volunteer", permanent: false },
-      { source: "/nominate", destination: "/speak", permanent: false },
-      { source: "/about", destination: "/mission", permanent: false },
-      { source: "/tickets", destination: "/newcastle-2050-salon", permanent: false },
+      { source: "/apply", destination: "/volunteer", permanent: true },
+      { source: "/nominate", destination: "/speak", permanent: true },
+      { source: "/about", destination: "/mission", permanent: true },
+      // Temporary: point it at ticket sales again when the next event is on.
+      { source: "/tickets", destination: "/events", permanent: false },
+      // Likely guesses.
+      { source: "/partners", destination: "/sponsors", permanent: false },
+      { source: "/privacy-policy", destination: "/privacy", permanent: true },
       // /speakers was retired 2026-08-16. Speaker bios now open in place on
       // the event page (and on /talks) via components/SpeakerLineup.tsx, so
       // there is no index to send people to. /talks is the closest equivalent:

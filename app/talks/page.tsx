@@ -11,9 +11,9 @@ import "./talks.css";
 
 export const metadata = {
   alternates: { canonical: "/talks" },
-  title: "Talks · TEDxNewy",
+  title: "Watch TEDx talks from Newcastle speakers · TEDxNewy",
   description:
-    "Talks from TEDxNewy and TEDxCooksHill: Signal (2026), Reframe (2025) and the full Beyond Boundaries (2024) archive.",
+    "Watch TEDx talks from Newcastle: Signal 2026, Reframe 2025 and Beyond Boundaries 2024, including talks filmed under our old name, TEDxCooksHill.",
 };
 
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys

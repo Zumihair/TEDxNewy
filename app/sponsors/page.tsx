@@ -7,9 +7,9 @@ import PartnerTiers from "@/components/PartnerTiers";
 
 export const metadata = {
   alternates: { canonical: "/sponsors" },
-  title: "Partners · TEDxNewy",
+  title: "Partners backing TEDx events in Newcastle · TEDxNewy",
   description:
-    "TEDxNewy is supported by partners across the Hunter. Every partner dollar goes into the speakers, the stage, and the next generation of Novocastrian storytellers.",
+    "See the Hunter businesses and organisations that partner with TEDxNewy and help put local speakers and TEDx talks on stage in Newcastle.",
 };
 
 /**
@@ -60,7 +60,7 @@ export default function SponsorsPage() {
               Back the next thinking from the Hunter.
             </h2>
             <p className="mt-4 max-w-[36em] text-[16px] leading-[1.6] text-white/85 md:text-[18px]">
-              The 2026 season runs four events with a curious in-person
+              Our 2026 season ran four events with a curious in-person
               audience across Newcastle and a YouTube reach on the global TEDx
               network. Every dollar goes back into the room and the people in
               it.

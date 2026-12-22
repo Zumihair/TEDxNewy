@@ -5,9 +5,9 @@ import { byDateAscending, eventHref, getEvents } from "@/lib/cms-content";
 
 export const metadata = {
   alternates: { canonical: "/salons" },
-  title: "Salons · TEDxNewy",
+  title: "TEDx Salons in Newcastle: smaller idea nights · TEDxNewy",
   description:
-    "TEDxNewy Salons are smaller, more experimental gatherings built around conversation and ideas, in the spirit of the great European salons. Three new Salons across 2026, each with its own format.",
+    "TEDxNewy Salons are smaller gatherings in Newcastle built around conversation. See our three from 2026: Newcastle 2050, Talk Night and Youth Futures.",
 };
 
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys.
@@ -37,8 +37,8 @@ export default async function SalonsPage() {
             philosophy, art, writing and politics were turned over in equal
             measure, at once social and intellectual. Our Salons borrow that
             spirit. They&rsquo;re smaller, more experimental gatherings built
-            around ideas and the people thinking them through. The three coming
-            across 2026 each take their own unique structure and format.
+            around ideas and the people thinking them through. The three we held
+            across 2026 each had their own unique structure and format.
       </EventsTitle>
 
       {/* Upcoming salons (only shown when one is announced) */}
