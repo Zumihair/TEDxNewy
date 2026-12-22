@@ -173,3 +173,5 @@ h2.st-big{font-size:52px}
 /* Darker field outlines on the public forms that carry their own inputs.
    The st-input boxes on red tiles have no outline and are left alone. */
 .voice-brand main :is(input:not([type=checkbox],[type=radio],[type=hidden],[type=submit],[type=range],[type=file],.st-input,.st-search input),select,textarea):not(.voice-product *){border-color:#767676;border-radius:6px}
+/* Older button classes still used by a few standalone forms. */
+.voice-brand main :is([class*="btn-primary"],[class*="btn-accent"],[class*="btn-red"],button[type=submit]):not(.voice-product *){border-radius:6px}

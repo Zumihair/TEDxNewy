@@ -1,0 +1,8 @@
+/* One plain ground, the official X behind, the person on top. */
+.tm-portrait{position:relative;aspect-ratio:1/1;overflow:hidden;border-radius:6px;background:#f1f1f1}
+.tm-portrait img{position:absolute;display:block}
+.tm-portrait .tm-x{width:92%;height:auto;left:4%;top:6%}
+.tm-portrait .tm-cutout{inset:0;width:100%;height:100%}
+/* A member without a cut-out: their CMS photo, inset on the same ground. */
+.tm-portrait .tm-photo{left:10%;bottom:0;width:80%;height:84%;object-fit:cover;object-position:center 20%;border-radius:6px 6px 0 0}
+.tm-empty{position:absolute;left:35%;top:38%;width:30%;height:auto;color:#000}

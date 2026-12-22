@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { Mail, User } from "lucide-react";
+import { Mail } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import PageHero from "@/components/PageHero";
-import StatBand from "@/components/StatBand";
-import { getEvents, getTeamMembers, type TeamMember } from "@/lib/cms-content";
+import TeamPortrait from "@/components/team/TeamPortrait";
+import { getTeamMembers, type TeamMember } from "@/lib/cms-content";
 import { SOCIAL_BY_KEY, socialsOf } from "@/lib/social-catalogue";
 import { SocialIcon } from "@/components/SocialIcon";
 
@@ -68,8 +68,7 @@ function oneLiner(bio: string | null): string | null {
 }
 
 export default async function TeamPage() {
-  const [members, events] = await Promise.all([getTeamMembers(), getEvents()]);
-  const eventsThisYear = events.filter((e) => e.startsAt?.startsWith("2026")).length;
+  const members = await getTeamMembers();
 
   const grouped = CREWS.map((c) => ({
     ...c,
@@ -92,16 +91,7 @@ export default async function TeamPage() {
         }
       />
 
-      <StatBand
-        items={[
-          { value: String(members.length), label: "Volunteers" },
-          { value: String(eventsThisYear), label: "Events in 2026" },
-          { value: "100", suffix: "%", label: "Not-for-profit" },
-        ]}
-      />
-
-      {/* CREWS — editorial rows. Small circular portraits keep a roster of
-          mixed photography reading as one set; the type carries the page. */}
+      {/* CREWS: crew heading beside a grid of matching cut-out portraits. */}
       <section className="mx-auto max-w-[1100px] px-5 pb-8 md:px-6">
         {members.length === 0 ? (
           <div className="my-20 rounded-[6px] bg-[#f1f1f1] px-6 py-20 text-center">
@@ -133,36 +123,18 @@ export default async function TeamPage() {
                 >
                   {crew.title}
                 </h2>
-                <p className="mt-3 max-w-[28ch] text-[14.5px] leading-[1.55] text-[#555]">
+                <p className="mt-3 max-w-[28ch] text-[16px] leading-[1.55] text-[#555] md:text-[14.5px]">
                   {crew.blurb}
                 </p>
               </div>
 
-              <ul className="grid gap-x-8 md:grid-cols-2">
+              <ul className="grid grid-cols-2 content-start gap-x-2 gap-y-8 lg:grid-cols-3">
                 {crew.people.map((m) => {
                   const line = oneLiner(m.bio);
                   return (
-                    <li
-                      key={m.slug}
-                      className="flex items-center gap-4 border-b border-[rgba(0,0,0,0.08)] py-4 md:gap-5 md:py-5"
-                    >
-                      <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[6px] bg-[#f1f1f1] md:h-[112px] md:w-[112px]">
-                        {m.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={m.imageUrl}
-                            alt={m.name}
-                            loading="lazy"
-                            className="absolute inset-0 h-full w-full object-cover"
-                            style={{ objectPosition: "center 20%" }}
-                          />
-                        ) : (
-                          <div className="absolute inset-0 flex items-center justify-center text-white/40" aria-hidden>
-                            <User className="h-7 w-7" strokeWidth={1.5} />
-                          </div>
-                        )}
-                      </div>
-                      <div className="min-w-0 flex-1">
+                    <li key={m.slug} className="flex min-w-0 flex-col">
+                      <TeamPortrait slug={m.slug} name={m.name} imageUrl={m.imageUrl} />
+                      <div className="mt-3 min-w-0">
                         <h3
                           className="font-sans text-[19px] font-medium leading-[1.2] tracking-[-0.015em] text-[#000000]"
                           style={{ fontVariationSettings: '"opsz" 96' }}
@@ -171,13 +143,13 @@ export default async function TeamPage() {
                         </h3>
                         {m.role && (
                           <div
-                            className="mt-1 font-ui text-[12px] font-semibold text-[#e62b1e]"
+                            className="mt-1 font-ui text-[13px] font-semibold text-[#e62b1e]"
                           >
                             {m.role}
                           </div>
                         )}
                         {line && (
-                          <p className="mt-1 text-[13.5px] leading-[1.5] text-[#555]">
+                          <p className="mt-1 text-[16px] leading-[1.45] text-[#555] md:text-[14px]">
                             {line}
                           </p>
                         )}
@@ -226,7 +198,7 @@ export default async function TeamPage() {
             >
               Want to be on this page next year?
             </h2>
-            <p className="mt-4 max-w-[50ch] text-[15.5px] leading-[1.6] text-white/85">
+            <p className="mt-4 max-w-[50ch] text-[16px] leading-[1.6] text-white/85">
               Year-round roles across every crew, no experience needed. Most volunteers
               come back the year after. Some end up running the whole thing.
             </p>
