@@ -28,98 +28,34 @@ export default function ParticipateCard({
   body,
   subtitle,
   image,
-  gradient,
   cta = "Learn more",
   onClick,
   variant = "home",
 }: ParticipateCardProps) {
   const isPanel = variant === "panel";
 
-  const ctaRow = (
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-[13.5px] font-medium text-white">{cta}</span>
-      <span
-        aria-hidden
-        className={`flex ${isPanel ? "h-9 w-9" : "h-10 w-10"} items-center justify-center rounded-full bg-[#e62b1e] text-white transition-transform duration-300 group-hover:translate-x-1 group-hover:bg-[#b91404]`}
-        style={{ boxShadow: "0 8px 22px rgba(230,43,30, 0.35)" }}
-      >
-        <ArrowRight className="h-4 w-4" strokeWidth={2.25} />
-      </span>
-    </div>
-  );
-
   return (
     <Link
       href={href}
       onClick={onClick}
-      className={`group relative block overflow-hidden rounded-[var(--radius-md)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e62b1e]/40 ${
-        isPanel ? "aspect-[4/3]" : "aspect-[4/5]"
-      }`}
-      style={{ background: gradient ?? undefined }}
+      className="group flex h-full flex-col gap-2 rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e62b1e]"
     >
       {image && (
-        <PhotoFill
-          src={image}
-          alt=""
-          sizes="(max-width: 768px) 100vw, 33vw"
-          opacity={0.65}
-        />
+        <div className={`relative overflow-hidden rounded-[6px] bg-[#f1f1f1] ${isPanel ? "aspect-[16/10]" : "aspect-[4/3]"}`}>
+          <PhotoFill src={image} alt="" sizes="(max-width: 768px) 100vw, 33vw" />
+        </div>
       )}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: `linear-gradient(180deg, rgba(0,0,0,${isPanel ? 0.05 : 0.1}) 0%, rgba(0,0,0,0.25) 55%, rgba(0,0,0,0.65) 100%)`,
-        }}
-      />
-      <div
-        className={`relative flex h-full flex-col justify-between ${isPanel ? "p-6" : "p-7"}`}
-      >
-        {isPanel ? (
-          <div>
-            <h3
-              className="font-sans tracking-[-0.02em] text-white"
-              style={{
-                fontSize: "clamp(1.5rem, 2vw, 1.85rem)",
-                lineHeight: 1.05,
-                fontWeight: 500,
-                fontVariationSettings: '"opsz" 96',
-              }}
-            >
-              {title}
-            </h3>
-            {subtitle && (
-              <div className="mt-1.5 text-[13px] text-white/75">
-                {subtitle}
-              </div>
-            )}
-          </div>
-        ) : (
-          <h3
-            className="max-w-[14ch] font-sans tracking-[-0.02em] text-white balance"
-            style={{
-              fontSize: "clamp(1.65rem, 2.4vw, 2rem)",
-              lineHeight: 1.05,
-              fontWeight: 500,
-              fontVariationSettings: '"opsz" 96',
-            }}
-          >
-            {title}
-          </h3>
-        )}
-
-        {isPanel ? (
-          ctaRow
-        ) : (
-          <div className="space-y-5">
-            {body && (
-              <p className="text-[14.5px] leading-[1.5] text-white/85">
-                {body}
-              </p>
-            )}
-            {ctaRow}
-          </div>
-        )}
+      <div className={`flex flex-1 flex-col rounded-[6px] bg-[#f1f1f1] text-black ${isPanel ? "p-4" : "p-6"}`}>
+        <h3 className="font-sans balance" style={{ fontSize: isPanel ? "1.2rem" : "1.6rem", lineHeight: 1.1 }}>
+          {title}
+        </h3>
+        {isPanel
+          ? subtitle && <p className="mt-1.5 text-[14px] text-[#555]">{subtitle}</p>
+          : body && <p className="mt-3 text-[16px] leading-[1.5] text-[#222]">{body}</p>}
+        <span className="mt-auto flex items-center gap-2 pt-4 text-[15px] font-bold text-[#e62b1e]">
+          {cta}
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={2.25} aria-hidden />
+        </span>
       </div>
     </Link>
   );

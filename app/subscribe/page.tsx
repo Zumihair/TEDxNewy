@@ -39,7 +39,7 @@ export default function SubscribePage() {
           </Link>
 
           {/* On a phone the photo comes next, as a 3:1 strip, then the words. */}
-          <div className="relative mt-6 aspect-[3/1] overflow-hidden rounded-[var(--radius-lg,20px)] bg-[#1a0604] md:hidden">
+          <div className="relative mt-6 aspect-[3/1] overflow-hidden rounded-[6px] bg-[#f1f1f1] md:hidden">
             <PhotoFill
               src="https://ob67nrhuhoyfvgao.public.blob.vercel-storage.com/event-photos/60-second-talk-night/60-second-talk-night_004.webp"
               alt=""
@@ -64,7 +64,7 @@ export default function SubscribePage() {
               Get the next idea first.
             </h1>
 
-            <p className="mt-6 max-w-[46ch] text-[16.5px] leading-[1.65] text-[#2a2521] md:text-[17.5px]">
+            <p className="mt-6 max-w-[46ch] text-[16.5px] leading-[1.65] text-[#222] md:text-[17.5px]">
               Subscribe and we&rsquo;ll email you the moment each talk lands and
               each new event is announced. No spam, no sponsor blasts.
             </p>
@@ -99,19 +99,19 @@ export default function SubscribePage() {
                 required
                 placeholder="you@example.com"
                 autoComplete="email"
-                className="w-full rounded-2xl border border-[rgba(0,0,0,0.15)] bg-white px-5 py-4 text-[16px] text-[#000000] placeholder:text-[#8a8278] focus:border-[#e62b1e] focus:outline-none focus:ring-[3px] focus:ring-[#fbe5e3]"
+                className="w-full rounded-[6px] border border-[rgba(0,0,0,0.3)] bg-white px-5 py-4 text-[16px] text-[#000000] placeholder:text-[#555] focus:border-[#e62b1e] focus:outline-none focus:ring-[3px] focus:ring-[#e62b1e]/30"
               />
               <button type="submit" className="btn-red w-full">
                 Sign me up
                 <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
               </button>
-              <p className="text-[12.5px] text-[#6b6459]">
+              <p className="text-[12.5px] text-[#555]">
                 One-tap unsubscribe in every email.
               </p>
             </SubmitLockForm>
           </div>
 
-          <footer className="flex flex-col items-start justify-between gap-4 border-t border-[rgba(0,0,0,0.12)] pt-6 text-[12.5px] text-[#6b6459] sm:flex-row sm:items-center">
+          <footer className="flex flex-col items-start justify-between gap-4 border-t border-[rgba(0,0,0,0.12)] pt-6 text-[12.5px] text-[#555] sm:flex-row sm:items-center">
             <Link href="/" className="font-ui transition-colors hover:text-[#000000]">
               ← Back to tedxnewy.com.au
             </Link>
@@ -135,7 +135,7 @@ export default function SubscribePage() {
         </div>
 
         {/* Photo: tall, desktop only */}
-        <div className="relative hidden overflow-hidden rounded-[var(--radius-lg,20px)] bg-[#1a0604] md:block md:min-h-[600px]">
+        <div className="relative hidden overflow-hidden rounded-[6px] bg-[#f1f1f1] md:block md:min-h-[600px]">
           <PhotoFill
             src="https://ob67nrhuhoyfvgao.public.blob.vercel-storage.com/event-photos/60-second-talk-night/60-second-talk-night_004.webp"
             alt="A TEDxNewy cube at the 60-Second Talk Night"
@@ -144,11 +144,6 @@ export default function SubscribePage() {
             quality={90}
             hoverZoom={false}
             objectPosition="40% 50%"
-          />
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0"
-            style={{ background: "linear-gradient(180deg, rgba(230,43,30,0.06) 0%, rgba(42,6,4,0) 45%, rgba(42,6,4,0.32) 100%)" }}
           />
         </div>
       </div>
@@ -164,9 +159,9 @@ function Promise({
   text: string;
 }) {
   return (
-    <li className="flex items-center gap-3 text-[15px] text-[#2a2521]">
+    <li className="flex items-center gap-3 text-[15px] text-[#222]">
       <span
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#fbe5e3] text-[#e62b1e]"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#f1f1f1] text-[#e62b1e]"
         aria-hidden
       >
         {icon}

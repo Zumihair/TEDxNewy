@@ -1,7 +1,7 @@
-import PageHero from "@/components/PageHero";
+import Link from "next/link";
 import { motifFor } from "@/lib/programme-motif";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
-import EventRow from "@/components/EventRow";
+import EventRow, { EventsTitle } from "@/components/EventRow";
 import {
   byDateAscending,
   eventHref,
@@ -19,12 +19,6 @@ export const metadata = {
 
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys.
 export const revalidate = 60;
-
-const KIND_GRADIENT: Record<CmsEvent["kind"], string> = {
-  flagship: "linear-gradient(135deg, #2a0604 0%, #8c0d05 50%, #b91404 100%)",
-  salon: "var(--grad-brand)",
-  special: "var(--grad-night)",
-};
 
 const KIND_LABEL: Record<CmsEvent["kind"], string> = {
   flagship: "Main stage",
@@ -44,29 +38,23 @@ export default async function EventsPage() {
   return (
     <>
       <BreadcrumbJsonLd name="Events" path="/events" />
-      <PageHero
-        titleTop="Every TEDxNewy event."
-        intro={
-          <>
+      <EventsTitle title="Every TEDxNewy event.">
             Our flagship main stage, the Salon series and the special nights in
             between. Here is what we are building toward across the season, and
             the events that have already been.
-          </>
-        }
-      />
+      </EventsTitle>
 
       {/* Coming up */}
       {upcoming.length > 0 && (
-        <section className="mx-auto max-w-[1100px] px-5 pb-4 md:px-6">
-          <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">Coming up</div>
-          <div className="divide-y divide-[rgba(0,0,0,0.10)]">
+        <section className="st-wrap pb-4 pt-14 md:pt-20">
+          <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Coming up</h2>
+          <div className="ev-list">
             {upcoming.map((e) => (
               <EventRow
                 key={e.id}
                 href={eventHref(e)}
                 image={e.heroImageUrl ?? undefined}
                 imageAlt={e.title}
-                imageGradient={KIND_GRADIENT[e.kind]}
                 motif={motifFor(e)}
                 label={e.shortDate ?? KIND_LABEL[e.kind]}
                 labelAccent="red"
@@ -82,16 +70,15 @@ export default async function EventsPage() {
 
       {/* Past events */}
       {past.length > 0 && (
-        <section className="mx-auto max-w-[1100px] px-5 pb-20 pt-8 md:px-6 md:pb-24">
-          <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">Past events</div>
-          <div className="divide-y divide-[rgba(0,0,0,0.10)]">
+        <section className="st-wrap pb-16 pt-14 md:pb-20 md:pt-20">
+          <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Past events</h2>
+          <div className="ev-list">
             {past.map((e) => (
               <EventRow
                 key={e.id}
                 href={eventHref(e)}
                 image={e.heroImageUrl ?? undefined}
                 imageAlt={e.title}
-                imageGradient={KIND_GRADIENT[e.kind]}
                 motif={motifFor(e)}
                 label={e.shortDate ?? KIND_LABEL[e.kind]}
                 labelAccent="neutral"
@@ -106,12 +93,31 @@ export default async function EventsPage() {
       )}
 
       {(upcoming.length === 0 && past.length === 0) && (
-        <section className="mx-auto max-w-[1100px] px-5 pb-24 md:px-6">
-          <p className="text-[15.5px] text-[#2a2521]">
+        <section className="st-wrap py-20">
+          <p className="text-[16px]">
             Events will appear here soon.
           </p>
         </section>
       )}
+
+      <section className="st-wrap pb-20">
+        <div className="st-t st-r st-soon">
+          <img
+            src="/brand/lockups/TEDxNewy-X-white.svg"
+            alt=""
+            aria-hidden
+            className="st-ghost"
+            style={{ width: 340, right: 210, top: -60, opacity: 0.15 }}
+          />
+          <div className="st-z">
+            <h3>2027 is taking shape.</h3>
+            <p>More salons, more community events, and our biggest day yet.</p>
+          </div>
+          <Link href="/subscribe" className="st-btn st-w st-z">
+            Join the list
+          </Link>
+        </div>
+      </section>
     </>
   );
 }

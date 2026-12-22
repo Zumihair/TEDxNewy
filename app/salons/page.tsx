@@ -1,9 +1,6 @@
-import Link from "next/link";
 import { motifFor } from "@/lib/programme-motif";
-import { ArrowUpRight } from "lucide-react";
-import PageHero from "@/components/PageHero";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
-import EventRow from "@/components/EventRow";
+import EventRow, { EventsTitle, EventsNext } from "@/components/EventRow";
 import { byDateAscending, eventHref, getEvents } from "@/lib/cms-content";
 
 export const metadata = {
@@ -16,9 +13,6 @@ export const metadata = {
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys.
 export const revalidate = 60;
 
-const SALON_GRADIENT =
-  "var(--grad-brand)";
-
 // Soonest first for the upcoming list.
 export default async function SalonsPage() {
   const salonEvents = await getEvents({ kind: "salon" });
@@ -30,10 +24,7 @@ export default async function SalonsPage() {
   return (
     <>
       <BreadcrumbJsonLd name="Salons" path="/salons" />
-      <PageHero
-        titleTop="Salon Events"
-        intro={
-          <>
+      <EventsTitle title="Salon Events">
             In 17th- and 18th-century Europe, influential hosts, often
             prominent women, held regular gatherings in their{" "}
             <em className="italic">salons</em>: evenings of conversation where
@@ -42,22 +33,19 @@ export default async function SalonsPage() {
             spirit. They&rsquo;re smaller, more experimental gatherings built
             around ideas and the people thinking them through. The three coming
             across 2026 each take their own unique structure and format.
-          </>
-        }
-      />
+      </EventsTitle>
 
       {/* Upcoming salons (only shown when one is announced) */}
       {upcoming.length > 0 && (
-        <section className="mx-auto max-w-[1100px] px-5 pb-4 md:px-6">
-          <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">Coming up</div>
-          <div className="divide-y divide-[rgba(0,0,0,0.10)]">
+        <section className="st-wrap pb-4 pt-14 md:pt-20">
+          <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Coming up</h2>
+          <div className="ev-list">
             {upcoming.map((s) => (
               <EventRow
                 key={s.id}
                 href={eventHref(s)}
                 image={s.heroImageUrl ?? undefined}
                 imageAlt={s.title}
-                imageGradient={SALON_GRADIENT}
                 motif={motifFor(s)}
                 label={s.shortDate ?? undefined}
                 labelAccent="red"
@@ -74,15 +62,14 @@ export default async function SalonsPage() {
       {/* Past salons. The 60-Second Talk Night and Youth Futures Lab are both
           "special" in the events CMS, so neither flows into the salon list
           above; we surface them here explicitly alongside it. */}
-      <section className="mx-auto max-w-[1100px] px-5 pb-20 pt-8 md:px-6 md:pb-24">
-        <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">Past salons</div>
+      <section className="st-wrap pb-16 pt-14 md:pb-20 md:pt-20">
+        <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Past salons</h2>
 
-        <div className="divide-y divide-[rgba(0,0,0,0.10)]">
+        <div className="ev-list">
           <EventRow
             href="/youth-futures-lab"
             image="/images/youth-futures/yfl-card.webp"
             imageAlt="Students at the TEDxNewy Youth Futures Lab, NUspace City Campus"
-            imageGradient={SALON_GRADIENT}
             motif="scribble"
             label="7 August 2026"
             labelAccent="neutral"
@@ -95,7 +82,6 @@ export default async function SalonsPage() {
             href="/60-second-talk-night"
             image="/images/talk-night/connecting-1.webp"
             imageAlt="Attendees connecting at the TEDxNewy 60-Second Talk Night, The Base, Newcastle West"
-            imageGradient={SALON_GRADIENT}
             motif="waves"
             label="16 July 2026"
             labelAccent="neutral"
@@ -110,7 +96,6 @@ export default async function SalonsPage() {
               href={eventHref(s)}
               image={s.heroImageUrl ?? undefined}
               imageAlt={s.title}
-              imageGradient={SALON_GRADIENT}
               motif={motifFor(s)}
               label={s.shortDate ?? undefined}
               labelAccent="neutral"
@@ -123,43 +108,10 @@ export default async function SalonsPage() {
         </div>
       </section>
 
-      {/* What's next */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
-          <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">What&rsquo;s next</div>
-          <h2
-            className="mt-5 max-w-[28ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-            style={{
-              fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)",
-              lineHeight: 1.05,
-              fontWeight: 500,
-              fontVariationSettings: '"opsz" 144',
-            }}
-          >
-            More salons across the year.
-          </h2>
-          <p className="mt-5 text-[15.5px] leading-[1.6] text-[#2a2521]">
-            More Salons are coming across the 2026 season. Subscribe and
+      <EventsNext title="More salons across the year.">
+        More Salons are coming across the 2026 season. Subscribe and
             we&rsquo;ll let you know the moment the next one is announced.
-          </p>
-          <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-            <Link
-              href="/subscribe"
-              className="btn-red"
-            >
-              Subscribe to find out when
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
-            </Link>
-            <Link
-              href="/events"
-              className="inline-flex items-center gap-1.5 text-[14.5px] font-medium text-[#b91404]"
-            >
-              See all events
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
-            </Link>
-          </div>
-        </div>
-      </section>
+      </EventsNext>
     </>
   );
 }

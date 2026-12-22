@@ -39,7 +39,7 @@ export default async function ContactPage({
           {errored && (
             <div
               role="alert"
-              className="rounded-2xl border border-[#e62b1e]/30 bg-[#e62b1e]/10 px-5 py-4 text-[13.5px] font-medium text-[#b91404]"
+              className="rounded-[6px] bg-[#e62b1e]/10 px-5 py-4 text-[13.5px] font-medium text-[#e62b1e]"
             >
               Something went wrong and your message was not sent. Please try
               again, or email us directly at{" "}
@@ -75,14 +75,14 @@ export default async function ContactPage({
           </button>
         </SubmitLockForm>
 
-        <div className="mt-10 rounded-[var(--radius-md)] border border-[rgba(0,0,0,0.10)] bg-[#f4efe6] p-6 text-[14px] leading-[1.6] text-[#2a2521]">
+        <div className="mt-10 rounded-[6px] bg-[#f1f1f1] p-6 text-[14px] leading-[1.6] text-[#222]">
           <strong className="text-[#000000]">Heads-up:</strong> we&rsquo;re a
           100% volunteer-run organisation, so it may take us up to a week to
           respond to your enquiry. Press and partnership enquiries can also
           email{" "}
           <a
             href={`mailto:${ORG.email}`}
-            className="text-[#b91404] underline-offset-4 hover:underline"
+            className="text-[#e62b1e] underline-offset-4 hover:underline"
           >
             {ORG.email}
           </a>{" "}
@@ -91,7 +91,7 @@ export default async function ContactPage({
       </section>
 
       {/* Apply to participate — three CTAs */}
-      <section className="bg-[#2a0604] text-white">
+      <section className="bg-black text-white">
         <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
           <h2
             className="font-sans tracking-[-0.025em] text-white"
@@ -111,7 +111,6 @@ export default async function ContactPage({
                 title="Become a speaker"
                 body="Have an idea, or know someone who does?"
                 image="/images/stage-welcome.jpg"
-                gradient="var(--grad-brand)"
               />
             </li>
             <li>
@@ -120,7 +119,6 @@ export default async function ContactPage({
                 title="Become a volunteer"
                 body="Find out about current volunteering opportunities."
                 image="/images/stage-dialogue.jpg"
-                gradient="var(--grad-night)"
               />
             </li>
             <li>
@@ -129,7 +127,6 @@ export default async function ContactPage({
                 title="Partner with us"
                 body="Interested in partnering with TEDxNewy? Start the conversation."
                 image="/images/stage-benjie.jpg"
-                gradient="linear-gradient(135deg, #2a0604 0%, #8c0d05 50%, #b91404 100%)"
               />
             </li>
           </ul>
@@ -137,7 +134,7 @@ export default async function ContactPage({
       </section>
 
       {/* Newsletter */}
-      <section className="bg-[#2a0604] text-white">
+      <section className="bg-[#e62b1e] text-white">
         <div className="mx-auto max-w-[760px] px-5 py-20 text-center md:px-6 md:py-24">
           <h2
             className="mt-5 font-sans tracking-[-0.025em] text-white balance"
@@ -165,11 +162,11 @@ export default async function ContactPage({
               name="email"
               required
               placeholder="your@email.com"
-              className="h-12 w-full flex-1 rounded-2xl border border-white/25 bg-white/5 px-5 text-[14.5px] text-white placeholder:text-white/45 backdrop-blur-sm focus:border-white focus:outline-none focus:ring-2 focus:ring-[#e62b1e]/40"
+              className="h-12 w-full flex-1 rounded-[6px] border border-white/25 bg-white px-5 text-[16px] text-black placeholder:text-[#666] focus:border-white focus:outline-none focus:ring-2 focus:ring-[#e62b1e]/40"
             />
             <button
               type="submit"
-              className="h-12 shrink-0 whitespace-nowrap rounded-full bg-[#e62b1e] px-7 text-[14px] font-medium text-white transition-all hover:-translate-y-0.5 hover:bg-[#b91404]"
+              className="h-12 shrink-0 whitespace-nowrap rounded-[6px] bg-black px-7 text-[16px] font-medium text-white transition-all hover:-translate-y-0.5 hover:bg-black"
             >
               Subscribe
             </button>

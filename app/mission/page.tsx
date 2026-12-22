@@ -95,6 +95,9 @@ export default async function AboutPage() {
       <PageHero
         titleTop="Ideas worth spreading,"
         titleBottom="from Newcastle."
+        image={MANIFESTO_PHOTO}
+        imageAlt="The audience at Reframe, TEDxNewy's 2025 main stage event"
+        imagePosition="center 30%"
         intro={
           <>
             TEDxNewy is an independently licensed TED event in Newcastle,
@@ -116,31 +119,20 @@ export default async function AboutPage() {
         ]}
       />
 
-      {/* MANIFESTO — one photograph, one sentence, in the site's image-block treatment. */}
-      <section className="mx-auto max-w-[1100px] px-5 py-16 md:px-6 md:py-24">
-        <div className="grid items-center gap-8 md:grid-cols-[1.25fr_1fr] md:gap-14">
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-md)] bg-[#1a1714]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={MANIFESTO_PHOTO}
-              alt="The audience at Reframe, TEDxNewy's 2025 main stage event"
-              className="absolute inset-0 h-full w-full object-cover"
-              style={{ objectPosition: "center 30%" }}
-            />
-          </div>
-          <div>
-            <p
-              className="mt-4 font-sans font-medium text-[#000000] balance"
-              style={{ ...displayStyle, fontSize: "clamp(1.6rem, 2.8vw, 2.3rem)", lineHeight: 1.1, letterSpacing: "-0.025em" }}
-            >
-              A city this curious deserves a stage this serious.
-            </p>
-          </div>
+      {/* MANIFESTO: one sentence on a solid red tile. */}
+      <section className="st-wrap pt-2">
+        <div className="st-t st-r px-6 py-10 md:px-10 md:py-14">
+          <p
+            className="max-w-[28ch] font-sans font-bold balance"
+            style={{ ...displayStyle, fontSize: "clamp(1.6rem, 2.8vw, 2.3rem)", lineHeight: 1.15, fontStretch: "118%" }}
+          >
+            A city this curious deserves a stage this serious.
+          </p>
         </div>
       </section>
 
       {/* PROMISES — the six pillars, on cream, numbered because the count is real. */}
-      <section className="bg-[#f4efe6]">
+      <section className="bg-[#f1f1f1]">
        <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
         <h2
           className="mt-4 max-w-[16ch] font-sans font-medium text-[#000000] balance"
@@ -152,14 +144,14 @@ export default async function AboutPage() {
           {pillars.map((p, i) => (
             <li key={p.label} className="border-t border-[rgba(0,0,0,0.2)] pt-5">
               <div className="flex items-baseline gap-3">
-                <span className="font-ui text-[12px] font-semibold text-[#b91404]">
+                <span className="font-ui text-[12px] font-semibold text-[#e62b1e]">
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <h3 className="font-sans text-[22px] font-medium tracking-[-0.015em] text-[#000000]" style={displayStyle}>
                   {p.label}
                 </h3>
               </div>
-              <p className="mt-3 max-w-[34ch] text-[15px] leading-[1.6] text-[#3d342e]">{p.body}</p>
+              <p className="mt-3 max-w-[34ch] text-[15px] leading-[1.6] text-[#222]">{p.body}</p>
             </li>
           ))}
         </ul>
@@ -167,7 +159,7 @@ export default async function AboutPage() {
       </section>
 
       {/* WHAT IS TEDX — two columns, the licence explained plainly. */}
-      <section className="bg-[#3d0a05] text-white">
+      <section className="bg-black text-white">
         <div className="mx-auto grid max-w-[1100px] gap-8 px-5 py-20 md:grid-cols-[1fr_1.4fr] md:gap-16 md:px-6 md:py-24">
           <div>
             <h2
@@ -196,7 +188,7 @@ export default async function AboutPage() {
               href="https://www.ted.com/about/programs-initiatives/tedx-program"
               target="_blank"
               rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-white underline underline-offset-4 hover:text-[#ffb4ab]"
+              className="mt-6 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-white underline underline-offset-4 hover:text-[#e62b1e]"
             >
               Learn more about TEDx
               <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
@@ -231,18 +223,18 @@ export default async function AboutPage() {
                     {year}
                   </span>
                   <span>
-                    <span className="font-sans text-[19px] font-medium tracking-[-0.01em] text-[#000000] group-hover:text-[#b91404]">
+                    <span className="font-sans text-[19px] font-medium tracking-[-0.01em] text-[#000000] group-hover:text-[#e62b1e]">
                       {e.title}
                     </span>
-                    <span className="mt-1 block font-ui text-[12px] font-semibold text-[#6b6459]">
+                    <span className="mt-1 block font-ui text-[12px] font-semibold text-[#555]">
                       {KIND_LABEL[e.kind] ?? e.kind}
                       {e.venue ? ` · ${e.venue}` : ""}
                     </span>
                   </span>
                   <span
                     className={
-                      "justify-self-start rounded-full px-3 py-1 font-ui text-[12px] font-semibold md:justify-self-end " +
-                      (upcoming ? "bg-[#e62b1e] text-white" : "bg-[rgba(0,0,0,0.06)] text-[#6b6459]")
+                      "justify-self-start rounded-[6px] px-3 py-1 font-ui text-[12px] font-semibold md:justify-self-end " +
+                      (upcoming ? "bg-[#e62b1e] text-white" : "bg-[rgba(0,0,0,0.06)] text-[#555]")
                     }
                   >
                     {upcoming ? "Next" : "Staged"}
@@ -255,7 +247,7 @@ export default async function AboutPage() {
       </section>
 
       {/* PARTICIPATE — three ways in, matching the home page cards. */}
-      <section className="bg-[#f4efe6]">
+      <section className="bg-[#f1f1f1]">
         <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
           <h2
             className="mt-4 max-w-[18ch] font-sans font-medium text-[#000000] balance"
@@ -268,13 +260,13 @@ export default async function AboutPage() {
               <li key={p.href}>
                 <Link
                   href={p.href}
-                  className="group flex h-full flex-col rounded-[var(--radius-md)] border border-[rgba(0,0,0,0.12)] bg-white p-7 transition-all hover:-translate-y-0.5 hover:border-[rgba(230,43,30,0.5)]"
+                  className="group flex h-full flex-col rounded-[6px] border border-[rgba(0,0,0,0.12)] bg-white p-7 transition-all hover:-translate-y-0.5 hover:border-[rgba(230,43,30,0.5)]"
                 >
                   <h3 className="font-sans text-[21px] font-medium tracking-[-0.015em] text-[#000000]" style={displayStyle}>
                     {p.title}
                   </h3>
-                  <p className="mt-3 flex-1 text-[14.5px] leading-[1.6] text-[#3d342e]">{p.body}</p>
-                  <span className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#b91404]">
+                  <p className="mt-3 flex-1 text-[14.5px] leading-[1.6] text-[#222]">{p.body}</p>
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#e62b1e]">
                     Learn more
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={2.25} />
                   </span>
@@ -286,7 +278,7 @@ export default async function AboutPage() {
       </section>
 
       {/* COUNTRY — unchanged in spirit; the closing statement. */}
-      <section className="bg-[#2a0604] text-white">
+      <section className="bg-black text-white">
         <div className="mx-auto max-w-[1100px] px-5 py-24 md:px-6 md:py-32">
           <p
             className="mt-6 max-w-[30ch] font-sans font-medium text-white balance"

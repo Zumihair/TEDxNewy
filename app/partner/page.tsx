@@ -46,7 +46,7 @@ export default async function PartnerPage({
           >
             Start the <Hl>conversation</Hl>.
           </h2>
-          <p className="mt-4 text-[17px] leading-[1.6] text-[#2a2521]">
+          <p className="mt-4 text-[17px] leading-[1.6] text-[#222]">
             A few minutes, and we&rsquo;ll be in touch to talk about our 2027
             series.
           </p>
@@ -59,7 +59,7 @@ export default async function PartnerPage({
             {errored && (
               <div
                 role="alert"
-                className="md:col-span-2 rounded-2xl border border-[#e62b1e]/30 bg-[#e62b1e]/10 px-5 py-4 text-[13.5px] font-medium text-[#b91404]"
+                className="md:col-span-2 rounded-[6px] bg-[#e62b1e]/10 px-5 py-4 text-[13.5px] font-medium text-[#e62b1e]"
               >
                 Something went wrong and your enquiry was not sent. Please try
                 again, or email us directly at{" "}

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import PhotoFill from "@/components/PhotoFill";
+import ParticipateHero from "@/components/ParticipateHero";
 import { Button } from "@/components/ds";
 import { PARTICIPATE_PHOTOS } from "@/lib/participate-photos";
 import { getVolunteerRoles } from "@/lib/volunteer-roles";
@@ -37,22 +38,20 @@ export default async function VolunteerPage({
   if (role && roles.some((r) => r.slug === role && !r.general)) redirect(`/volunteer/roles/${role}`);
   return (
     <ApplyProvider roles={roles}>
-      {/* HERO: dark, photo pair, ghost X behind. Listed in Nav's heroIsDark. */}
-      <section className="relative overflow-hidden bg-black text-white">
-        <GhostX className="pointer-events-none absolute -bottom-56 -left-44 h-[760px] w-[760px] text-white opacity-[0.06]" />
-        <div className="relative mx-auto grid max-w-[1240px] items-center gap-12 px-5 pb-20 pt-32 md:px-12 md:pb-24 md:pt-40 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:gap-14">
-          <div className="flex flex-col gap-7">
-            <h1
-              className="isolate font-sans font-medium balance"
-              style={{ ...display, fontSize: "clamp(3.25rem, 8vw, 7.5rem)", lineHeight: 0.88, letterSpacing: "-0.045em" }}
-            >
-              Big ideas need a <Hl>team</Hl>.
-            </h1>
-            <p className="max-w-[540px] text-[18px] leading-[1.6] text-white/85 md:text-[19px]">
-              TEDxNewy is run entirely by volunteers. You don&rsquo;t need
-              experience, just reliability, curiosity and a little time. Tell us
-              you&rsquo;re in and we&rsquo;ll find the right fit.
-            </p>
+      <ParticipateHero
+        title={<>Big ideas need a <Hl>team</Hl>.</>}
+        image={PARTICIPATE_PHOTOS.volunteer.src}
+        imageAlt={PARTICIPATE_PHOTOS.volunteer.alt}
+        position={PARTICIPATE_PHOTOS.volunteer.position}
+        intro={
+          <>
+            TEDxNewy is run entirely by volunteers. You don&rsquo;t need
+            experience, just reliability, curiosity and a little time. Tell us
+            you&rsquo;re in and we&rsquo;ll find the right fit.
+          </>
+        }
+        meta={
+          <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-3 sm:flex-row">
               <Button href="#roles" variant="accent" size="lg">
                 See open roles
@@ -61,29 +60,16 @@ export default async function VolunteerPage({
                 Apply now
               </ApplyButton>
             </div>
-            <ul className="flex flex-wrap gap-2.5">
+            <ul className="flex flex-wrap gap-2">
               {["No experience needed", "Year-round and event-day roles"].map((c) => (
-                <li
-                  key={c}
-                  className="inline-flex h-9 items-center rounded-full border border-white/20 bg-white/10 px-4 text-[14px] text-white"
-                >
+                <li key={c} className="inline-flex min-h-9 items-center rounded-[6px] bg-[#1c1c1c] px-4 text-[14px] text-white">
                   {c}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-[28px]">
-            <PhotoFill
-              src={PARTICIPATE_PHOTOS.volunteer.src}
-              alt={PARTICIPATE_PHOTOS.volunteer.alt}
-              sizes="(max-width: 1024px) 90vw, 45vw"
-              priority
-              hoverZoom={false}
-              objectPosition={PARTICIPATE_PHOTOS.volunteer.position}
-            />
-          </div>
-        </div>
-      </section>
+        }
+      />
 
       {/* OPEN ROLES: driven by lib/volunteer-roles.ts */}
       <section id="roles" className="scroll-mt-24 bg-white">
@@ -95,7 +81,7 @@ export default async function VolunteerPage({
             >
               Open roles
             </h2>
-            <p className="max-w-[560px] text-[17px] leading-[1.6] text-[#2a2521]">
+            <p className="max-w-[560px] text-[17px] leading-[1.6] text-[#222]">
               We&rsquo;re building the 2027 team. Pick a role below, or if
               nothing fits yet, apply as a Generalist and we&rsquo;ll find
               the right fit together.
@@ -105,8 +91,8 @@ export default async function VolunteerPage({
         </div>
       </section>
 
-      {/* HOW IT WORKS: maroon, a three-step path */}
-      <section className="relative overflow-hidden bg-[#2a0604] text-white">
+      {/* HOW IT WORKS: black, a three-step path */}
+      <section className="relative overflow-hidden bg-black text-white">
         <GhostX className="pointer-events-none absolute -bottom-44 -left-36 h-[620px] w-[620px] text-white opacity-[0.06]" />
         <div className="relative mx-auto flex max-w-[1240px] flex-col gap-12 px-5 py-20 md:px-12 md:py-28">
           <h2
@@ -117,7 +103,7 @@ export default async function VolunteerPage({
           </h2>
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
             <div className="flex flex-col gap-8">
-              <div className="relative aspect-square overflow-hidden rounded-[24px]">
+              <div className="relative aspect-square overflow-hidden rounded-[6px]">
                 <PhotoFill
                   src="/images/participate/volunteer-steps.webp"
                   alt="A TEDxNewy volunteer greeting guests at Signal, October 2026"
@@ -136,15 +122,15 @@ export default async function VolunteerPage({
               >
                 {/* The path runs dot to dot, so it starts at the first dot and stops at the last. */}
                 {i > 0 && (
-                  <span aria-hidden className="absolute left-[90px] top-0 h-[28px] w-[2px] bg-[#ff9b8f]/35 md:left-[130px] md:h-[32px]" />
+                  <span aria-hidden className="absolute left-[90px] top-0 h-[28px] w-[2px] bg-[#e62b1e]/35 md:left-[130px] md:h-[32px]" />
                 )}
                 {!s.last && (
-                  <span aria-hidden className="absolute bottom-0 left-[90px] top-[28px] w-[2px] bg-[#ff9b8f]/35 md:left-[130px] md:top-[32px]" />
+                  <span aria-hidden className="absolute bottom-0 left-[90px] top-[28px] w-[2px] bg-[#e62b1e]/35 md:left-[130px] md:top-[32px]" />
                 )}
                 <span
                   aria-hidden
                   className="font-sans text-[56px] font-semibold leading-[0.8] tracking-[-0.05em] text-transparent md:text-[84px]"
-                  style={{ WebkitTextStroke: "1.5px #ff9b8f" }}
+                  style={{ WebkitTextStroke: "1.5px #e62b1e" }}
                 >
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -153,8 +139,8 @@ export default async function VolunteerPage({
                   className={
                     "ml-[5px] mt-[18px] h-5 w-5 rounded-full border-2 md:ml-[7px] md:mt-[22px] " +
                     (s.last
-                      ? "border-[#e62b1e] bg-[#e62b1e] shadow-[0_0_0_8px_rgba(230,43,30,0.2)]"
-                      : "border-[#ff9b8f] bg-[#2a0604]")
+                      ? "border-[#e62b1e] bg-[#e62b1e]"
+                      : "border-[#e62b1e] bg-black")
                   }
                 />
                 <div className="flex flex-col gap-3 pt-2">

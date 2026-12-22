@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import type { ReactNode } from "react";
 import PhotoFill from "./PhotoFill";
 import PhotoPending from "./PhotoPending";
 import type { Motif } from "@/lib/programme-motif";
+import "./event-rows.css";
 
 type Props = {
   href: string;
@@ -21,9 +22,9 @@ type Props = {
 };
 
 /**
- * Minimal event row — photo left, text right. Tight vertical rhythm,
- * compact image, no card frame; rhythm comes from a hairline divider
- * supplied by the parent.
+ * One event as a tile pair: a clean photo and a solid tile with the date,
+ * title and one line. Sit rows inside an `.ev-list` so sides and colours
+ * alternate.
  */
 export default function EventRow({
   href,
@@ -31,35 +32,24 @@ export default function EventRow({
   image,
   imageAlt,
   motif,
-  imageGradient = "linear-gradient(135deg, #2a0604 0%, #000000 100%)",
   label,
-  labelAccent = "neutral",
   title,
   meta,
   description,
   linkLabel = "Read more",
 }: Props) {
-  const labelColor = labelAccent === "red" ? "#e62b1e" : "#6b6459";
   const innerProps = external
     ? { target: "_blank" as const, rel: "noreferrer" as const }
     : {};
 
   return (
-    <Link
-      href={href}
-      {...innerProps}
-      className="group grid grid-cols-1 gap-5 py-7 md:grid-cols-[minmax(0,4fr)_minmax(0,7fr)] md:gap-10 md:py-9 focus-visible:outline-none"
-    >
-      {/* Photo */}
-      <div
-        className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-md)]"
-        style={{ background: imageGradient }}
-      >
+    <Link href={href} {...innerProps} className="ev-row group">
+      <div className="st-t ev-ph relative">
         {image ? (
           <PhotoFill
             src={image}
             alt={imageAlt ?? title}
-            sizes="(max-width: 768px) 100vw, 36vw"
+            sizes="(max-width: 700px) 100vw, 62vw"
             hoverZoom
           />
         ) : (
@@ -67,45 +57,46 @@ export default function EventRow({
         )}
       </div>
 
-      {/* Text */}
-      <div className="flex flex-col justify-center gap-2.5">
-        {label && (
-          <div
-            className="text-[12px] font-semibold"
-            style={{ color: labelColor, }}
-          >
-            {label}
-          </div>
-        )}
-        <h3
-          className="font-sans tracking-[-0.02em] text-[#000000] balance"
-          style={{
-            fontSize: "clamp(1.35rem, 2.2vw, 1.85rem)",
-            lineHeight: 1.1,
-            fontWeight: 500,
-            fontVariationSettings: '"opsz" 96',
-          }}
-        >
-          <span className="bg-gradient-to-r from-[#e62b1e] to-[#e62b1e] bg-[length:0%_1px] bg-bottom bg-no-repeat transition-[background-size] duration-500 group-hover:bg-[length:100%_1px]">
-            {title}
-          </span>
-        </h3>
-        {meta && (
-          <div className="text-[14px] text-[#6b6459]">{meta}</div>
-        )}
-        {description && (
-          <p className="text-[14.5px] leading-[1.55] text-[#2a2521]">
-            {description}
-          </p>
-        )}
-        <div className="mt-1 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#b91404]">
-          {linkLabel}
-          <ArrowUpRight
-            className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            strokeWidth={2}
-          />
-        </div>
+      <div className="st-t st-info ev-info">
+        {(meta || label) && <div className="st-d" style={{ marginBottom: "auto", paddingBottom: 24 }}>{meta || label}</div>}
+        <h3>{title}</h3>
+        {description && <p className="text-[16px] leading-[1.5]">{description}</p>}
+        <div className="st-go underline-offset-4 group-hover:underline">{linkLabel}</div>
       </div>
     </Link>
+  );
+}
+
+/** Black title area, matching the talk library's. */
+export function EventsTitle({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <header className="st-top bg-black">
+      <div className="st-lib">
+        <div className="st-wrap flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
+          <h1 className="min-w-0 text-white">{title}</h1>
+          <p className="max-w-[560px] text-[16px] leading-[1.6] text-[#cfcfcf]">{children}</p>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/** Closing "what's next" tile on the salons and signature pages. */
+export function EventsNext({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="st-wrap pb-20">
+      <div className="st-t st-g p-6 md:p-10">
+        <h2 className="text-[34px] leading-[1.05] md:text-[44px]">{title}</h2>
+        <p className="mt-4 max-w-[620px] text-[16px] leading-[1.6]">{children}</p>
+        <div className="mt-6 flex flex-col items-start gap-3 sm:flex-row">
+          <Link href="/subscribe" className="st-btn st-r">
+            Subscribe to find out when
+          </Link>
+          <Link href="/events" className="st-btn st-o">
+            See all events
+          </Link>
+        </div>
+      </div>
+    </section>
   );
 }

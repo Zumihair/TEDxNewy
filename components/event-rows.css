@@ -1,0 +1,15 @@
+/* Event tile pairs: alternating sides and colours for any number of rows. */
+.ev-list{display:grid;gap:8px}
+.ev-row{display:grid;grid-template-columns:8fr 5fr;grid-template-areas:"ph info";gap:8px;min-height:420px}
+.ev-row:nth-child(even){grid-template-columns:5fr 8fr;grid-template-areas:"info ph"}
+.ev-ph{grid-area:ph;background:#000;min-height:260px}
+.ev-info{grid-area:info;background:#000;color:#fff}
+.ev-row:nth-child(3n+2) .ev-info{background:#f1f1f1;color:#000}
+.ev-row:nth-child(3n) .ev-info{background:#e62b1e;color:#fff}
+.voice-brand .ev-info h3{font-size:40px;line-height:1.05}
+@media(max-width:700px){
+ .ev-list{gap:24px}
+ .ev-row,.ev-row:nth-child(even){grid-template-columns:minmax(0,1fr);grid-template-areas:"ph" "info";gap:6px;min-height:0}
+ .ev-ph{min-height:0;aspect-ratio:4/3}
+ .voice-brand .ev-info h3{font-size:30px}
+}

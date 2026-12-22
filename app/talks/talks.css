@@ -1,0 +1,25 @@
+.tk-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;font-size:20px;color:#000}
+.tk-search:focus-within{box-shadow:0 0 0 3px #e62b1e}
+button.st-chip{border:0;color:#fff;cursor:pointer;font-family:inherit}
+.tk-card{display:block;width:100%;text-align:left;cursor:pointer}
+.st-card.st-big .tk-card{display:flex;flex-direction:column;flex:1}
+.tk-card .st-ph{display:block;background:#000}
+.tk-card h3,.tk-card .tk-who{display:block}
+.tk-play{position:absolute;left:8px;bottom:8px;width:48px;height:48px;border-radius:6px;background:#e62b1e;color:#fff;display:flex;align-items:center;justify-content:center}
+.tk-az{columns:3;column-gap:48px;margin-top:24px}
+.tk-az li{break-inside:avoid;border-top:1px solid #ddd;list-style:none}
+.tk-az button{display:block;width:100%;min-height:44px;text-align:left;padding:12px 0;line-height:1.4;font-size:16px;cursor:pointer}
+.tk-az b{display:block}
+.tk-az span{display:block;color:#5c5c5c}
+@media(max-width:1000px){.st-grid{grid-template-columns:repeat(3,1fr)}.tk-az{columns:2}}
+@media(max-width:700px){
+ .st-lib{padding-bottom:32px}
+ .st-lib h1{font-size:48px}
+ .tk-search{height:60px;padding:0 16px}.tk-search input{font-size:16px}
+ .st-sep{display:none}
+ .st-grid{grid-template-columns:1fr 1fr;gap:28px 6px}
+ .st-grid .st-card.st-big{grid-column:1/3;grid-row:auto}
+ .st-card.st-big .st-ph{aspect-ratio:1/1;flex:none}
+ .st-card.st-big h3{font-size:26px}
+ .tk-az{columns:1}
+}

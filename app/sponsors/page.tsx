@@ -38,14 +38,14 @@ export default function SponsorsPage() {
 
       {/* Partner list: primary pair, divider, supporting four (PartnerTiers). */}
       <section className="mx-auto max-w-[1000px] px-5 pb-20 pt-4 md:px-6 md:pb-24">
-        <p className="mb-10 text-center text-[16.5px] leading-[1.6] text-[#2a2521] md:mb-12 md:text-[17.5px]">
+        <p className="mb-10 text-center text-[16.5px] leading-[1.6] text-[#222] md:mb-12 md:text-[17.5px]">
           This year has been made possible thanks to:
         </p>
         <PartnerTiers variant="light" scale={2} />
       </section>
 
       {/* Partner with us */}
-      <section className="bg-white">
+      <section className="bg-[#f1f1f1]">
         <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
           <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
             <div>
@@ -60,7 +60,7 @@ export default function SponsorsPage() {
               >
                 Back the next thinking from the Hunter.
               </h2>
-              <p className="mt-5 text-[16px] leading-[1.65] text-[#2a2521]">
+              <p className="mt-5 text-[16px] leading-[1.65] text-[#222]">
                 The 2026 season runs four events with a curious in-person
                 audience across Newcastle and a YouTube reach on the global TEDx
                 network. Every dollar goes back into the room and the people in
@@ -75,25 +75,13 @@ export default function SponsorsPage() {
               </Link>
             </div>
             <div
-              className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius-lg,20px)]"
-              style={{
-                boxShadow: "0 30px 60px -32px rgba(42, 6, 4, 0.5)",
-                border: "1px solid rgba(0,0,0,0.06)",
-              }}
+              className="relative aspect-[4/3] overflow-hidden rounded-[6px]"
             >
               <PhotoFill
                 src="/images/participate/partners.webp"
                 alt="TEDxNewy organisers and partners at Reframe, 2025"
                 sizes="(max-width: 768px) 100vw, 50vw"
                 hoverZoom={false}
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(180deg, rgba(230,43,30,0.05) 0%, rgba(42,6,4,0) 45%, rgba(42,6,4,0.35) 100%)",
-                }}
               />
             </div>
           </div>

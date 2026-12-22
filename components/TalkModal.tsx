@@ -64,18 +64,18 @@ export default function TalkModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="talk-modal-title"
-      className="fixed inset-0 z-[60] flex items-center justify-center p-4 sm:p-6 md:p-10"
+      className="fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-6 md:p-10"
     >
       {/* Backdrop */}
       <button
         type="button"
         aria-label="Close"
         onClick={onClose}
-        className="absolute inset-0 cursor-default bg-[#000000]/82 backdrop-blur-md"
+        className="absolute inset-0 cursor-default bg-black/85"
       />
 
       {/* Card */}
-      <div className="relative z-10 flex max-h-[92vh] w-full max-w-[1080px] flex-col overflow-hidden rounded-[var(--radius-lg)] bg-[#000000] text-white shadow-[0_30px_120px_rgba(0,0,0,0.55)]">
+      <div className="relative z-10 flex max-h-[92vh] w-full max-w-[1080px] flex-col overflow-hidden rounded-[6px] bg-[#000] text-white shadow-[0_30px_120px_rgba(0,0,0,0.55)]">
         {/* YouTube embed — height-capped (not width-driven) so it letterboxes
             on wide/short screens instead of eating the whole modal, leaving
             room for the info below. Viewers can still use the player's own
@@ -101,24 +101,24 @@ export default function TalkModal({
             ref={closeRef}
             onClick={onClose}
             aria-label="Close talk"
-            className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e62b1e]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#000000] md:right-6 md:top-6"
+            className="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-[6px] bg-white/10 text-white transition-colors hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e62b1e]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#000] md:right-6 md:top-6"
           >
             <X className="h-4 w-4" strokeWidth={2.25} />
           </button>
 
           <div
-            className="font-ui text-[12px] font-semibold text-[#ff6e62]"
+            className="pr-14 text-[14px] font-semibold text-[#e62b1e]"
           >
             {talk.event} · {talk.year}
           </div>
 
           <h2
             id="talk-modal-title"
-            className="mt-3 font-sans tracking-[-0.02em] text-white balance"
+            className="mt-3 pr-10 font-sans tracking-[-0.02em] text-white balance"
             style={{
               fontSize: "clamp(1.5rem, 2.8vw, 2.1rem)",
               lineHeight: 1.08,
-              fontWeight: 500,
+              fontWeight: 700,
               fontVariationSettings: '"opsz" 144',
             }}
           >
@@ -130,13 +130,13 @@ export default function TalkModal({
           </div>
 
           <div
-            className="mt-2 font-ui text-[12px] font-semibold text-white/50"
+            className="mt-2 text-[14px] text-white/60"
           >
             {talk.venueLabel ?? eventVenue(talk.year)}
           </div>
 
           {talk.blurb && (
-            <p className="mt-5 max-w-[68ch] text-[15px] leading-[1.65] text-white/80">
+            <p className="mt-5 max-w-[68ch] text-[16px] leading-[1.65] text-white/80">
               {talk.blurb}
             </p>
           )}
@@ -147,7 +147,7 @@ export default function TalkModal({
               href={`https://www.youtube.com/watch?v=${talk.youtubeId}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-white/80 transition-colors hover:text-white"
+              className="inline-flex min-h-11 items-center gap-1.5 text-[16px] font-medium text-white/80 transition-colors hover:text-white"
             >
               Open on YouTube
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.25} />
@@ -163,7 +163,7 @@ export default function TalkModal({
                   onClose();
                   lineup.open(slug);
                 }}
-                className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#ff9b8f] transition-colors hover:text-white"
+                className="inline-flex min-h-11 items-center gap-1.5 text-[16px] font-medium text-[#e62b1e] transition-colors hover:text-white"
               >
                 More about the speaker
                 <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.25} />
@@ -176,13 +176,13 @@ export default function TalkModal({
             <button
               type="button"
               onClick={onPrev}
-              className="inline-flex items-center gap-2 text-[13.5px] font-medium text-white/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e62b1e]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#000000]"
+              className="inline-flex min-h-11 items-center gap-2 text-[16px] font-medium text-white/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e62b1e]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#000]"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={2} />
               Previous
             </button>
             <div
-              className="font-ui text-[12px] font-semibold text-white/50"
+              className="text-[14px] text-white/60"
             >
               {String((index ?? 0) + 1).padStart(2, "0")} /{" "}
               {String(talks.length).padStart(2, "0")}
@@ -190,7 +190,7 @@ export default function TalkModal({
             <button
               type="button"
               onClick={onNext}
-              className="inline-flex items-center gap-2 text-[13.5px] font-medium text-white/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e62b1e]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#000000]"
+              className="inline-flex min-h-11 items-center gap-2 text-[16px] font-medium text-white/80 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#e62b1e]/50 focus-visible:ring-offset-2 focus-visible:ring-offset-[#000]"
             >
               Next
               <ArrowRight className="h-4 w-4" strokeWidth={2} />

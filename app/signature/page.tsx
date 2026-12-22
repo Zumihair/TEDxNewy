@@ -1,8 +1,5 @@
-import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import PageHero from "@/components/PageHero";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
-import EventRow from "@/components/EventRow";
+import EventRow, { EventsTitle, EventsNext } from "@/components/EventRow";
 import { byDateAscending, eventHref, getEvents } from "@/lib/cms-content";
 import { SIGNAL_LIVE } from "@/lib/feature-flags";
 
@@ -15,9 +12,6 @@ export const metadata = {
 
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys.
 export const revalidate = 60;
-
-const FLAGSHIP_GRADIENT =
-  "linear-gradient(135deg, #2a0604 0%, #8c0d05 50%, #b91404 100%)";
 
 // Soonest first for the upcoming list.
 export default async function SignaturePage() {
@@ -32,31 +26,25 @@ export default async function SignaturePage() {
   return (
     <>
       <BreadcrumbJsonLd name="Signature Events" path="/signature" />
-      <PageHero
-        titleTop="Signature Events"
-        intro={
-          <>
+      <EventsTitle title="Signature Events">
             Once a year we bring everything into one room: a full day on our
             biggest stage, with our strongest lineup of speakers and
             performances. Signature is where TEDxNewy started, in 2024, and
             where the flagship event returns each October. Below is
             what&rsquo;s next, and every year that came before it.
-          </>
-        }
-      />
+      </EventsTitle>
 
       {/* Upcoming signature event (only shown when one is announced) */}
       {upcoming.length > 0 && (
-        <section className="mx-auto max-w-[1100px] px-5 pb-4 md:px-6">
-          <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">Coming up</div>
-          <div className="divide-y divide-[rgba(0,0,0,0.10)]">
+        <section className="st-wrap pb-4 pt-14 md:pt-20">
+          <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Coming up</h2>
+          <div className="ev-list">
             {upcoming.map((e) => (
               <EventRow
                 key={e.id}
                 href={eventHref(e)}
                 image={e.heroImageUrl ?? undefined}
                 imageAlt={e.title}
-                imageGradient={FLAGSHIP_GRADIENT}
                 label={e.shortDate ?? undefined}
                 labelAccent="red"
                 title={e.title}
@@ -71,16 +59,15 @@ export default async function SignaturePage() {
 
       {/* Past signature events */}
       {past.length > 0 && (
-        <section className="mx-auto max-w-[1100px] px-5 pb-20 pt-8 md:px-6 md:pb-24">
-          <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">Past signature events</div>
-          <div className="divide-y divide-[rgba(0,0,0,0.10)]">
+        <section className="st-wrap pb-16 pt-14 md:pb-20 md:pt-20">
+          <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Past signature events</h2>
+          <div className="ev-list">
             {past.map((e) => (
               <EventRow
                 key={e.id}
                 href={eventHref(e)}
                 image={e.heroImageUrl ?? undefined}
                 imageAlt={e.title}
-                imageGradient={FLAGSHIP_GRADIENT}
                 label={e.shortDate ?? undefined}
                 labelAccent="neutral"
                 title={e.title}
@@ -93,43 +80,10 @@ export default async function SignaturePage() {
         </section>
       )}
 
-      {/* What's next */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
-          <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">What&rsquo;s next</div>
-          <h2
-            className="mt-5 max-w-[28ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-            style={{
-              fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)",
-              lineHeight: 1.05,
-              fontWeight: 500,
-              fontVariationSettings: '"opsz" 144',
-            }}
-          >
-            Don&rsquo;t miss what&rsquo;s next.
-          </h2>
-          <p className="mt-5 text-[15.5px] leading-[1.6] text-[#2a2521]">
-            Subscribe and we&rsquo;ll let you know the moment any new
+      <EventsNext title="Don’t miss what’s next.">
+        Subscribe and we&rsquo;ll let you know the moment any new
             TEDxNewy event, big or small, is announced.
-          </p>
-          <div className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
-            <Link
-              href="/subscribe"
-              className="btn-red"
-            >
-              Subscribe to find out when
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
-            </Link>
-            <Link
-              href="/events"
-              className="inline-flex items-center gap-1.5 text-[14.5px] font-medium text-[#b91404]"
-            >
-              See all events
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
-            </Link>
-          </div>
-        </div>
-      </section>
+      </EventsNext>
     </>
   );
 }

@@ -104,8 +104,8 @@ export default async function TeamPage() {
           mixed photography reading as one set; the type carries the page. */}
       <section className="mx-auto max-w-[1100px] px-5 pb-8 md:px-6">
         {members.length === 0 ? (
-          <div className="my-20 rounded-[var(--radius-md)] border border-dashed border-[rgba(0,0,0,0.15)] bg-[#f4efe6] px-6 py-20 text-center">
-            <p className="mx-auto mt-4 max-w-[44ch] text-[16px] leading-[1.6] text-[#2a2521]">
+          <div className="my-20 rounded-[6px] bg-[#f1f1f1] px-6 py-20 text-center">
+            <p className="mx-auto mt-4 max-w-[44ch] text-[16px] leading-[1.6] text-[#222]">
               The 2026 organising crew is being introduced over the coming
               weeks. Subscribe and we&rsquo;ll let you know when everyone is
               published.
@@ -133,7 +133,7 @@ export default async function TeamPage() {
                 >
                   {crew.title}
                 </h2>
-                <p className="mt-3 max-w-[28ch] text-[14.5px] leading-[1.55] text-[#6b6459]">
+                <p className="mt-3 max-w-[28ch] text-[14.5px] leading-[1.55] text-[#555]">
                   {crew.blurb}
                 </p>
               </div>
@@ -146,7 +146,7 @@ export default async function TeamPage() {
                       key={m.slug}
                       className="flex items-center gap-4 border-b border-[rgba(0,0,0,0.08)] py-4 md:gap-5 md:py-5"
                     >
-                      <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-full bg-[#1a1714] ring-1 ring-[rgba(0,0,0,0.12)] ring-offset-2 ring-offset-white md:h-[112px] md:w-[112px]">
+                      <div className="relative h-[72px] w-[72px] shrink-0 overflow-hidden rounded-[6px] bg-[#f1f1f1] md:h-[112px] md:w-[112px]">
                         {m.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -171,13 +171,13 @@ export default async function TeamPage() {
                         </h3>
                         {m.role && (
                           <div
-                            className="mt-1 font-ui text-[12px] font-semibold text-[#b91404]"
+                            className="mt-1 font-ui text-[12px] font-semibold text-[#e62b1e]"
                           >
                             {m.role}
                           </div>
                         )}
                         {line && (
-                          <p className="mt-1 text-[13.5px] leading-[1.5] text-[#6b6459]">
+                          <p className="mt-1 text-[13.5px] leading-[1.5] text-[#555]">
                             {line}
                           </p>
                         )}
@@ -187,7 +187,7 @@ export default async function TeamPage() {
                               <a
                                 href={`mailto:${m.email}`}
                                 aria-label={`Email ${m.name}`}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(0,0,0,0.16)] text-[#000000] transition-colors hover:border-[#e62b1e] hover:bg-[#e62b1e] hover:text-white"
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[rgba(0,0,0,0.16)] text-[#000000] transition-colors hover:border-[#e62b1e] hover:bg-[#e62b1e] hover:text-white"
                               >
                                 <Mail className="h-3.5 w-3.5" strokeWidth={2.25} />
                               </a>
@@ -199,7 +199,7 @@ export default async function TeamPage() {
                                 target="_blank"
                                 rel="noreferrer"
                                 aria-label={`${m.name} on ${SOCIAL_BY_KEY[s.key]?.label ?? s.key}`}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[rgba(0,0,0,0.16)] text-[#000000] transition-colors hover:border-[#e62b1e] hover:bg-[#e62b1e] hover:text-white"
+                                className="inline-flex h-11 w-11 items-center justify-center rounded-[6px] border border-[rgba(0,0,0,0.16)] text-[#000000] transition-colors hover:border-[#e62b1e] hover:bg-[#e62b1e] hover:text-white"
                               >
                                 <SocialIcon name={s.key} size={14} />
                               </a>
@@ -217,8 +217,8 @@ export default async function TeamPage() {
       </section>
 
       {/* JOIN — the recruitment close, given real weight. */}
-      <section className="mx-auto max-w-[1100px] px-5 pb-24 pt-6 md:px-6 md:pb-32">
-        <div className="flex flex-col gap-8 rounded-[18px] bg-[#e62b1e] px-8 py-12 text-white md:flex-row md:items-center md:justify-between md:px-14 md:py-14">
+      <section className="mx-auto max-w-[1440px] px-3 pb-20 pt-6 md:px-6 md:pb-24">
+        <div className="flex flex-col gap-8 rounded-[6px] bg-[#e62b1e] px-8 py-12 text-white md:flex-row md:items-center md:justify-between md:px-14 md:py-14">
           <div>
             <h2
               className="max-w-[18ch] font-sans font-medium leading-[1.02] tracking-[-0.03em] balance"
@@ -233,7 +233,7 @@ export default async function TeamPage() {
           </div>
           <Link
             href="/volunteer"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#000000] px-8 py-4 font-sans text-[15px] font-medium text-white transition-all hover:-translate-y-0.5 hover:bg-black"
+            className="inline-flex shrink-0 items-center justify-center gap-2 min-h-12 rounded-[6px] bg-[#000000] px-8 py-4 font-sans text-[15px] font-medium text-white transition-all hover:-translate-y-0.5 hover:bg-black"
           >
             Apply to join
           </Link>

@@ -1,3 +1,5 @@
+import PhotoFill from "@/components/PhotoFill";
+
 export default function PageHero({
   kicker,
   titleTop,
@@ -5,51 +7,55 @@ export default function PageHero({
   intro,
   body,
   meta,
+  image,
+  imageAlt = "",
+  imagePosition = "center",
+  priority = true,
 }: {
   /** Retired: the design system has no kickers. Accepted and ignored. */
   kicker?: string;
-  titleTop: string;
+  titleTop: React.ReactNode;
   titleBottom?: string;
   intro?: React.ReactNode;
   body?: React.ReactNode;
   meta?: React.ReactNode;
   /** Kept for backwards compatibility; no longer used. */
   accent?: "red" | "amber" | "coast";
+  /** Optional photo, shown clean in its own tile beside the title. */
+  image?: string;
+  imageAlt?: string;
+  imagePosition?: string;
+  priority?: boolean;
 }) {
   return (
-    <section className="bg-white pt-32 pb-12 md:pt-36 md:pb-16">
-      <div className="mx-auto max-w-[1100px] px-5 md:px-6">
-        <h1
-          className={`font-sans tracking-[-0.025em] text-[#000000] balance`}
-          style={{
-            fontSize: "clamp(2.5rem, 6vw, 5rem)",
-            lineHeight: 0.98,
-            fontWeight: 500,
-            fontVariationSettings: '"opsz" 144',
-          }}
-        >
-          {titleTop}
-          {titleBottom && (
-            <>
-              {" "}
-              {titleBottom}
-            </>
+    <section className="st-top bg-white">
+      <div className="st-wrap">
+        <div className={"grid gap-2 " + (image ? "lg:grid-cols-2" : "")}>
+          <div className="st-t st-k flex min-w-0 flex-col justify-end px-6 py-9 md:min-h-[340px] md:px-10 md:py-12">
+            <h1
+              className="isolate max-w-[18ch] font-sans balance"
+              style={{ fontSize: "clamp(2.4rem, 4.6vw, 4rem)", lineHeight: 1 }}
+            >
+              {titleTop}
+              {titleBottom && <> {titleBottom}</>}
+            </h1>
+            {intro && <p className="mt-5 max-w-[62ch] text-[16px] leading-[1.6] text-[#d6d6d6] md:text-[17px]">{intro}</p>}
+            {body && <p className="mt-4 max-w-[62ch] text-[16px] leading-[1.6] text-[#d6d6d6] md:text-[17px]">{body}</p>}
+            {meta && <div className="mt-7">{meta}</div>}
+          </div>
+          {image && (
+            <div className="st-t min-h-[260px] bg-[#f1f1f1] md:min-h-[340px]">
+              <PhotoFill
+                src={image}
+                alt={imageAlt}
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                priority={priority}
+                hoverZoom={false}
+                objectPosition={imagePosition}
+              />
+            </div>
           )}
-        </h1>
-
-        {intro && (
-          <p className="mt-8 text-[17px] leading-[1.65] text-[#2a2521] md:text-[18px]">
-            {intro}
-          </p>
-        )}
-
-        {body && (
-          <p className="mt-4 text-[17px] leading-[1.65] text-[#2a2521] md:text-[18px]">
-            {body}
-          </p>
-        )}
-
-        {meta && <div className="mt-8">{meta}</div>}
+        </div>
       </div>
     </section>
   );

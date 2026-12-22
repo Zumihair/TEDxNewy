@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import PhotoFill from "./PhotoFill";
 import PhotoPending from "./PhotoPending";
 import type { Motif } from "@/lib/programme-motif";
@@ -21,18 +20,14 @@ type Props = {
   cta?: string;
 };
 
-/**
- * TEDxPerth-style "Past Event" card — stacked photo on top, date eyebrow,
- * white title, "View Event →" with red circle arrow at the bottom.
- * Designed for use on dark/maroon surfaces.
- */
+/** Past event card: clean photo tile over a solid tile with date and title. */
 export default function PastEventCard({
   href,
   external,
   image,
   imageAlt,
   motif,
-  imageGradient = "linear-gradient(135deg, #2a0604 0%, #000000 100%)",
+  imageGradient = "#000000",
   date,
   title,
   subtitle,
@@ -46,10 +41,10 @@ export default function PastEventCard({
     <Link
       href={href}
       {...linkProps}
-      className="group block focus-visible:outline-none"
+      className="group flex h-full flex-col"
     >
       <div
-        className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-lg)]"
+        className="st-t relative aspect-[4/3] w-full"
         style={{ background: imageGradient }}
       >
         {image ? (
@@ -62,31 +57,12 @@ export default function PastEventCard({
           <PhotoPending title={title} motif={motif} />
         )}
       </div>
-      <div className="mt-6">
-        <div className="text-[13px] text-white/70">{date}</div>
-        <h3
-          className="mt-2 font-sans tracking-[-0.02em] text-white balance"
-          style={{
-            fontSize: "clamp(1.5rem, 2.4vw, 1.85rem)",
-            lineHeight: 1.1,
-            fontWeight: 500,
-            fontVariationSettings: '"opsz" 96',
-          }}
-        >
-          {title}
-        </h3>
-        {subtitle && (
-          <div className="mt-1.5 text-[13px] text-white/60">{subtitle}</div>
-        )}
-        <div className="mt-5 inline-flex items-center gap-3 text-[14px] font-medium text-white">
+      <div className="st-t st-g mt-2 flex flex-1 flex-col p-6 text-black">
+        <div className="text-[16px] font-semibold">{date}</div>
+        <h3 className="mt-3 text-[26px] leading-[1.1]">{title}</h3>
+        {subtitle && <div className="mt-2 text-[16px]">{subtitle}</div>}
+        <div className="mt-auto pt-5 text-[16px] font-bold underline-offset-4 group-hover:underline">
           {cta}
-          <span
-            aria-hidden
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e62b1e] text-white transition-transform duration-300 group-hover:translate-x-1 group-hover:bg-[#b91404]"
-            style={{ boxShadow: "0 8px 22px rgba(230,43,30, 0.35)" }}
-          >
-            <ArrowRight className="h-4 w-4" strokeWidth={2.25} />
-          </span>
         </div>
       </div>
     </Link>
