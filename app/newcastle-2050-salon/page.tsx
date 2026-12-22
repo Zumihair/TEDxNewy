@@ -3,17 +3,24 @@ import {
   MapPin,
   Blocks,
   Vote,
-  FileText,
-  ArrowUpRight,
   Download,
   Calendar,
   Clock,
   Layers,
-  Images,
 } from "lucide-react";
-import Link from "next/link";
 import PageHero from "@/components/PageHero";
 import PhotoFill from "@/components/PhotoFill";
+import {
+  EventVideo,
+  EventIntro,
+  EventSection,
+  PhotoBand,
+  PhotoRow,
+  GalleryTeaser,
+  PartnerLogos,
+  EventCallout,
+  type EventPartner,
+} from "@/components/event";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import RecapVideo from "@/components/RecapVideo";
 import NodeNetwork from "@/components/NodeNetwork";
@@ -26,12 +33,6 @@ export const metadata = {
   description:
     "TEDxNewy Salon Newcastle 2050: What If? was staged on Thursday 30 April 2026 at the Q Building, Honeysuckle. 122 Novocastrians across three rooms on how we move, live and gather in 2050. See what the night captured.",
 };
-
-/* Translucent fills so the background node network reads through the section. */
-const CREAM = "rgba(244,239,230,0.82)";
-/* Same hue as the page background, just more see-through, so these bands read
-   as a whisper over the node network rather than a distinct block of colour. */
-const NEUTRAL = "rgba(244,239,230,0.5)";
 
 const DETAILS: {
   Icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
@@ -58,9 +59,6 @@ type Room = {
   total: number;
   photo: string;
   photoAlt: string;
-  /** Accent colour for this room, tuned to sit on warm cream. */
-  accent: string;
-  accentSoft: string;
   lead: string;
   signals: string[];
   themes: { name: string; count: number }[];
@@ -75,8 +73,6 @@ const ROOMS: Room[] = [
     photo: "/images/salon-2050/new-connections.webp",
     photoAlt:
       "Attendees making new connections in the Transport and Mobility room at the salon.",
-    accent: "#17607a",
-    accentSoft: "rgba(23,96,122,0.10)",
     lead: "Newcastle is ready to be an e-bike, light-rail, walkable city. The appetite is here; the infrastructure is lagging behind it.",
     signals: [
       "E-bikes are treated as inevitable. The unfinished work is separated lanes, learner schemes and lighting on the bike paths.",
@@ -100,8 +96,6 @@ const ROOMS: Room[] = [
     photo: "/images/salon-2050/group-discussion.webp",
     photoAlt:
       "Salon attendees deep in discussion around a table in the Health and Wellbeing room.",
-    accent: "#2f6b41",
-    accentSoft: "rgba(47,107,65,0.10)",
     lead: "The room named loneliness as the central health concern, and answered it with intergenerational mixing, third places, and food-and-fire rituals.",
     signals: [
       "Stop loneliness shows up word for word. Aged care beside child care, multi-generation activities, in Newy we say HI: all part of one answer.",
@@ -127,8 +121,6 @@ const ROOMS: Room[] = [
     photo: "/images/salon-2050/sme-communicating.webp",
     photoAlt:
       "A subject-matter expert sharing ideas with a small group in the Night Culture and Economy room.",
-    accent: "#6b4a8f",
-    accentSoft: "rgba(107,74,143,0.10)",
     lead: "Newcastle after dark is a string of disconnected pockets. The room wanted them threaded together with light, transit and suburb-level life.",
     signals: [
       "Light is the connective tissue of the night: artistic lighting, lit bike paths, coloured footpaths to connect the city, lighting plus people to make a place feel safe.",
@@ -257,20 +249,35 @@ const TENSIONS: { a: string; b: string; note: string }[] = [
   },
 ];
 
-/** Partners who specifically backed this salon, with links to each site.
- *  NOTE: confirm the URLs below before this goes live. */
-const PARTNERS: { name: string; label: string; url: string }[] = [
+/** Partners who specifically backed this salon, with links to each site. */
+const PARTNERS: EventPartner[] = [
   {
     name: "University of Newcastle",
     label: "Presenting Partner",
     url: "https://www.newcastle.edu.au",
+    logo: "/images/partners/university-of-newcastle.png",
+    logoClass: "w-[220px]",
   },
-  { name: "Henderson", label: "Platinum Partner", url: "https://henderson.com.au/" },
-  { name: "Frekl", label: "Event Partner", url: "https://frekl.com.au/" },
+  {
+    name: "Henderson",
+    label: "Platinum Partner",
+    url: "https://henderson.com.au/",
+    logo: "/images/partners/henderson.png",
+    logoClass: "w-[240px]",
+  },
+  {
+    name: "Frekl",
+    label: "Event Partner",
+    url: "https://frekl.com.au/",
+    logo: "/images/partners/frekl.png",
+    logoClass: "w-[190px]",
+  },
   {
     name: "Newy Digital",
     label: "Media Partner",
     url: "https://www.newydigital.com/",
+    logo: "/images/partners/newy-digital.png",
+    logoClass: "w-[230px]",
   },
 ];
 
@@ -294,11 +301,7 @@ export default async function Newcastle2050SalonPage() {
         path="/newcastle-2050-salon"
       />
 
-      {/* Ambient node/edge network, fixed behind the whole page. */}
-      <NodeNetwork className="pointer-events-none fixed inset-0 z-0 opacity-[0.14] md:opacity-[0.28]" />
-
-      <div className="relative z-10">
-        <PageHero
+      <PageHero
           titleTop="Newcastle 2050: What If?"
           intro={
             <>
@@ -308,104 +311,38 @@ export default async function Newcastle2050SalonPage() {
               what the night captured.
             </>
           }
-        />
+      />
 
-        {/* BANNER VIDEO — autoplay loop, muted, plays the moment the page loads */}
-        <section className="mx-auto max-w-[1180px] px-5 pb-16 md:px-6 md:pb-20">
-          <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[var(--radius-md)] bg-[#0a0908]">
-            <video
-              src="/video/salon-banner.mp4"
-              poster="/video/salon-banner-poster.jpg"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              className="absolute inset-0 h-full w-full object-cover"
-            />
-          </div>
-        </section>
+      <EventVideo name="salon-banner" />
 
-        {/* DETAILS + INTRO */}
-        <section className="mx-auto max-w-[1180px] px-5 pb-16 md:px-6 md:pb-20">
-          <div className="grid gap-10 md:grid-cols-12 md:gap-16">
-            <div className="md:col-span-4">
-              <div className="space-y-4">
-                {DETAILS.map(({ Icon, label, value }) => (
-                  <div key={label} className="flex items-start gap-3">
-                    <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#f4efe6] text-[#b91404]">
-                      <Icon className="h-4 w-4" strokeWidth={2} />
-                    </span>
-                    <div>
-                      <div
-                        className="font-ui text-[12px] font-semibold text-[#6b6459]"
-                      >
-                        {label}
-                      </div>
-                      <div className="mt-0.5 text-[15px] font-medium leading-[1.4] text-[#000000]">
-                        {value}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className="md:col-span-8">
-              <h2
-                className="font-sans tracking-[-0.025em] text-[#0a0908] balance"
-                style={{
-                  fontSize: "clamp(1.85rem, 3.6vw, 2.75rem)",
-                  lineHeight: 1.05,
-                  fontWeight: 500,
-                  fontVariationSettings: '"opsz" 144',
-                }}
-              >
-                Three rooms. One question.
-              </h2>
-              <p className="mt-5 text-[16.5px] leading-[1.7] text-[#2a2521] md:text-[17.5px]">
+      <EventIntro details={DETAILS} title="Three rooms. One question.">
+              <p>
                 An evening of bold questions, creative thinking and new
                 perspectives, across three themed rooms imagining how Newcastle
                 moves, lives and gathers in 2050. Live discussion, interactive
                 screens and hands-on activities, with one provocation in common:{" "}
-                <em className="italic">what if</em>?
+                <em>what if</em>?
               </p>
-              <p className="mt-4 text-[16.5px] leading-[1.7] text-[#2a2521] md:text-[17.5px]">
+              <p>
                 Attendees didn&rsquo;t just watch. They wrote, mapped, modelled
                 and voted, and by the end of the night the walls and maps were a
                 live portrait of the city Novocastrians want. Everything below is
                 drawn straight from that record.
               </p>
-            </div>
-          </div>
-        </section>
+      </EventIntro>
 
-        {/* WHAT HAPPENED ON THE NIGHT */}
-        <section style={{ backgroundColor: CREAM }}>
-          <div className="mx-auto max-w-[1180px] px-5 py-20 md:px-6 md:py-24">
-            <h2
-              className="max-w-[22ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-              style={{
-                fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)",
-                lineHeight: 1.05,
-                fontWeight: 500,
-                fontVariationSettings: '"opsz" 144',
-              }}
-            >
-              Four ways the room shaped the night.
-            </h2>
-            <p className="mt-5 text-[16px] leading-[1.7] text-[#2a2521]">
-              Each of the three rooms worked around its own map of the city.
-              Together these activities turned a night of conversation into
-              something that could be counted, mapped and kept.
-            </p>
-
-            <div className="mt-12 grid gap-6 sm:grid-cols-2">
+      {/* WHAT HAPPENED ON THE NIGHT */}
+      <EventSection
+        title="Four ways the room shaped the night."
+        intro="Each of the three rooms worked around its own map of the city. Together these activities turned a night of conversation into something that could be counted, mapped and kept."
+      >
+            <div className="grid gap-2 sm:grid-cols-2">
               {ACTIVITIES.map(({ Icon, title, body, photo, alt }) => (
                 <article
                   key={title}
-                  className="group overflow-hidden rounded-[var(--radius-md)] border border-[rgba(0,0,0,0.08)] bg-white"
+                  className="st-t st-g"
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#e9e2d5]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#f1f1f1]">
                     <PhotoFill
                       src={photo}
                       alt={alt}
@@ -413,91 +350,49 @@ export default async function Newcastle2050SalonPage() {
                     />
                   </div>
                   <div className="p-6 md:p-7">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#f4efe6] text-[#b91404]">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] bg-white text-[#e62b1e]">
                       <Icon className="h-5 w-5" strokeWidth={1.75} />
                     </span>
-                    <h3 className="mt-4 font-sans text-[19px] font-medium leading-[1.25] tracking-[-0.01em] text-[#000000]">
+                    <h3 className="mt-4 font-sans text-[24px] font-medium leading-[1.25] tracking-[-0.01em] text-[#000000]">
                       {title}
                     </h3>
-                    <p className="mt-2.5 text-[15px] leading-[1.6] text-[#2a2521]">
+                    <p className="mt-2.5 text-[16px] leading-[1.6] text-[#222]">
                       {body}
                     </p>
                   </div>
                 </article>
               ))}
             </div>
-          </div>
-        </section>
+      </EventSection>
 
-        {/* PHOTO ESSAY — wide band + three moments */}
-        <section className="mx-auto max-w-[1180px] px-5 py-16 md:px-6 md:py-20">
-          <figure className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-md)] bg-[#0a0908] sm:aspect-[21/9]">
-            <PhotoFill
-              src="/images/salon-2050/community-event.webp"
-              alt="A full room of Novocastrians gathered for the Newcastle 2050 salon."
-              sizes="(min-width: 1180px) 1180px, 100vw"
-            />
-            {/* Overlaid caption on larger screens; below the image on mobile. */}
-            <div className="absolute inset-0 hidden bg-gradient-to-t from-black/55 via-black/10 to-transparent sm:block" />
-            <figcaption className="absolute bottom-0 left-0 right-0 hidden p-6 sm:block md:p-10">
-              <p className="max-w-[42ch] font-sans text-[19px] font-medium leading-[1.3] text-white md:text-[24px]">
-                {PHOTO_BAND_CAPTION}
-              </p>
-            </figcaption>
-          </figure>
-          <p className="mt-3.5 max-w-[52ch] font-sans text-[15.5px] font-medium leading-[1.5] text-[#2a2521] sm:hidden">
-            {PHOTO_BAND_CAPTION}
-          </p>
+      {/* PHOTO ESSAY: wide band and three moments */}
+      <EventSection>
+        <div className="grid gap-2">
+          <PhotoBand
+            src="/images/salon-2050/community-event.webp"
+            alt="A full room of Novocastrians gathered for the Newcastle 2050 salon."
+            caption={PHOTO_BAND_CAPTION}
+          />
+          <PhotoRow items={MOMENTS} />
+        </div>
+      </EventSection>
 
-          {/* Swipeable on mobile so each moment reads at a decent size instead
-              of a tall stack; a fixed 3-up grid from sm up. */}
-          <div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-1 [scrollbar-width:none] sm:mt-6 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:pb-0">
-            {MOMENTS.map((m) => (
-              <div
-                key={m.src}
-                className="relative aspect-[4/3] w-[80%] shrink-0 snap-start overflow-hidden rounded-[var(--radius-md)] bg-[#e9e2d5] sm:w-auto"
-              >
-                <PhotoFill
-                  src={m.src}
-                  alt={m.alt}
-                  sizes="(min-width: 640px) 33vw, 80vw"
-                />
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* THE THREE ROOMS */}
-        <section className="mx-auto max-w-[1180px] px-5 pb-8 md:px-6">
-          <h2
-            className="max-w-[20ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-            style={{
-              fontSize: "clamp(1.85rem, 3.6vw, 2.75rem)",
-              lineHeight: 1.05,
-              fontWeight: 500,
-              fontVariationSettings: '"opsz" 144',
-            }}
-          >
-            The three rooms.
-          </h2>
-          <p className="mt-5 text-[16px] leading-[1.7] text-[#2a2521]">
-            Each room explored one question about Newcastle in 2050. The findings
-            below come straight from the notes, maps and conversations captured
-            in each.
-          </p>
-        </section>
-
-        <div className="mx-auto max-w-[1180px] px-5 pb-12 md:px-6 md:pb-16">
+      {/* THE THREE ROOMS */}
+      <EventSection
+        title="The three rooms."
+        intro="Each room explored one question about Newcastle in 2050. The findings below come straight from the notes, maps and conversations captured in each."
+      >
+        <div className="grid gap-2">
           {ROOMS.map((room, i) => (
             <section
               key={room.key}
-              className="grid items-center gap-8 border-t border-[rgba(0,0,0,0.10)] py-14 md:grid-cols-12 md:gap-14 md:py-20"
+              className="grid gap-2 md:grid-cols-12"
             >
               {/* Photo */}
               <div
                 className={`md:col-span-5 ${i % 2 === 1 ? "md:order-2" : ""}`}
               >
-                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[var(--radius-md)] bg-[#e9e2d5]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius-md)] bg-[#f1f1f1] md:aspect-auto md:h-full md:min-h-[480px]">
                   <PhotoFill
                     src={room.photo}
                     alt={room.photoAlt}
@@ -507,20 +402,15 @@ export default async function Newcastle2050SalonPage() {
               </div>
 
               {/* Copy */}
-              <div className="md:col-span-7">
+              <div className="st-t st-g p-6 md:col-span-7 md:p-10">
                 <div className="flex items-center gap-3">
-                  <span
-                    className="inline-block h-2.5 w-2.5 rounded-full"
-                    style={{ background: room.accent }}
-                  />
                   <div
-                    className="font-ui text-[12px] font-semibold"
-                    style={{ color: room.accent }}
+                    className="text-[16px] font-bold text-[#e62b1e]"
                   >
                     {room.label}
                   </div>
                 </div>
-                <p className="mt-4 text-[14.5px] italic leading-[1.5] text-[#6b6459]">
+                <p className="mt-4 text-[16px] leading-[1.5] text-[#555]">
                   {room.question}
                 </p>
                 <p
@@ -537,11 +427,8 @@ export default async function Newcastle2050SalonPage() {
                 <ul className="mt-6 space-y-3.5">
                   {room.signals.map((s, si) => (
                     <li key={si} className="grid grid-cols-[16px_1fr] gap-3">
-                      <span
-                        className="mt-[9px] h-1.5 w-1.5 rounded-full"
-                        style={{ background: room.accent }}
-                      />
-                      <span className="text-[15px] leading-[1.6] text-[#2a2521]">
+                      <span className="mt-[9px] h-1.5 w-1.5 bg-[#e62b1e]" />
+                      <span className="text-[16px] leading-[1.6] text-[#222]">
                         {s}
                       </span>
                     </li>
@@ -549,19 +436,13 @@ export default async function Newcastle2050SalonPage() {
                 </ul>
 
                 <div className="mt-7 flex flex-wrap items-center gap-2">
-                  <span
-                    className="rounded-full px-3 py-1 font-ui text-[12px] font-semibold"
-                    style={{
-                      background: room.accentSoft,
-                      color: room.accent,
-                    }}
-                  >
+                  <span className="rounded-[6px] bg-black px-3 py-1.5 text-[14px] font-semibold text-white">
                     {room.total} notes
                   </span>
                   {room.themes.slice(0, 3).map((t) => (
                     <span
                       key={t.name}
-                      className="rounded-full border border-[rgba(0,0,0,0.12)] bg-white/60 px-3 py-1 text-[12.5px] text-[#4a453d]"
+                      className="rounded-[6px] bg-white px-3 py-1.5 text-[14px] text-[#222]"
                     >
                       {t.name} · {t.count}
                     </span>
@@ -571,23 +452,16 @@ export default async function Newcastle2050SalonPage() {
             </section>
           ))}
         </div>
+      </EventSection>
 
         {/* THE NIGHT IN NUMBERS */}
-        <section className="relative overflow-hidden bg-[#000000] text-white">
+        <section className="relative overflow-hidden bg-black text-white">
           <NodeNetwork
             variant="light"
             className="pointer-events-none absolute inset-0 opacity-[0.07] md:opacity-[0.11]"
           />
-          <div className="relative z-10 mx-auto max-w-[1180px] px-5 py-20 md:px-6 md:py-24">
-            <h2
-              className="max-w-[24ch] font-sans tracking-[-0.025em] text-white balance"
-              style={{
-                fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)",
-                lineHeight: 1.05,
-                fontWeight: 500,
-                fontVariationSettings: '"opsz" 144',
-              }}
-            >
+          <div className="relative z-10 st-wrap py-14 md:py-20">
+            <h2 className="ev-h2 text-white">
               The night in numbers.
             </h2>
             <div className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
@@ -616,40 +490,27 @@ export default async function Newcastle2050SalonPage() {
           </div>
         </section>
 
-        {/* THE DATA — POST-IT BREAKDOWN */}
-        <section style={{ backgroundColor: NEUTRAL }}>
-          <div className="mx-auto max-w-[1180px] px-5 py-20 md:px-6 md:py-28">
-            <h2
-              className="max-w-[22ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-              style={{
-                fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)",
-                lineHeight: 1.05,
-                fontWeight: 500,
-                fontVariationSettings: '"opsz" 144',
-              }}
-            >
-              Every post-it note, sorted by theme.
-            </h2>
-            <p className="mt-5 text-[16px] leading-[1.7] text-[#2a2521]">
-              The 297 written notes from all three rooms, grouped by what they
-              were about. They are one of several data streams from the night,
-              sitting alongside the maps, dots, models and recordings.
-            </p>
-
-            <div className="mt-12 grid gap-x-12 gap-y-14 md:grid-cols-3">
+        {/* THE DATA: POST-IT BREAKDOWN */}
+      <section className="st-wrap ev-sec">
+        <h2 className="ev-h2">Every post-it note, sorted by theme.</h2>
+        <p className="ev-lede">
+          The 297 written notes from all three rooms, grouped by what they were
+          about. They are one of several data streams from the night, sitting
+          alongside the maps, dots, models and recordings.
+        </p>
+        <div className="ev-body">
+            <div className="grid gap-2 md:grid-cols-3">
               {ROOMS.map((room) => (
-                <div key={room.key}>
+                <div key={room.key} className="st-t st-g p-6 md:p-8">
                   <div
-                    className="flex items-baseline justify-between border-b-2 pb-3"
-                    style={{ borderColor: room.accent }}
+                    className="flex items-baseline justify-between border-b-2 border-black pb-3"
                   >
                     <h3
-                      className="font-sans text-[17px] font-medium tracking-[-0.01em]"
-                      style={{ color: room.accent }}
+                      className="font-sans text-[20px] text-black"
                     >
                       {room.label}
                     </h3>
-                    <span className="font-sans text-[15px] font-medium text-[#6b6459]">
+                    <span className="font-sans text-[20px] font-bold text-black">
                       {room.total}
                     </span>
                   </div>
@@ -657,19 +518,18 @@ export default async function Newcastle2050SalonPage() {
                     {room.themes.map((t) => (
                       <li key={t.name}>
                         <div className="flex items-baseline justify-between gap-3">
-                          <span className="text-[13.5px] leading-[1.3] text-[#2a2521]">
+                          <span className="text-[16px] leading-[1.3] text-[#222]">
                             {t.name}
                           </span>
-                          <span className="font-ui text-[12px] font-semibold text-[#6b6459]">
+                          <span className="font-ui text-[14px] font-semibold text-[#555]">
                             {t.count}
                           </span>
                         </div>
-                        <div className="mt-1.5 h-[6px] w-full overflow-hidden rounded-full bg-[rgba(0,0,0,0.08)]">
+                        <div className="mt-1.5 h-[6px] w-full overflow-hidden bg-white">
                           <div
-                            className="h-full rounded-full"
+                            className="h-full bg-[#e62b1e]"
                             style={{
                               width: `${(t.count / MAX_THEME) * 100}%`,
-                              background: room.accent,
                             }}
                           />
                         </div>
@@ -679,25 +539,17 @@ export default async function Newcastle2050SalonPage() {
                 </div>
               ))}
             </div>
-          </div>
-        </section>
+        </div>
+      </section>
 
-        {/* THE BIGGEST THREAD */}
-        <section className="mx-auto max-w-[1180px] px-5 py-20 md:px-6 md:py-28">
-          <div className="rounded-[18px] border border-[rgba(0,0,0,0.10)] bg-white p-8 md:p-14">
-            <h3
-              className="max-w-[22ch] font-sans tracking-[-0.02em] text-[#000000] balance"
-              style={{
-                fontSize: "clamp(1.9rem, 4.4vw, 3.1rem)",
-                lineHeight: 1.08,
-                fontWeight: 500,
-                fontVariationSettings: '"opsz" 144',
-              }}
-            >
+      {/* THE BIGGEST THREAD */}
+      <EventSection>
+        <div className="st-t st-k p-6 md:p-12">
+            <h3 className="ev-h2 font-sans text-white" style={{ fontSize: "clamp(2.25rem, 4.4vw, 3.5rem)" }}>
               One word showed up in every room:{" "}
-              <em className="italic text-[#b91404]">connect</em>.
+              <span className="text-[#e62b1e]">connect</span>.
             </h3>
-            <p className="mt-6 text-[16.5px] leading-[1.7] text-[#2a2521] md:text-[17.5px]">
+            <p className="mt-6 text-[16px] leading-[1.65] text-[#d6d6d6] md:text-[18px]">
               Connect the precincts, Darby to Beaumont to Honeysuckle to Wickham.
               Connect the ages, aged care beside child care, with the 14 to 18
               and the 65-plus crowds both named as underserved. Connect the
@@ -707,216 +559,75 @@ export default async function Newcastle2050SalonPage() {
               the room was not for new buildings. It was for the threads between
               what we already have.
             </p>
-          </div>
-        </section>
+        </div>
+      </EventSection>
 
-        {/* TENSIONS */}
-        <section className="mx-auto max-w-[1180px] px-5 pb-20 md:px-6 md:pb-28">
-          <h2
-            className="max-w-[24ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-            style={{
-              fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)",
-              lineHeight: 1.05,
-              fontWeight: 500,
-              fontVariationSettings: '"opsz" 144',
-            }}
-          >
-            The tensions the room held at once.
-          </h2>
-          <p className="mt-5 text-[16px] leading-[1.7] text-[#2a2521]">
-            These are not contradictions to resolve. They are the design tensions
-            any 2050 plan has to negotiate, and the salon held them all in a
-            single evening.
-          </p>
-
-          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* TENSIONS */}
+      <EventSection
+        title="The tensions the room held at once."
+        intro="These are not contradictions to resolve. They are the design tensions any 2050 plan has to negotiate, and the salon held them all in a single evening."
+      >
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {TENSIONS.map((t) => (
               <div
                 key={`${t.a}-${t.b}`}
-                className="rounded-[var(--radius-md)] border border-[rgba(0,0,0,0.10)] bg-white p-6"
+                className="st-t st-g p-6"
               >
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] font-medium leading-tight">
-                  <span className="text-[#b91404]">{t.a}</span>
-                  <span className="rounded-full bg-[#f4efe6] px-2 py-0.5 text-[12px] text-[#6b6459]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[18px] font-bold leading-tight">
+                  <span className="text-[#e62b1e]">{t.a}</span>
+                  <span className="rounded-[6px] bg-white px-2 py-0.5 text-[14px] font-semibold text-[#555]">
                     vs
                   </span>
-                  <span className="text-[#17607a]">{t.b}</span>
+                  <span className="text-black">{t.b}</span>
                 </div>
-                <p className="mt-3 text-[13.5px] leading-[1.55] text-[#4a453d]">
+                <p className="mt-3 text-[16px] leading-[1.55] text-[#222]">
                   {t.note}
                 </p>
               </div>
             ))}
           </div>
-        </section>
+      </EventSection>
 
-        {/* PARTNERS */}
-        <section style={{ backgroundColor: CREAM }}>
-          <div className="mx-auto max-w-[1180px] px-5 py-20 md:px-6 md:py-24">
-            <h2
-              className="max-w-[22ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-              style={{
-                fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)",
-                lineHeight: 1.05,
-                fontWeight: 500,
-                fontVariationSettings: '"opsz" 144',
-              }}
-            >
-              The partners who made the night possible.
-            </h2>
-            <p className="mt-5 text-[16px] leading-[1.7] text-[#2a2521]">
-              TEDxNewy is volunteer-run and not-for-profit. This salon was made
-              possible by four partners from across the Hunter.
-            </p>
+      {/* PARTNERS */}
+      <EventSection
+        title="The partners who made the night possible."
+        intro="TEDxNewy is volunteer-run and not-for-profit. This salon was made possible by four partners from across the Hunter."
+      >
+        <PartnerLogos partners={PARTNERS} />
+      </EventSection>
 
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {PARTNERS.map((p) => (
-                <a
-                  key={p.name}
-                  href={p.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex aspect-[5/4] flex-col items-center justify-center rounded-[var(--radius-md)] border border-[rgba(0,0,0,0.10)] bg-white p-6 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[rgba(0,0,0,0.2)] hover:shadow-[0_16px_40px_rgba(0,0,0,0.08)]"
-                >
-                  <div
-                    className="font-sans text-[clamp(1.4rem,2.2vw,1.95rem)] font-medium leading-[1.05] tracking-[-0.02em] text-[#000000] balance"
-                    style={{ fontVariationSettings: '"opsz" 144' }}
-                  >
-                    {p.name}
-                  </div>
-                  <div
-                    className="mt-3 font-ui text-[12px] font-semibold text-[#b91404]"
-                  >
-                    {p.label}
-                  </div>
-                  <span className="mt-5 inline-flex items-center gap-1 font-ui text-[12px] font-semibold text-[#6b6459] transition-colors group-hover:text-[#b91404]">
-                    Visit site
-                    <ArrowUpRight
-                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      strokeWidth={2}
-                    />
-                  </span>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
+      {/* RECAP VIDEO: click to play, larger file deferred */}
+      <EventSection title="A few minutes from the room.">
+        <RecapVideo
+          src="/video/salon-recap.mp4"
+          poster="/video/salon-recap-poster.jpg"
+          caption="TEDxNewy Salon · Newcastle 2050: What If? · 30 April 2026 · Q Building, Honeysuckle"
+        />
+      </EventSection>
 
-        {/* RECAP VIDEO — click to play, larger file deferred */}
-        <section style={{ backgroundColor: NEUTRAL }}>
-          <div className="mx-auto max-w-[1180px] px-5 py-20 md:px-6 md:py-28">
-            <div className="mb-8">
-              <h2
-                className="max-w-[24ch] font-sans tracking-[-0.025em] text-[#0a0908] balance"
-                style={{
-                  fontSize: "clamp(1.65rem, 3vw, 2.25rem)",
-                  lineHeight: 1.1,
-                  fontWeight: 500,
-                  fontVariationSettings: '"opsz" 144',
-                }}
-              >
-                A few minutes from the room.
-              </h2>
-            </div>
-            <RecapVideo
-              src="/video/salon-recap.mp4"
-              poster="/video/salon-recap-poster.jpg"
-              caption="TEDxNewy Salon · Newcastle 2050: What If? · 30 April 2026 · Q Building, Honeysuckle"
-            />
-          </div>
-        </section>
+      {photos.length > 0 && (
+        <GalleryTeaser
+          title="Photos from the night."
+          intro="Every room, every map, every conversation, captured across the evening. Browse and download the full set."
+          href="/events/newcastle-2050-salon/gallery"
+          photos={photos}
+        />
+      )}
 
-        {/* PHOTO GALLERY — teaser + link through to the full gallery */}
-        {photos.length > 0 && (
-          <section style={{ backgroundColor: CREAM }}>
-            <div className="mx-auto max-w-[1180px] px-5 py-20 md:px-6 md:py-24">
-              <h2
-                className="max-w-[22ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-                style={{
-                  fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)",
-                  lineHeight: 1.05,
-                  fontWeight: 500,
-                  fontVariationSettings: '"opsz" 144',
-                }}
-              >
-                Photos from the night.
-              </h2>
-              <p className="mt-5 text-[16px] leading-[1.7] text-[#2a2521]">
-                Every room, every map, every conversation, captured across the
-                evening. Browse and download the full set.
-              </p>
-              <div className="mt-10 grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-6">
-                {photos.slice(0, 6).map((photo) => (
-                  <div
-                    key={photo.id}
-                    className="relative aspect-square overflow-hidden rounded-[var(--radius-md)] bg-[#e9e2d5]"
-                  >
-                    <PhotoFill
-                      src={photo.thumbUrl}
-                      alt=""
-                      sizes="(min-width: 768px) 16vw, 33vw"
-                      hoverZoom={false}
-                    />
-                  </div>
-                ))}
-              </div>
-              <Link
-                href="/events/newcastle-2050-salon/gallery"
-                className="btn-red mt-10"
-              >
-                <Images className="h-4 w-4" strokeWidth={2.25} />
-                See the full gallery
-                <span className="text-white/75">
-                  ({photos.length} photo{photos.length === 1 ? "" : "s"})
-                </span>
-              </Link>
-            </div>
-          </section>
-        )}
-
-        {/* WHITE PAPER REPORT — download */}
-        <section className="mx-auto max-w-[1180px] px-5 py-20 md:px-6 md:py-24">
-          <div className="flex flex-col items-start gap-8 rounded-[18px] border border-[rgba(0,0,0,0.10)] bg-white p-8 md:flex-row md:items-center md:justify-between md:p-14">
-            <div className="max-w-[62ch]">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#f4efe6] text-[#b91404]">
-                  <FileText className="h-5 w-5" strokeWidth={1.75} />
-                </span>
-                <span
-                  className="rounded-full bg-[#f4efe6] px-3 py-1 font-ui text-[12px] font-semibold text-[#6b6459]"
-                >
-                  White paper · PDF
-                </span>
-              </div>
-              <h2
-                className="mt-6 max-w-[22ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-                style={{
-                  fontSize: "clamp(1.6rem, 3vw, 2.25rem)",
-                  lineHeight: 1.1,
-                  fontWeight: 500,
-                  fontVariationSettings: '"opsz" 144',
-                }}
-              >
-                The full report.
-              </h2>
-              <p className="mt-4 text-[16px] leading-[1.7] text-[#2a2521]">
-                Everything from the night, written up into a white paper: the
-                findings, the tensions and the next steps, with every post-it
-                and the full transcripts reproduced in the appendices. Produced
-                in partnership with the University of Newcastle.
-              </p>
-            </div>
-            <a
-              href="/newcastle-2050-what-if-white-paper.pdf"
-              download="TEDxNewy Newcastle 2050 White Paper.pdf"
-              className="btn-red"
-            >
-              <Download className="h-4 w-4" strokeWidth={2.25} />
-              Download the white paper
-            </a>
-          </div>
-        </section>
-      </div>
+      {/* WHITE PAPER REPORT: download */}
+      <EventCallout
+        title="The full report."
+        body="Everything from the night, written up into a white paper: the findings, the tensions and the next steps, with every post-it and the full transcripts reproduced in the appendices. Produced in partnership with the University of Newcastle."
+      >
+        <a
+          href="/newcastle-2050-what-if-white-paper.pdf"
+          download="TEDxNewy Newcastle 2050 White Paper.pdf"
+          className="st-btn st-r gap-2"
+        >
+          <Download className="h-4 w-4" strokeWidth={2.25} />
+          Download the white paper (PDF)
+        </a>
+      </EventCallout>
       {/* Live "recent events" band, shared with every other event page. */}
       <RecentEvents excludeSlug="newcastle-2050-salon" />
     </>

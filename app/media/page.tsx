@@ -43,25 +43,9 @@ function pickThumbs(slug: string, photos: EventPhoto[]): EventPhoto[] {
   return picked.slice(0, 3);
 }
 
-const subStyle = {
-  fontSize: "clamp(1.35rem, 2.2vw, 1.75rem)",
-  lineHeight: 1.1,
-  fontWeight: 500,
-  letterSpacing: "-0.02em",
-  fontVariationSettings: '"opsz" 96',
-} as const;
-
-const h2Style = {
-  fontSize: "clamp(1.85rem, 3.6vw, 2.75rem)",
-  lineHeight: 1.05,
-  fontWeight: 500,
-  fontVariationSettings: '"opsz" 144',
-} as const;
-
-const btnRed =
-  "btn-red";
-const btnLine =
-  "btn-primary";
+const sub = "text-[24px] text-black md:text-[28px]";
+const btnRed = "st-btn st-r gap-2";
+const btnBlack = "st-btn st-k gap-2";
 
 export default async function MediaPage() {
   // Every past event that has photos catalogued against it, the same source
@@ -97,66 +81,50 @@ export default async function MediaPage() {
       />
 
       {/* Brand kit */}
-      <section className="py-20 md:py-24">
-        <div className="mx-auto max-w-[1100px] px-5 md:px-6">
-          <h2
-            className="max-w-[22ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-            style={h2Style}
-          >
-            Brand kit
-          </h2>
+      <section className="st-wrap pt-16 md:pt-20">
+        <h2 className="st-big mb-8">Brand kit</h2>
 
-          <h3 className="mt-10 font-sans text-[#000000]" style={subStyle}>
-            Logos
-          </h3>
-          <p className="mt-4 max-w-[62ch] text-[16.5px] leading-[1.7] text-[#222]">
+        <div className="st-t st-g p-6 md:p-10">
+          <h3 className={sub}>Logos</h3>
+          <p className="mt-3 text-[16px] leading-[1.65] text-[#222]">
             Please keep the logos clear and unmodified, and don&rsquo;t
             recolour or stretch them. Each file is cropped tight, so it sits
             cleanly in your design. Use the light version on white or cream,
             and the dark version on black or a darkened photo.
           </p>
-          <LogoCards />
+        </div>
+        <LogoCards />
 
-          <div className="mt-16">
-            <h3 className="font-sans text-[#000000]" style={subStyle}>
-              About us
-            </h3>
-            <p className="mt-4 text-[14px] text-[#555]">
+        <div className="mt-2 grid gap-2 lg:grid-cols-2">
+          <div className="st-t st-g flex flex-col p-6 md:p-10">
+            <h3 className={sub}>About us</h3>
+            <p className="mt-3 text-[16px] text-[#444]">
               A short description of TEDxNewy for captions, articles, listings
               and programmes.
             </p>
-            <blockquote className="mt-6 rounded-[6px] border border-[rgba(0,0,0,0.13)] bg-white p-6 text-[16px] leading-[1.7] text-[#222] md:p-8 md:text-[17px]">
+            <blockquote className="mt-5 rounded-[6px] bg-white p-5 text-[16px] leading-[1.65] text-[#222] md:p-6">
               {DESCRIPTION}
             </blockquote>
-            <div className="mt-5 flex flex-wrap gap-3">
-              <CopyButton
-                text={DESCRIPTION}
-                label="Copy description"
-                className={btnLine}
-              />
+            <div className="mt-5 flex flex-wrap gap-2">
+              <CopyButton text={DESCRIPTION} label="Copy description" className={btnBlack} />
             </div>
           </div>
 
-          <div className="mt-16">
-            <h3 className="font-sans text-[#000000]" style={subStyle}>
-              Colours and fonts
-            </h3>
-            <div className="mt-5 flex flex-wrap gap-3">
+          <div className="st-t st-g flex flex-col p-6 md:p-10">
+            <h3 className={sub}>Colours and fonts</h3>
+            <div className="mt-5 grid grid-cols-3 gap-2">
               <Swatch name="TED Red" hex="#E62B1E" fill="#e62b1e" />
               <Swatch name="Black" hex="#000000" fill="#000000" />
               <Swatch name="White" hex="#FFFFFF" fill="#ffffff" />
             </div>
-            <div className="mt-6 flex flex-wrap items-baseline gap-x-3.5 gap-y-1.5">
+            <div className="mt-2 rounded-[6px] bg-white p-5 md:p-6">
               <b
-                className="text-[26px] font-bold tracking-[-0.01em]"
-                style={{
-                  fontFamily:
-                    'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif',
-                }}
+                className="block text-[32px] font-bold tracking-[-0.01em]"
+                style={{ fontFamily: 'Inter, "Helvetica Neue", Helvetica, Arial, sans-serif' }}
               >
                 Inter
               </b>
-              <span className="text-[14.5px] text-[#555]">
+              <span className="mt-1 block text-[16px] text-[#444]">
                 Our preferred font for slides, documents and print. Helvetica is
                 also fine.
               </span>
@@ -167,118 +135,85 @@ export default async function MediaPage() {
 
       {/* Event Photos */}
       {galleries.length > 0 && (
-        <section className="pb-12 md:pb-14">
-          <div className="mx-auto max-w-[1100px] px-5 md:px-6">
-            <h3 className="font-sans text-[#000000]" style={subStyle}>
-              Event Photos
-            </h3>
-            <p className="mt-4 max-w-[62ch] text-[16.5px] leading-[1.7] text-[#222]">
-              Open an event, tap a photo and download it. You&rsquo;re welcome
-              to use them in posts you share with us. Please tag{" "}
-              <b className="font-semibold">@tedxnewy</b>.
-            </p>
-            <div className="carousel-scrollbar -mx-5 mt-6 flex snap-x snap-mandatory scroll-pl-5 gap-4 overflow-x-auto px-5 pb-3 md:-mx-6 md:scroll-pl-6 md:px-6">
-              {galleries.map(({ event, photos }) => (
-                <Link
-                  key={event.id}
-                  href={`/events/${event.slug}/gallery`}
-                  className="group flex w-[240px] shrink-0 snap-start flex-col rounded-[6px] border border-[rgba(0,0,0,0.08)] bg-white p-3 transition-all duration-300 hover:-translate-y-0.5"
-                >
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {pickThumbs(event.slug, photos).map((p) => (
-                      <div
-                        key={p.id}
-                        className="relative aspect-square overflow-hidden rounded-[6px] bg-[#f1f1f1]"
-                      >
-                        <PhotoFill src={p.thumbUrl} alt="" sizes="80px" />
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-3 font-sans text-[16px] font-medium leading-tight tracking-[-0.01em] text-[#000000] group-hover:text-[#e62b1e]">
-                    {event.title}
-                  </div>
-                  <div className="mt-1 flex items-center justify-between gap-2 text-[12.5px] text-[#555]">
+        <section className="st-wrap pt-16 md:pt-20">
+          <h2 className="st-big">Event Photos</h2>
+          <p className="mt-4 text-[16px] leading-[1.65] text-[#222]">
+            Open an event, tap a photo and download it. You&rsquo;re welcome
+            to use them in posts you share with us. Please tag{" "}
+            <b className="font-semibold">@tedxnewy</b>.
+          </p>
+          <div className="mt-8 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {galleries.map(({ event, photos }) => (
+              <Link key={event.id} href={`/events/${event.slug}/gallery`} className="st-t st-g group flex flex-col p-2">
+                <div className="grid grid-cols-3 gap-2">
+                  {pickThumbs(event.slug, photos).map((p) => (
+                    <div key={p.id} className="relative aspect-square overflow-hidden rounded-[6px] bg-white">
+                      <PhotoFill src={p.thumbUrl} alt="" sizes="(max-width: 640px) 33vw, 160px" />
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-1 flex-col px-3 pb-3 pt-4">
+                  <h3 className="text-[19px] text-black group-hover:text-[#e62b1e]">{event.title}</h3>
+                  <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[14px] text-[#444]">
                     <span>{event.dateLabel ?? event.shortDate}</span>
-                    <ArrowUpRight
-                      className="h-4 w-4 shrink-0 text-[#e62b1e]"
-                      strokeWidth={2.25}
-                      aria-hidden
-                    />
+                    <ArrowUpRight className="h-5 w-5 shrink-0 text-[#e62b1e]" strokeWidth={2.25} aria-hidden />
                   </div>
-                </Link>
-              ))}
-            </div>
+                </div>
+              </Link>
+            ))}
           </div>
         </section>
       )}
 
       {/* Our socials */}
-      <section className="pb-16 md:pb-20">
-        <div className="mx-auto max-w-[1100px] px-5 md:px-6">
-          <h3 className="font-sans text-[#000000]" style={subStyle}>
-            Our socials
-          </h3>
-          <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
-            <div>
-              <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">Our handles</div>
-              <ul className="mt-4 grid gap-2.5">
-                <Handle name={ORG.handles.instagram} network="Instagram">
-                  <InstagramIcon />
-                </Handle>
-                <Handle name={ORG.handles.linkedin} network="LinkedIn">
-                  <LinkedInIcon />
-                </Handle>
-                <Handle name={ORG.handles.tiktok} network="TikTok">
-                  <TikTokIcon />
-                </Handle>
-              </ul>
+      <section className="st-wrap pt-16 md:pt-20">
+        <h2 className="st-big mb-8">Our socials</h2>
+        <div className="grid gap-2 lg:grid-cols-2">
+          <div className="st-t st-g p-6 md:p-10">
+            <h3 className={sub}>Our handles</h3>
+            <ul className="mt-5 grid gap-2">
+              <Handle name={ORG.handles.instagram} network="Instagram">
+                <InstagramIcon />
+              </Handle>
+              <Handle name={ORG.handles.linkedin} network="LinkedIn">
+                <LinkedInIcon />
+              </Handle>
+              <Handle name={ORG.handles.tiktok} network="TikTok">
+                <TikTokIcon />
+              </Handle>
+            </ul>
+          </div>
+          <div className="st-t st-g p-6 md:p-10">
+            <h3 className={sub}>Suggested hashtags</h3>
+            <div className="mt-5 flex flex-wrap gap-2">
+              {HASHTAGS.map((t) => (
+                <span key={t} className="rounded-[6px] bg-white px-4 py-3 text-[16px] font-semibold">
+                  {t}
+                </span>
+              ))}
             </div>
-            <div>
-              <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">Suggested hashtags</div>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {HASHTAGS.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-[6px] border border-[rgba(0,0,0,0.13)] bg-white px-4 py-2 text-[14px] font-medium"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-              <p className="mt-3.5 text-[14px] text-[#555]">
-                These are suggestions. Use whichever suit your post.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-3">
-                <CopyButton
-                  text={HASHTAGS.join(" ")}
-                  label="Copy hashtags"
-                  className={btnLine}
-                />
-              </div>
+            <p className="mt-4 text-[16px] text-[#444]">These are suggestions. Use whichever suit your post.</p>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <CopyButton text={HASHTAGS.join(" ")} label="Copy hashtags" className={btnBlack} />
             </div>
           </div>
         </div>
       </section>
 
       {/* Contact */}
-      <section className="pb-20 md:pb-24">
-        <div className="mx-auto max-w-[1100px] px-5 md:px-6">
-          <h2
-            className="max-w-[22ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-            style={h2Style}
-          >
-            Something missing?
-          </h2>
-          <p className="mt-6 max-w-[62ch] text-[16.5px] leading-[1.7] text-[#222]">
+      <section className="st-wrap py-16 md:py-20">
+        <div className="st-t st-k px-6 py-10 md:px-10 md:py-14">
+          <h2 className="st-big text-white">Something missing?</h2>
+          <p className="mt-4 text-[16px] leading-[1.65] text-[#d6d6d6]">
             For anything else, email us at {ORG.email}. We aim to reply within
             two business days.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-col gap-2 sm:flex-row">
             <a href={`mailto:${ORG.email}?subject=Media`} className={btnRed}>
               <Mail className="h-4 w-4" strokeWidth={2} />
               Email us
             </a>
-            <Link href="/contact" className={btnLine}>
+            <Link href="/contact" className="st-btn st-w gap-2">
               Contact form
               <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
             </Link>
@@ -299,13 +234,13 @@ function Handle({
   children: React.ReactNode;
 }) {
   return (
-    <li className="flex items-center gap-3 rounded-[6px] border border-[rgba(0,0,0,0.08)] bg-white px-4 py-3.5">
+    <li className="flex items-center gap-3 rounded-[6px] bg-white px-4 py-3.5">
       <span className="flex h-9 w-9 flex-none items-center justify-center rounded-[6px] bg-[#000000] text-white">
         {children}
       </span>
       <div>
-        <b className="block text-[15px] font-medium">{name}</b>
-        <small className="text-[12.5px] text-[#555]">{network}</small>
+        <b className="block text-[16px] font-semibold">{name}</b>
+        <small className="text-[14px] text-[#555]">{network}</small>
       </div>
     </li>
   );

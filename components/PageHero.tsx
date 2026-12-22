@@ -31,16 +31,16 @@ export default function PageHero({
     <section className="st-top bg-white">
       <div className="st-wrap">
         <div className={"grid gap-2 " + (image ? "lg:grid-cols-2" : "")}>
-          <div className="st-t st-k flex min-w-0 flex-col justify-end px-6 py-9 md:min-h-[340px] md:px-10 md:py-12">
+          <div className={"st-t st-k flex min-w-0 flex-col justify-end px-6 py-9 md:px-10 md:py-12 " + (image ? "md:min-h-[340px]" : "")}>
             <h1
-              className="isolate max-w-[18ch] font-sans balance"
+              className="isolate font-sans balance"
               style={{ fontSize: "clamp(2.4rem, 4.6vw, 4rem)", lineHeight: 1 }}
             >
               {titleTop}
               {titleBottom && <> {titleBottom}</>}
             </h1>
-            {intro && <p className="mt-5 max-w-[62ch] text-[16px] leading-[1.6] text-[#d6d6d6] md:text-[17px]">{intro}</p>}
-            {body && <p className="mt-4 max-w-[62ch] text-[16px] leading-[1.6] text-[#d6d6d6] md:text-[17px]">{body}</p>}
+            {intro && <p className="mt-5 text-[16px] leading-[1.6] text-[#d6d6d6] md:text-[17px]">{intro}</p>}
+            {body && <p className="mt-4 text-[16px] leading-[1.6] text-[#d6d6d6] md:text-[17px]">{body}</p>}
             {meta && <div className="mt-7">{meta}</div>}
           </div>
           {image && (

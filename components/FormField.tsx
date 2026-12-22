@@ -30,23 +30,20 @@ export default function FormField(
   props: InputProps | TextareaProps | SelectProps
 ) {
   const { label, name, required, hint } = props;
+  // Square 6px fields with an outline dark enough to see (3:1 on white).
   const base =
-    "mt-2.5 w-full rounded-2xl bg-white px-5 py-4 text-[15px] font-medium text-[#1a1513] transition placeholder:text-[#8a7e74]/60 focus:outline-none focus:ring-[3px]";
-
-  const style = {
-    border: "1px solid rgba(97,74,68,0.13)",
-  } as const;
+    "mt-2.5 w-full rounded-[6px] border border-[#767676] bg-white px-4 py-3.5 text-[16px] font-medium text-black transition placeholder:text-[#6b6b6b] focus:border-black focus:outline-none focus:ring-[3px] focus:ring-[#e62b1e]/30";
 
   return (
     <label className="block">
       <span className="flex items-baseline justify-between">
-        <span className="font-sans text-[13.5px] font-bold text-[#1a1513]">
+        <span className="font-sans text-[13.5px] font-bold text-black">
           {label}
           {required && <span className="ml-1 text-[#e62b1e]">*</span>}
         </span>
         {hint && (
           <span
-            className="font-ui text-[12px] font-semibold text-[#8a7e74]"
+            className="font-ui text-[13px] font-semibold text-[#555]"
           >
             {hint}
           </span>
@@ -59,11 +56,6 @@ export default function FormField(
           rows={props.rows ?? 5}
           placeholder={props.placeholder}
           className={base}
-          style={{
-            ...style,
-            // @ts-expect-error css custom
-            "--tw-ring-color": "rgba(230,43,30,0.2)",
-          }}
         />
       ) : "select" in props ? (
         <select
@@ -71,11 +63,6 @@ export default function FormField(
           required={required}
           className={base}
           defaultValue=""
-          style={{
-            ...style,
-            // @ts-expect-error css custom
-            "--tw-ring-color": "rgba(230,43,30,0.2)",
-          }}
         >
           <option value="" disabled>
             Select…
@@ -94,12 +81,7 @@ export default function FormField(
           placeholder={props.placeholder}
           defaultValue={props.defaultValue}
           readOnly={props.readOnly}
-          className={base + (props.readOnly ? " bg-[#f4efe6]" : "")}
-          style={{
-            ...style,
-            // @ts-expect-error css custom
-            "--tw-ring-color": "rgba(230,43,30,0.2)",
-          }}
+          className={base + (props.readOnly ? " !bg-[#f1f1f1]" : "")}
         />
       )}
     </label>

@@ -30,44 +30,34 @@ export default function RolesBoard({ roles }: { roles: VolunteerRole[] }) {
   if (roles.length === 1) return <RolePanel role={roles[0]} wide />;
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="grid items-start gap-6 lg:grid-cols-2 lg:gap-7">
-        <ul className="flex flex-col gap-3">
-          {shown.map((r) => {
-            const on = r.slug === active?.slug;
-            return (
-              <li key={r.slug}>
-                <button
-                  type="button"
-                  onClick={() => pick(r.slug)}
-                  aria-pressed={on}
-                  className={
-                    "grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[20px] border bg-white px-6 py-5 text-left transition hover:-translate-y-0.5 hover:shadow-[0_14px_30px_-18px_rgba(0,0,0,0.35)] " +
-                    (on ? "border-black shadow-[0_0_0_1px_#000]" : "border-black/10")
-                  }
-                >
-                  <span className="font-sans text-[26px] font-medium leading-[1.05] tracking-[-0.02em] text-black">
-                    {r.title}
-                  </span>
-                  <span
-                    aria-hidden
-                    className={
-                      "flex h-10 w-10 items-center justify-center rounded-full " +
-                      (on ? "bg-[#e62b1e] text-white" : "bg-[#f4efe6] text-black")
-                    }
-                  >
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                      <path d="M5 12h14M13 6l6 6-6 6" />
-                    </svg>
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        <div ref={panelRef} className="scroll-mt-24 lg:sticky lg:top-24">
-          {active && <RolePanel role={active} />}
-        </div>
+    <div className="grid items-start gap-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+      <ul className="grid gap-2">
+        {shown.map((r) => {
+          const on = r.slug === active?.slug;
+          return (
+            <li key={r.slug}>
+              <button
+                type="button"
+                onClick={() => pick(r.slug)}
+                aria-pressed={on}
+                className={
+                  "st-t flex min-h-[92px] w-full items-center justify-between gap-3 px-6 py-5 text-left " +
+                  (on ? "st-r" : "st-g text-black hover:bg-[#e6e6e6]")
+                }
+              >
+                <span className="font-sans text-[20px] font-bold leading-[1.15] md:text-[23px]" style={{ fontStretch: "118%" }}>
+                  {r.title}
+                </span>
+                <svg aria-hidden className="shrink-0" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+      <div ref={panelRef} className="scroll-mt-24 lg:sticky lg:top-24">
+        {active && <RolePanel role={active} />}
       </div>
     </div>
   );
@@ -76,34 +66,28 @@ export default function RolesBoard({ roles }: { roles: VolunteerRole[] }) {
 function RolePanel({ role, wide = false }: { role: VolunteerRole; wide?: boolean }) {
   const apply = useApply();
   return (
-    <div
-      className={
-        "relative overflow-hidden rounded-[28px] bg-[#2a0604] p-7 text-white md:p-10"
-      }
-    >
-      <GhostX className="pointer-events-none absolute -right-16 -top-16 h-[260px] w-[260px] opacity-[0.07]" />
+    <div className="st-t st-k p-6 md:p-10">
       <div className={"relative grid gap-8 " + (wide ? "md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-14" : "")}>
         <div className="flex flex-col gap-5">
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             <Pill tone="red">{role.crew}</Pill>
             <Pill tone="dark">{role.time}</Pill>
             <Pill tone="dark">{role.where}</Pill>
           </div>
           <h3
-            className="font-sans font-medium text-white"
-            style={{ fontSize: "clamp(2.25rem, 4vw, 3rem)", lineHeight: 0.98, letterSpacing: "-0.03em", fontVariationSettings: '"opsz" 96' }}
+            className="text-[32px] text-white md:text-[44px]"
           >
             {role.title}
           </h3>
-          <p className="text-[16.5px] leading-[1.6] text-white/85">{role.summary}</p>
+          <p className="text-[16px] leading-[1.6] text-white/85">{role.summary}</p>
         </div>
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3">
-            <div className="text-[14px] font-semibold text-[#ff9b8f]">What you could do</div>
+            <div className="text-[16px] font-bold text-white">What you could do</div>
             <ul className="flex flex-col gap-2.5">
               {role.does.map((d) => (
-                <li key={d} className="flex items-start gap-3 text-[15.5px] leading-[1.5] text-white/90">
-                  <span aria-hidden className="mt-[7px] h-2 w-2 shrink-0 rounded-full bg-[#ff9b8f]" />
+                <li key={d} className="flex items-start gap-3 text-[16px] leading-[1.5] text-white/90">
+                  <span aria-hidden className="mt-[7px] h-2 w-2 shrink-0 bg-[#e62b1e]" />
                   <span>{d}</span>
                 </li>
               ))}
@@ -111,11 +95,11 @@ function RolePanel({ role, wide = false }: { role: VolunteerRole; wide?: boolean
           </div>
           {role.helps && role.helps.length > 0 && (
             <div className="flex flex-col gap-3">
-              <div className="text-[14px] font-semibold text-[#ff9b8f]">What helps</div>
+              <div className="text-[16px] font-bold text-white">What helps</div>
               <ul className="flex flex-col gap-2.5">
                 {role.helps.map((h) => (
-                  <li key={h} className="flex items-start gap-3 text-[15.5px] leading-[1.5] text-white/90">
-                    <span aria-hidden className="mt-[7px] h-2 w-2 shrink-0 rounded-full border-2 border-[#ff9b8f]" />
+                  <li key={h} className="flex items-start gap-3 text-[16px] leading-[1.5] text-white/90">
+                    <span aria-hidden className="mt-[7px] h-2 w-2 shrink-0 border-2 border-[#e62b1e]" />
                     <span>{h}</span>
                   </li>
                 ))}
@@ -133,14 +117,9 @@ function RolePanel({ role, wide = false }: { role: VolunteerRole; wide?: boolean
   );
 }
 
-function Pill({ tone, children }: { tone: "cream" | "outline" | "red" | "dark"; children: React.ReactNode }) {
-  const cls = {
-    cream: "bg-[#f4efe6] text-black",
-    outline: "border border-black/15 bg-white text-black",
-    red: "bg-[#e62b1e] text-white",
-    dark: "bg-white/10 text-white",
-  }[tone];
-  return <span className={"inline-flex min-h-7 items-center rounded-full px-3 py-1 text-[12.5px] font-semibold leading-tight " + cls}>{children}</span>;
+function Pill({ tone, children }: { tone: "red" | "dark"; children: React.ReactNode }) {
+  const cls = tone === "red" ? "bg-[#e62b1e] text-white" : "bg-[#1c1c1c] text-white";
+  return <span className={"inline-flex min-h-8 items-center rounded-[6px] px-3 py-1 text-[14px] font-semibold leading-tight " + cls}>{children}</span>;
 }
 
 export function GhostX({ className }: { className?: string }) {

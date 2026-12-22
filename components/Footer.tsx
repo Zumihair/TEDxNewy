@@ -59,7 +59,7 @@ export default function Footer() {
             ]}
           />
           <FooterCol
-            title="Take part"
+            title="Get Involved"
             items={[
               { label: "Volunteers", href: "/volunteer" },
               { label: "Partners", href: "/partner" },

@@ -50,3 +50,40 @@ export function millions(n: number): { value: string; suffix: string } {
   if (n >= 1_000_000) return { value: (n / 1_000_000).toFixed(1), suffix: "Million" };
   return { value: String(Math.round(n / 1000)), suffix: "Thousand" };
 }
+
+/** Magdalena Hoeller's talk also plays on TED.com, so those plays count towards her ranking. */
+const TED_COM_SPEAKER = "magdalena-hoeller";
+
+// Throws when there is nothing trustworthy, so a failure is never cached.
+const cachedViewCounts = unstable_cache(
+  async (ids: string[]): Promise<Record<string, number>> => {
+    const out: Record<string, number> = {};
+    for (const s of (await fetchVideoStats(ids)).values()) {
+      if (s.viewCount != null) out[s.youtubeId] = s.viewCount;
+    }
+    if (Object.keys(out).length === 0) throw new Error("YouTube returned no view counts");
+    return out;
+  },
+  ["talk-view-counts"],
+  { revalidate: 3600 },
+);
+
+/**
+ * Talk ids ordered most watched first, from live YouTube counts. Server only:
+ * the API key never leaves this file. Returns null when the key or the API is
+ * unavailable, and the page then hides the popularity sort.
+ */
+export async function getTalkPopularity(
+  talks: { id: string; youtubeId: string; speakerSlug?: string }[],
+): Promise<string[] | null> {
+  if (!youtubeApiKey() || talks.length === 0) return null;
+  try {
+    const counts = await cachedViewCounts(talks.map((t) => t.youtubeId).sort());
+    const views = (t: (typeof talks)[number]) =>
+      (counts[t.youtubeId] ?? 0) + (t.speakerSlug === TED_COM_SPEAKER ? TED_COM_VIEWS : 0);
+    return [...talks].sort((a, b) => views(b) - views(a)).map((t) => t.id);
+  } catch (err) {
+    console.error("[talk-views] view counts unavailable", err);
+    return null;
+  }
+}

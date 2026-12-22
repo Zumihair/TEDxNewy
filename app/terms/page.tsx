@@ -19,14 +19,14 @@ export default function TermsPage() {
             By using this site or attending a TEDxNewy event, you agree to the
             terms below. They&rsquo;re short, common-sense, and exist to
             protect the volunteers running the show as much as our audience.
-            <span className="mt-4 block text-[14px] text-[#6b6459]">
+            <span className="mt-4 block text-[14px]">
               Last updated: {LAST_UPDATED}
             </span>
           </>
         }
       />
 
-      <section className="mx-auto max-w-[680px] px-5 pb-24 md:px-6 md:pb-32">
+      <section className="mx-auto max-w-[680px] px-5 pb-24 pt-14 md:px-6 md:pb-32 md:pt-20">
         <div className="space-y-10 text-[16.5px] leading-[1.7] text-[#2a2521] md:text-[17.5px]">
           <div>
             <h2 className="font-sans text-[20px] font-medium text-[#000000]">

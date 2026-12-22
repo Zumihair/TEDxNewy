@@ -123,7 +123,7 @@ export default function ActivatingCollage({
           "--z": i + 1,
         } as CSSProperties;
         const tile =
-          "group absolute left-(--ml) top-(--mt) z-(--z) block aspect-square w-(--mw) rotate-(--mr) overflow-hidden rounded-[10px] bg-[#1a0a08] shadow-[0_14px_40px_rgba(0,0,0,0.4)] transition-[scale,box-shadow] duration-300 md:left-(--dl) md:top-(--dt) md:w-(--dw) md:rotate-(--dr)";
+          "group absolute left-(--ml) top-(--mt) z-(--z) block aspect-square w-(--mw) rotate-(--mr) overflow-hidden rounded-[6px] bg-[#1a0a08] shadow-[0_14px_40px_rgba(0,0,0,0.4)] transition-[scale,box-shadow] duration-300 md:left-(--dl) md:top-(--dt) md:w-(--dw) md:rotate-(--dr)";
         const inner = (
           <>
             <PhotoFill
@@ -132,12 +132,8 @@ export default function ActivatingCollage({
               sizes="(min-width: 768px) 22vw, 64vw"
               hoverZoom={false}
             />
-            {/* Name on the photo, top left, over a soft dark fade. */}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-black/70 via-black/30 to-transparent"
-            />
-            <span className="absolute left-3 top-3 max-w-[78%] font-sans text-[clamp(18px,5.4vw,22px)] font-medium leading-[1.1] tracking-[-0.02em] text-white [text-shadow:0_1px_12px_rgba(0,0,0,0.5)] md:left-[7%] md:top-[6%] md:text-[clamp(14px,1.75vw,22px)]">
+            {/* Name on the photo, top left, on a solid label. */}
+            <span className="absolute left-0 top-0 max-w-[85%] rounded-br-[6px] bg-black px-3 py-2 font-sans text-[16px] font-bold leading-[1.15] text-white md:text-[clamp(14px,1.3vw,18px)]">
               {p.name}
             </span>
           </>

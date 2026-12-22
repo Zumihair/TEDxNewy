@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { Button, Modal } from "@/components/ds";
 import type { VolunteerRole } from "@/lib/volunteer-roles";
 import { VolunteerForm } from "./shared";
+import "./volunteer.css";
 
 /**
  * Every "Apply" on /volunteer opens this modal with the chosen role prefilled.
@@ -27,7 +28,7 @@ function confetti() {
   const g = c.getContext("2d");
   if (!g) return c.remove();
   g.scale(dpr, dpr);
-  const colours = ["#e62b1e", "#ff9b8f", "#ffffff", "#2a0604", "#f4efe6", "#ffd166"];
+  const colours = ["#e62b1e", "#ffffff", "#000000", "#f1f1f1"];
   const burst = (x: number, dir: number) =>
     Array.from({ length: 90 }, () => ({
       x,
@@ -91,6 +92,23 @@ export function ApplyProvider({ roles, children }: { roles: VolunteerRole[]; chi
   }, []);
   const value = useMemo(() => open, [open]);
 
+  // Size the modal to what is actually visible, so it stays scrollable above a phone keyboard.
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!role || !vv) return;
+    const fit = () => {
+      document.documentElement.style.setProperty("--vvh", `${vv.height}px`);
+      document.documentElement.style.setProperty("--vvt", `${vv.offsetTop}px`);
+    };
+    fit();
+    vv.addEventListener("resize", fit);
+    vv.addEventListener("scroll", fit);
+    return () => {
+      vv.removeEventListener("resize", fit);
+      vv.removeEventListener("scroll", fit);
+    };
+  }, [role]);
+
   // Lock page scroll behind the modal, and let #apply links reach it too.
   useEffect(() => {
     if (!role) return;
@@ -118,13 +136,10 @@ export function ApplyProvider({ roles, children }: { roles: VolunteerRole[]; chi
       <Modal open={!!role} title={role ? `Apply: ${role.title}` : "Apply"} onClose={close} wide>
         {role && status === "done" && (
           <div className="flex flex-col items-start gap-5 py-4">
-            <h3
-              className="font-sans text-[34px] font-medium leading-[1.02] tracking-[-0.03em] text-black md:text-[42px]"
-              style={{ fontVariationSettings: '"opsz" 96' }}
-            >
+            <h3 className="text-[32px] text-black md:text-[42px]">
               Thank you{first ? `, ${first}` : ""}.
             </h3>
-            <p className="text-[17px] leading-[1.6] text-[#2a2521]">
+            <p className="text-[17px] leading-[1.6] text-[#222]">
               Your application for <strong>{role.title}</strong> is in. If we feel there&rsquo;s promise in it, we&rsquo;ll
               be in touch to have a chat. We&rsquo;ve also sent a confirmation to your inbox.
             </p>
@@ -136,12 +151,12 @@ export function ApplyProvider({ roles, children }: { roles: VolunteerRole[]; chi
         {role && status !== "done" && (
           <div className="flex flex-col gap-5">
             {status === "error" && (
-              <div role="alert" className="rounded-2xl border border-[#e62b1e]/30 bg-[#e62b1e]/10 px-5 py-4 text-[14px] font-medium text-[#b91404]">
+              <div role="alert" className="rounded-[6px] border border-[#e62b1e]/30 bg-[#e62b1e]/10 px-5 py-4 text-[14px] font-medium text-[#b91404]">
                 Something went wrong and your application was not sent. Please check your details and try again, or
                 email hello@tedxnewy.com.au.
               </div>
             )}
-            <p className="text-[15px] leading-[1.55] text-[#2a2521]">
+            <p className="text-[15px] leading-[1.55] text-[#222]">
               A few minutes, that&rsquo;s all. Someone from the team will be in touch if we feel there&rsquo;s promise in your application.
             </p>
             {/* key remounts the form per role and per retry, so it starts clean and unlocked */}

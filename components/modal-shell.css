@@ -1,0 +1,36 @@
+/* Wide tile-style dialog shared by the talk and speaker modals. */
+.md-root{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.md-back{position:absolute;inset:0;border:0;background:rgba(0,0,0,.85);cursor:default}
+/* Narrows on short screens so the 16:9 video stays in view with its title. */
+.md-card{position:relative;display:flex;flex-direction:column;width:100%;max-width:clamp(760px,calc((100vh - 240px) * 16 / 9),1100px);max-height:100%;background:#fff;color:#000;border-radius:6px;overflow:hidden}
+.md-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 8px 8px 20px;background:#000;color:#fff;font-weight:700;font-size:16px}
+.md-close{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:#fff;color:#000;font:inherit;font-weight:700;cursor:pointer}
+.md-scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:8px;display:flex;flex-direction:column;gap:8px}
+.md-scroll>*{flex-shrink:0}
+.md-video{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden}
+.md-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.md-tiles{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}
+.md-tile{background:#f1f1f1;border-radius:6px;padding:28px}
+.md-tile h2{font-size:34px;line-height:1.08}
+.md-tile h3{font-size:24px;line-height:1.15}
+.md-tile p{margin-top:16px;font-size:16px;line-height:1.65;max-width:68ch}
+.md-tile p.md-who{margin-top:12px;font-weight:700;font-size:18px;line-height:1.45}
+.md-tile p.md-meta{margin-top:6px;color:#5c5c5c}
+.md-side{display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.md-side .st-btn{gap:8px;width:100%;white-space:normal;text-align:center;border:0;cursor:pointer;font-family:inherit}
+.md-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.md-portrait{position:relative;aspect-ratio:4/5;background:#000;border-radius:6px;overflow:hidden}
+.md-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px}
+.md-nav button{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 18px;border:0;border-radius:6px;background:#000;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.md-root button:focus-visible,.md-root a:focus-visible{outline:3px solid #e62b1e;outline-offset:2px}
+@media(max-width:700px){
+ .md-root{padding:0}
+ .md-card{max-width:none;height:100%;border-radius:0}
+ .md-bar{padding-left:14px;padding-top:max(8px,env(safe-area-inset-top))}
+ .md-scroll{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ .md-tiles{grid-template-columns:minmax(0,1fr)}
+ .md-tile{padding:22px 18px}
+ .md-tile h2{font-size:28px}
+ .md-btns .st-btn{flex:1 1 100%}
+ .md-portrait{width:100%;max-width:260px}
+}

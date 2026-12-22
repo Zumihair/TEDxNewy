@@ -1,36 +1,30 @@
+import TalkThumb from "@/components/TalkThumb";
 import type { Talk } from "@/lib/data";
+import { getTalkThumbs } from "@/lib/talk-thumbs";
 
 /**
  * The "Watch" grid of talk videos on an event page: YouTube thumbnail, title
  * and speaker, each opening the talk on YouTube. Shared by the generic event
  * pages (app/events/[slug]) and the bespoke Signal page, so both stay alike.
  */
-export default function EventTalkGrid({ talks }: { talks: Talk[] }) {
+export default async function EventTalkGrid({ talks }: { talks: Talk[] }) {
+  const thumbs = await getTalkThumbs(talks.map((t) => t.youtubeId));
   return (
-    <ul className="mt-10 grid grid-cols-1 gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="mt-10 grid grid-cols-1 gap-x-2 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
       {talks.map((t) => (
         <li key={t.id}>
           <a
             href={`https://www.youtube.com/watch?v=${t.youtubeId}`}
             target="_blank"
             rel="noreferrer"
-            className="group block focus-visible:outline-none"
+            className="group block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e62b1e]"
           >
-            <div className="relative aspect-video w-full overflow-hidden rounded-[var(--radius-md)] bg-[#1a1714]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`https://i.ytimg.com/vi/${t.youtubeId}/hqdefault.jpg`}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-              />
-            </div>
-            <div className="mt-4">
-              <div className="font-sans text-[16px] font-medium leading-tight tracking-[-0.01em] text-[#000000] group-hover:text-[#b91404]">
+            <TalkThumb thumb={thumbs[t.youtubeId]} />
+            <div className="mt-3">
+              <div className="text-[18px] font-bold leading-tight text-[#000] group-hover:text-[#e62b1e]">
                 {t.title}
               </div>
-              <div className="mt-1 text-[13.5px] text-[#6b6459]">
-                {t.speaker}
-              </div>
+              <div className="mt-1.5 text-[16px] text-[#5c5c5c]">{t.speaker}</div>
             </div>
           </a>
         </li>

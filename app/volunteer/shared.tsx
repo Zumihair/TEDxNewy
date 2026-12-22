@@ -17,17 +17,17 @@ export const display = { fontVariationSettings: '"opsz" 96' } as const;
 export function Hl({ children }: { children: React.ReactNode }) {
   return (
     <span className="relative inline-block text-white">
-      <span aria-hidden className="absolute -inset-x-[0.06em] -inset-y-[0.04em] -z-10 rounded-[0.08em] bg-[#e62b1e]" />
+      <span aria-hidden className="absolute -inset-x-[0.06em] -inset-y-[0.04em] -z-10 rounded-[6px] bg-[#e62b1e]" />
       {children}
     </span>
   );
 }
 
-/** A row of pill radios. `required` sits on the first option, which is enough for the browser. */
+/** A row of button radios. `required` sits on the first option, which is enough for the browser. */
 function PillChoice({ name, legend, options, required }: { name: string; legend: string; options: string[]; required: boolean }) {
   return (
     <fieldset>
-      <legend className="font-sans text-[13.5px] font-bold text-[#1a1513]">
+      <legend className="font-sans text-[13.5px] font-bold text-black">
         {legend}
         {required && <span className="ml-1 text-[#e62b1e]">*</span>}
       </legend>
@@ -35,7 +35,7 @@ function PillChoice({ name, legend, options, required }: { name: string; legend:
         {options.map((a, i) => (
           <label key={a} className="cursor-pointer">
             <input type="radio" name={name} value={a} required={required && i === 0} className="peer sr-only" />
-            <span className="inline-flex min-h-11 items-center rounded-full border border-black/20 bg-white px-4 py-2 text-[14.5px] font-medium leading-tight text-black transition-colors peer-checked:border-black peer-checked:bg-black peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-[#e62b1e]/40">
+            <span className="inline-flex min-h-11 items-center rounded-[6px] border border-[#767676] bg-white px-4 py-2 text-[16px] font-medium leading-tight text-black transition-colors peer-checked:border-black peer-checked:bg-black peer-checked:text-white peer-focus-visible:ring-[3px] peer-focus-visible:ring-[#e62b1e]/40">
               {a}
             </span>
           </label>

@@ -28,13 +28,13 @@ export default async function ContactPage({
           <>
             Have a question, idea, or want to work with us? Drop us a line.
             We&rsquo;re a 100% volunteer-run organisation, so it may take us
-            up to a week to respond, but we get to every message.
+            a small amount of time to respond, but we get to every message.
           </>
         }
       />
 
       {/* Contact form */}
-      <section className="mx-auto max-w-[820px] px-5 pb-20 md:px-6 md:pb-24">
+      <section className="mx-auto max-w-[820px] px-5 pb-20 pt-14 md:px-6 md:pb-24 md:pt-20">
         <SubmitLockForm action="/api/contact" method="post" className="space-y-5">
           {errored && (
             <div
@@ -68,7 +68,7 @@ export default async function ContactPage({
           />
           <button
             type="submit"
-            className="btn-red"
+            className="st-btn st-r w-full gap-2 sm:w-auto"
           >
             Send message
             <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
@@ -77,7 +77,7 @@ export default async function ContactPage({
 
         <div className="mt-10 rounded-[6px] bg-[#f1f1f1] p-6 text-[14px] leading-[1.6] text-[#222]">
           <strong className="text-[#000000]">Heads-up:</strong> we&rsquo;re a
-          100% volunteer-run organisation, so it may take us up to a week to
+          100% volunteer-run organisation, so it may take us a small amount of time to
           respond to your enquiry. Press and partnership enquiries can also
           email{" "}
           <a
@@ -162,7 +162,7 @@ export default async function ContactPage({
               name="email"
               required
               placeholder="your@email.com"
-              className="h-12 w-full flex-1 rounded-[6px] border border-white/25 bg-white px-5 text-[16px] text-black placeholder:text-[#666] focus:border-white focus:outline-none focus:ring-2 focus:ring-[#e62b1e]/40"
+              className="h-12 w-full shrink-0 rounded-[6px] sm:flex-1 sm:shrink border border-white/25 bg-white px-5 text-[16px] text-black placeholder:text-[#666] focus:border-white focus:outline-none focus:ring-2 focus:ring-[#e62b1e]/40"
             />
             <button
               type="submit"

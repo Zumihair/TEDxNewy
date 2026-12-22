@@ -56,7 +56,7 @@ export function CopyButton({
           </>
         )}
       </button>
-      <span role="status" className="self-center text-[13px] text-[#6b6459]">
+      <span role="status" className="self-center text-[14px] text-[#555]">
         {copied ? "Copied" : ""}
       </span>
     </>
@@ -81,17 +81,19 @@ export function Swatch({
         setCopied(true);
         setTimeout(() => setCopied(false), 2200);
       }}
-      className="flex items-center gap-3 rounded-full border border-[rgba(0,0,0,0.13)] bg-white py-1.5 pl-1.5 pr-[18px] font-sans text-[14px] font-medium text-[#000000] transition-colors hover:border-[#000000]"
+      className="flex min-w-0 flex-col items-stretch gap-3 rounded-[6px] bg-white p-2 text-left"
       aria-label={`Copy ${name} ${hex}`}
     >
       <i
-        className="block h-8 w-8 flex-none rounded-full border border-[rgba(0,0,0,0.15)]"
+        className="block h-20 rounded-[6px] border border-[#ddd]"
         style={{ background: fill }}
       />
-      {name}
-      <small className="ml-0.5 text-[12px] font-medium tabular-nums text-[#6b6459]">
-        {copied ? "Copied" : hex}
-      </small>
+      <span className="px-1 pb-1">
+        <b className="block text-[15px] font-semibold text-black">{name}</b>
+        <small className="block text-[14px] tabular-nums text-[#555]">
+          {copied ? "Copied" : hex}
+        </small>
+      </span>
     </button>
   );
 }
@@ -128,7 +130,7 @@ const LOGOS = [
 
 export function LogoCards() {
   return (
-    <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 md:gap-7">
+    <div className="mt-2 grid grid-cols-1 gap-2 md:grid-cols-2">
       {LOGOS.map(({ key, ...l }) => (
         <LogoCard key={key} name={key} {...l} />
       ))}
@@ -158,32 +160,32 @@ function LogoCard({
   const src = `${BASE}${name}-${colour}`;
   return (
     <div
-      className={`flex min-w-0 flex-col overflow-hidden rounded-[12px] border border-[rgba(0,0,0,0.13)] bg-white ${
+      className={`flex min-w-0 flex-col overflow-hidden rounded-[6px] bg-[#f1f1f1] ${
         wide ? "md:col-span-2" : ""
       }`}
     >
       <div
-        className="flex h-[180px] items-center justify-center px-8 py-6 transition-colors duration-300"
-        style={{ background: bg === "dark" ? "#000000" : "#f4efe6" }}
+        className="m-2 flex h-[200px] items-center justify-center rounded-[6px] px-8 py-6 transition-colors duration-300"
+        style={{ background: bg === "dark" ? "#000000" : "#ffffff" }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={`${src}.png`} alt={alt} className={`block max-w-full ${fixedH ? "" : "h-auto"} ${stage}`} />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-5 py-4">
         <div>
-          <div className="text-[14px] font-medium text-[#000000]">{title}</div>
-          <div className="text-[12px] text-[#6b6459]">{sub}</div>
+          <div className="text-[16px] font-semibold text-black">{title}</div>
+          <div className="text-[14px] text-[#555]">{sub}</div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex rounded-full border border-[rgba(0,0,0,0.13)] p-0.5">
+          <div className="inline-flex gap-1 rounded-[6px] bg-white p-1">
             {(["light", "dark"] as const).map((v) => (
               <button
                 key={v}
                 type="button"
                 aria-pressed={bg === v}
                 onClick={() => setBg(v)}
-                className={`rounded-full px-3 py-[5px] font-sans text-[12px] font-medium capitalize ${
-                  bg === v ? "bg-[#000000] text-white" : "text-[#6b6459]"
+                className={`min-h-11 rounded-[6px] px-4 font-sans text-[14px] font-semibold capitalize ${
+                  bg === v ? "bg-[#000000] text-white" : "text-[#555]"
                 }`}
               >
                 {v}
@@ -196,7 +198,7 @@ function LogoCard({
                 key={ext}
                 href={`${src}.${ext}`}
                 download={`TEDxNewy-${name}-${colour}.${ext}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[rgba(0,0,0,0.13)] bg-white px-3.5 py-[7px] font-sans text-[13px] font-medium text-[#000000] transition-colors hover:border-[#000000] hover:bg-[#000000] hover:text-white"
+                className="inline-flex items-center gap-1.5 min-h-11 rounded-[6px] bg-black px-4 font-sans text-[14px] font-semibold text-white transition-colors hover:bg-[#e62b1e]"
               >
                 <Download className="h-3.5 w-3.5" strokeWidth={2} />
                 {ext}

@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { ArrowUpRight, Images } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import SubmitLockForm from "@/components/SubmitLockForm";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import PhotoFill from "@/components/PhotoFill";
+import PageHero from "@/components/PageHero";
+import { EventSection, GalleryTeaser } from "@/components/event";
 import PartnerTiers from "@/components/PartnerTiers";
 import IllustrationCarousel from "@/components/IllustrationCarousel";
 import ActivatingCollage from "@/components/ActivatingCollage";
@@ -49,10 +51,10 @@ export const revalidate = 60;
 function ArtistCard() {
   return (
     <>
-      <div className="mb-3 text-[20px] font-medium tracking-[-0.01em] text-[#000000]">
+      <div className="mb-3 text-[20px] font-bold text-black">
         2026 TEDxNewy Artist
       </div>
-      <div className="relative aspect-square w-full overflow-hidden rounded-[var(--radius-md)] bg-[#8c0d05]">
+      <div className="relative aspect-square w-full overflow-hidden rounded-[var(--radius-md)] bg-[#f1f1f1]">
         <PhotoFill
           src="/images/signal-authenticity-artwork.webp"
           alt="Authenticity, an artwork by Jenni Jean: rows of red fingerprints on a dark red canvas, with one gold print among them."
@@ -63,7 +65,7 @@ function ArtistCard() {
       <div className="mt-4 font-sans text-[18px] font-medium tracking-[-0.01em] text-[#000000]">
         Jenni Jean
       </div>
-      <p className="mt-2 text-[15px] leading-[1.65] text-[#2a2521]">
+      <p className="mt-2 text-[16px] leading-[1.65] text-[#222]">
         Jenni&rsquo;s artwork, Authenticity, won our artist call-out and
         was with us all day. Thank you, Jenni, for your submission.
       </p>
@@ -71,7 +73,7 @@ function ArtistCard() {
         href="https://jennijeanart.com.au"
         target="_blank"
         rel="noreferrer"
-        className="mt-3 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-[#b91404]"
+        className="mt-3 inline-flex items-center gap-1.5 text-[16px] font-bold text-[#e62b1e] min-h-[44px]"
       >
         See more of Jenni&rsquo;s work
         <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
@@ -91,13 +93,6 @@ const ILLUSTRATIONS = [
   { file: "mel", name: "Melissa Histon", topic: "Who are you ready to become next?" },
   { file: "sam", name: "Sam Watson", topic: "Where is your motivation pointing?" },
 ] as const;
-
-const H2_STYLE = {
-  fontSize: "clamp(1.65rem, 3vw, 2.25rem)",
-  lineHeight: 1.1,
-  fontWeight: 500,
-  fontVariationSettings: '"opsz" 144',
-} as const;
 
 export default async function SignalPage() {
   const flagshipEvents = await getEvents({ kind: "flagship" });
@@ -151,88 +146,42 @@ export default async function SignalPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
       />
 
-      {/* HERO: same shape as the other flagship pages, with the Authenticity
-          artwork by Jenni Jean. */}
-      <section
-        className="relative overflow-hidden"
-        style={{
-          background: "linear-gradient(135deg, #2a0604 0%, #8c0d05 50%, #b91404 100%)",
-        }}
-      >
-        <PhotoFill
-          src={HERO_PHOTO}
-          alt="The TEDxNewy letters and red circle on the Signal stage at the Conservatorium of Music, in front of a wall of red light."
-          sizes="100vw"
-          priority
-          hoverZoom={false}
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(20,6,4,0.35) 0%, rgba(20,6,4,0.15) 30%, rgba(10,4,3,0.55) 75%, rgba(8,3,2,0.85) 100%)",
-          }}
-        />
-        <div className="grain pointer-events-none absolute inset-0 opacity-25" />
-        <div className="relative mx-auto max-w-[1100px] px-5 pb-16 pt-40 md:px-6 md:pb-20 md:pt-48">
-          <div className="font-ui text-[12px] font-semibold text-[#ff9b8f]">
-            Main stage · 24 October
-          </div>
-          <h1
-            className="mt-6 font-sans tracking-[-0.025em] text-white balance"
-            style={{
-              fontSize: "clamp(2.75rem, 7vw, 5.5rem)",
-              lineHeight: 0.98,
-              fontWeight: 500,
-              fontVariationSettings: '"opsz" 144',
-            }}
-          >
-            Signal
-          </h1>
-          <p className="mt-6 text-[18px] leading-[1.5] text-white/85 md:text-[20px]">
-            Thank you for being part of it.
-          </p>
-          <div className="mt-6 text-[15px] font-medium text-white/70">
+      {/* HERO: title tile beside the stage photo. */}
+      <PageHero
+        titleTop="Signal"
+        intro="Thank you for being part of it."
+        meta={
+          <div className="text-[16px] font-semibold leading-[1.7] text-white">
             Saturday 24 October 2026 · Conservatorium of Music
+            <br />
+            {speakers.length} Speakers
           </div>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-6">
-            <div className="flex items-baseline gap-2">
-              <span
-                className="font-sans text-[22px] font-medium tracking-[-0.02em] text-white"
-                style={{ fontVariationSettings: '"opsz" 144' }}
-              >
-                {speakers.length}
-              </span>
-              <span className="text-[12.5px] font-medium text-white/60">Speakers</span>
-            </div>
-          </div>
-        </div>
-      </section>
+        }
+        image={HERO_PHOTO}
+        imageAlt="The TEDxNewy letters and red circle on the Signal stage at the Conservatorium of Music, in front of a wall of red light."
+      />
 
       {/* THE STORY + THE ARTIST: two columns at 2:1 on desktop. */}
-      <section className="mx-auto max-w-[1100px] px-5 py-16 md:px-6 md:py-20">
-        <div className="grid gap-12 md:grid-cols-3 md:gap-14">
-          <div className="md:col-span-2">
-            <div className="mb-3 text-[20px] font-medium tracking-[-0.01em] text-[#000000]">
-              The story
-            </div>
-            <div className="space-y-4">
-              <p className="text-[16.5px] leading-[1.7] text-[#2a2521] md:text-[17.5px]">
+      <section className="st-wrap ev-sec">
+        <div className="grid gap-2 md:grid-cols-3">
+          <div className="st-t st-g p-6 md:col-span-2 md:p-10">
+            <h2 className="ev-h2">The story</h2>
+            <div className="ev-lede space-y-4">
+              <p>
                 Signal was a room full of curious people at the Conservatorium of
                 Music, with talks, performances and a lot of conversation in
                 between. People from different industries, backgrounds and
                 generations came together for one afternoon of ideas.
               </p>
-              <p className="text-[16.5px] leading-[1.7] text-[#2a2521] md:text-[17.5px]">
+              <p>
                 Two sessions of talks, a fireside chat with our TEDxNewy Artist
                 for 2026, student speakers and drinks in the foyer to finish.
                 Thank you to everyone who came, to our speakers, and to the
                 partners and volunteers who made it happen.
               </p>
             </div>
-            <div className="mt-12 border-t border-[rgba(0,0,0,0.10)] pt-8">
-              <p className="text-[15px] font-medium text-[#6b6459]">
+            <div className="st-t mt-10 bg-white p-6">
+              <p className="text-[16px] font-semibold text-[#555]">
                 Signal was made possible thanks to the generosity of
               </p>
               <div className="mt-8">
@@ -240,7 +189,7 @@ export default async function SignalPage() {
               </div>
             </div>
           </div>
-          <aside className="hidden md:block">
+          <aside className="st-t st-g hidden p-6 md:block">
             <ArtistCard />
           </aside>
         </div>
@@ -248,7 +197,7 @@ export default async function SignalPage() {
 
       {/* THE SPEAKERS */}
       <section className="bg-white">
-        <div className="mx-auto max-w-[1100px] py-20 md:py-24">
+        <div className="mx-auto max-w-[1440px] pb-14 md:px-6 md:pb-20">
           <SpeakerLineup speakers={speakers}>
             <SpeakerCarousel speakers={speakers} hideLabel />
           </SpeakerLineup>
@@ -259,161 +208,72 @@ export default async function SignalPage() {
           (components/EventTalkGrid). Talks show here once they are rows in
           cms_talks linked to the signal-2026 event; until the first one is,
           the "coming soon" tile stands in. */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-[1100px] px-5 pb-20 md:px-6 md:pb-24">
-          <div className="mb-3 text-[20px] font-medium tracking-[-0.01em] text-[#000000]">
-            Watch
+      <EventSection title="Talks from the day">
+        {talks.length > 0 ? (
+          <>
+            <EventTalkGrid talks={talks} />
+            <Link href="/talks" className="st-btn st-k mt-8 w-full gap-2 sm:w-auto">
+              See the full talk archive
+              <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+            </Link>
+          </>
+        ) : (
+          <div className="st-t st-g p-6 text-[16px] leading-[1.65] md:p-10 md:text-[18px]">
+            The talks from Signal are coming soon. We&rsquo;ll add each one here
+            as it goes live.
           </div>
-          <h2
-            className="mt-4 font-sans tracking-[-0.025em] text-[#000000] balance"
-            style={H2_STYLE}
-          >
-            Talks from the day
-          </h2>
-          {talks.length > 0 ? (
-            <>
-              <EventTalkGrid talks={talks} />
-              <Link
-                href="/talks"
-                className="mt-10 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-[#b91404]"
-              >
-                See the full talk archive
-                <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
-              </Link>
-            </>
-          ) : (
-            <>
-              <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.65] text-[#2a2521]">
-                The talks from Signal are coming soon. We&rsquo;ll add each one here
-                as it goes live.
-              </p>
-              <div className="mt-10 max-w-[720px]">
-                <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-[var(--radius-md)] bg-[#1a1714]">
-                  <span className="font-ui text-[12px] font-semibold text-white/60">
-                    Coming soon
-                  </span>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-      </section>
+        )}
+      </EventSection>
 
       {/* LIVE ILLUSTRATIONS: drawn during the talks by Sketch It Live. */}
-      <section className="bg-[var(--cream)]">
-        <div className="mx-auto max-w-[1100px] px-5 py-16 md:px-6 md:py-20">
-          <h2
-            className="max-w-[24ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-            style={H2_STYLE}
-          >
-            Signal, drawn live.
-          </h2>
-          <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.65] text-[#2a2521]">
-            Alex Wegner from Sketch It Live illustrated every talk as it
-            happened on stage. Here is each one.
-          </p>
-          <div className="mt-10">
-            <IllustrationCarousel items={ILLUSTRATIONS} />
-          </div>
-          <a
-            href="https://www.sketchitlive.com.au"
-            target="_blank"
-            rel="noreferrer"
-            className="btn-primary mt-12"
-          >
-            Learn more about Sketch It Live
-            <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
-          </a>
-        </div>
-      </section>
+      <EventSection
+        title="Signal, drawn live."
+        intro="Alex Wegner from Sketch It Live illustrated every talk as it happened on stage. Here is each one."
+      >
+        <IllustrationCarousel items={ILLUSTRATIONS} />
+        <a
+          href="https://www.sketchitlive.com.au"
+          target="_blank"
+          rel="noreferrer"
+          className="st-btn st-k mt-8 w-full gap-2 sm:w-auto"
+        >
+          Learn more about Sketch It Live
+          <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
+        </a>
+      </EventSection>
 
       {/* PHOTOS: teaser + link to the full gallery once photos are
           published; falls back to the "coming soon" note until then. */}
-      <section className="relative overflow-hidden bg-[#e62b1e] text-white">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at 80% 30%, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 60%)",
-          }}
+      {photos.length > 0 ? (
+        <GalleryTeaser
+          title="Photos from the day."
+          intro="Captured by our media partner Newy Digital. Browse and download the full set."
+          href="/events/signal-2026/gallery"
+          photos={photos}
         />
-        <div className="relative mx-auto max-w-[1100px] px-5 py-16 md:px-6 md:py-20">
-          {photos.length > 0 ? (
-            <>
-              <h2
-                className="max-w-[24ch] font-sans tracking-[-0.025em] balance"
-                style={H2_STYLE}
-              >
-                Photos from the day.
-              </h2>
-              <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.65] text-white/90">
-                Captured by our media partner Newy Digital. Browse and
-                download the full set.
-              </p>
-              <div className="mt-10 grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-6">
-                {photos.slice(0, 6).map((photo) => (
-                  <div
-                    key={photo.id}
-                    className="relative aspect-square overflow-hidden rounded-[var(--radius-md)] bg-white/10"
-                  >
-                    <PhotoFill
-                      src={photo.thumbUrl}
-                      alt=""
-                      sizes="(min-width: 768px) 16vw, 33vw"
-                      hoverZoom={false}
-                    />
-                  </div>
-                ))}
-              </div>
-              <Link href="/events/signal-2026/gallery" className="btn-white mt-10">
-                <Images className="h-4 w-4" strokeWidth={2.25} />
-                See the full gallery
-                <span className="text-black/60">
-                  ({photos.length} photo{photos.length === 1 ? "" : "s"})
-                </span>
-              </Link>
-            </>
-          ) : (
-            <>
-              <h2
-                className="max-w-[24ch] font-sans tracking-[-0.025em] balance"
-                style={H2_STYLE}
-              >
-                Photos from the day are coming soon.
-              </h2>
-              <p className="mt-4 max-w-[56ch] text-[16px] leading-[1.65] text-white/90">
-                Our media partner Newy Digital captured Signal, and their photos
-                will be live here very soon.
-              </p>
-            </>
-          )}
-        </div>
-      </section>
+      ) : (
+        <EventSection
+          title="Photos from the day are coming soon."
+          intro={"Our media partner Newy Digital captured Signal, and their photos will be live here very soon."}
+        />
+      )}
 
       {/* THE ARTIST, phone only: sits under the photos from the day. On
           desktop the artist is the second column beside the story. */}
-      <section className="bg-white md:hidden">
-        <div className="mx-auto max-w-[1100px] px-5 py-16">
+      <section className="st-wrap pb-14 md:hidden">
+        <div className="st-t st-g p-6">
           <ArtistCard />
         </div>
       </section>
 
-      {/* ACTIVATING PARTNERS: dark band with the collage. */}
-      <section className="bg-[#140806]">
-        <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
-          <div className="text-center">
-            <h2
-              className="font-sans tracking-[-0.025em] text-white balance"
-              style={H2_STYLE}
-            >
-              Activating partners
-            </h2>
-            <p className="mt-4 text-[16px] leading-[1.65] text-white/75">
-              The businesses and organisations who brought the foyer and the
-              day to life.
-            </p>
-          </div>
+      {/* ACTIVATING PARTNERS: black band with the collage. */}
+      <section className="st-theatre">
+        <div className="st-wrap py-14 md:py-20">
+          <h2 className="ev-h2 text-white">Activating partners</h2>
+          <p className="mt-4 text-[16px] leading-[1.65] text-[#d6d6d6] md:text-[18px]">
+            The businesses and organisations who brought the foyer and the day
+            to life.
+          </p>
           <div className="mt-10">
             <ActivatingCollage partners={activating} />
           </div>
@@ -421,73 +281,37 @@ export default async function SignalPage() {
       </section>
 
       {/* THANKS */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
-          <div className="text-center">
-            <h2
-              className="font-sans tracking-[-0.025em] text-[#000000] balance"
-              style={H2_STYLE}
-            >
-              Community partners
-            </h2>
-            <p className="mt-4 text-[16px] leading-[1.65] text-[#2a2521]">
-              The restaurants, bars, cafes and hotels that backed our event
-              week with offers and unique TEDx themed specials.
-            </p>
-            <ul className="mx-auto mt-10 flex max-w-[900px] flex-wrap justify-center gap-x-7 gap-y-3 text-[16px] font-medium text-[#2a2521]">
-              {SIGNAL_COMMUNITY_PARTNERS.map((name) => (
-                <li key={name}>{name}</li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="mt-14 text-center">
-            <Link
-              href="/sponsors"
-              className="inline-flex items-center gap-1.5 text-[15px] font-medium text-[#b91404]"
-            >
-              See all our partners
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
-            </Link>
-          </div>
-        </div>
-      </section>
+      <EventSection
+        title="Community partners"
+        intro="The restaurants, bars, cafes and hotels that backed our event week with offers and unique TEDx themed specials."
+      >
+        <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
+          {SIGNAL_COMMUNITY_PARTNERS.map((name) => (
+            <li key={name} className="st-t st-g flex items-center p-5 text-[16px] font-bold leading-[1.3] text-black md:text-[18px]">
+              {name}
+            </li>
+          ))}
+        </ul>
+        <Link href="/sponsors" className="st-btn st-o mt-8 w-full gap-2 sm:w-auto">
+          See all our partners
+          <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+        </Link>
+      </EventSection>
 
       <RecentEvents excludeSlug={signalEvent?.slug} />
 
       {/* STAY IN THE LOOP: red, so it reads apart from the footer below it. */}
-      <section
-        id="stay"
-        className="relative overflow-hidden bg-[#e62b1e] text-white"
-      >
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse at 80% 30%, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 60%)",
-          }}
-        />
-        <div className="relative mx-auto max-w-[560px] px-5 py-20 text-center md:px-6 md:py-24">
-          <h2
-            className="font-sans tracking-[-0.025em] balance"
-            style={{
-              fontSize: "clamp(1.75rem, 3.4vw, 2.5rem)",
-              lineHeight: 1.05,
-              fontWeight: 500,
-              fontVariationSettings: '"opsz" 144',
-            }}
-          >
-            Be first to hear what&rsquo;s next.
-          </h2>
-          <p className="mx-auto mt-4 max-w-[46ch] text-[15.5px] leading-[1.65] text-white/85">
+      <section id="stay" className="st-r">
+        <div className="st-wrap py-14 md:py-20">
+          <h2 className="ev-h2 text-white">Be first to hear what&rsquo;s next.</h2>
+          <p className="mt-4 text-[16px] leading-[1.65] md:text-[18px]">
             Leave your email and we&rsquo;ll send the photos and video from
             Signal, then the next event.
           </p>
           <SubmitLockForm
             action="/api/subscribe"
             method="post"
-            className="mx-auto mt-8 flex max-w-[380px] flex-col gap-3"
+            className="mt-8 flex max-w-[480px] flex-col gap-2"
           >
             <input type="hidden" name="source" value="signal-recap" />
             <label htmlFor="signal-recap-email" className="sr-only">
@@ -500,13 +324,13 @@ export default async function SignalPage() {
               required
               autoComplete="email"
               placeholder="you@example.com"
-              className="w-full rounded-2xl border border-white/25 bg-white/10 px-6 py-3.5 text-[15px] text-white placeholder:text-white/60 focus:border-white/50 focus:outline-none focus:ring-2 focus:ring-white/40"
+              className="h-[54px] w-full rounded-[6px] bg-white px-4 text-[16px] text-black placeholder:text-[#666] focus:outline-none focus:ring-2 focus:ring-black"
             />
-            <button type="submit" className="btn-primary">
+            <button type="submit" className="st-btn st-k gap-2">
               Keep me posted
               <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
             </button>
-            <p className="text-center text-[12px] text-white/75">
+            <p className="text-[14px]">
               By entering your email, you agree to receive marketing emails
               from TEDxNewy. You can unsubscribe at any time.
             </p>

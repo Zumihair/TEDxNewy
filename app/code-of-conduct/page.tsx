@@ -22,7 +22,7 @@ export default function CodeOfConductPage() {
         }
       />
 
-      <section className="mx-auto max-w-[680px] px-5 pb-24 md:px-6 md:pb-32">
+      <section className="mx-auto max-w-[680px] px-5 pb-24 pt-14 md:px-6 md:pb-32 md:pt-20">
         <div className="space-y-10 text-[16.5px] leading-[1.7] text-[#2a2521] md:text-[17.5px]">
           <div>
             <h2 className="font-sans text-[20px] font-medium text-[#000000]">

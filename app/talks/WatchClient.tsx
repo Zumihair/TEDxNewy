@@ -2,24 +2,15 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Play, Search, X } from "lucide-react";
-import PhotoFill from "@/components/PhotoFill";
+import { Search, X } from "lucide-react";
 import TalkModal from "@/components/TalkModal";
+import TalkThumb from "@/components/TalkThumb";
 import type { Talk } from "@/lib/data";
 import { SUBJECTS, TALK_SUBJECTS, type Subject } from "@/lib/talk-subjects";
+import type { TalkThumbSource } from "@/lib/talk-thumbs";
+import { useGridFlip } from "./useGridFlip";
 
-// Keeps faces in frame when a portrait is cropped square.
-const POSITIONS: Record<string, string> = {
-  "jacob-ure": "40% 50%",
-  "kelvin-kong": "58% 50%",
-  "brittney-saunders": "50% 75%",
-  "cameron-lee": "50% 85%",
-  "beth-gwalter": "50% 15%",
-  "harry-garside": "50% 20%",
-  "chloe-mcgovern": "50% 20%",
-  "sam-watson": "50% 45%",
-  "frank-greeff": "50% 40%",
-};
+type Sort = "recency" | "alphabetical" | "popularity";
 
 const subjectsOf = (t: Talk): Subject[] =>
   (t.speakerSlug && TALK_SUBJECTS[t.speakerSlug]) || [];
@@ -29,11 +20,14 @@ const surname = (name: string) =>
 
 export default function WatchClient({
   talks,
-  portraits,
+  thumbs,
+  popular,
 }: {
   talks: Talk[];
-  /** Speaker slug to portrait URL. */
-  portraits: Record<string, string>;
+  /** YouTube id to thumbnail. */
+  thumbs: Record<string, TalkThumbSource>;
+  /** Talk ids, most watched first. Null when YouTube counts are unavailable. */
+  popular: string[] | null;
 }) {
   // One filter pill per year that has talks, newest first, so a new season's
   // talks get their own filter as soon as they are added in the admin.
@@ -51,6 +45,7 @@ export default function WatchClient({
   );
   const [query, setQuery] = useState("");
   const [subject, setSubject] = useState<Subject | null>(null);
+  const [sort, setSort] = useState<Sort>("recency");
   const [index, setIndex] = useState<number | null>(null);
 
   // React to header links that change ?year= after mount. Next's router
@@ -63,6 +58,8 @@ export default function WatchClient({
     const raw = params.get("year");
     if (raw === lastYearParam.current) return;
     lastYearParam.current = raw;
+    // Our own URL syncing can drop the param; that is not a request to clear.
+    if (raw === null) return;
     const next = Number(raw);
     setYearFilter(isYearOption(next) ? next : null);
     setIndex(null);
@@ -97,18 +94,6 @@ export default function WatchClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return ordered.filter((t) => {
-      if (yearFilter && t.year !== yearFilter) return false;
-      if (subject && !subjectsOf(t).includes(subject)) return false;
-      if (!q) return true;
-      return [t.title, t.speaker, ...subjectsOf(t)].some((v) =>
-        v.toLowerCase().includes(q),
-      );
-    });
-  }, [ordered, yearFilter, subject, query]);
-
   const byName = useMemo(
     () =>
       [...ordered].sort(
@@ -119,14 +104,41 @@ export default function WatchClient({
     [ordered],
   );
 
+  // Every talk in the chosen order. All of them stay in the grid, so filtering
+  // only shows and hides tiles and they can glide between positions.
+  const sorted = useMemo(() => {
+    if (sort === "alphabetical") return byName;
+    if (sort === "popularity" && popular) {
+      return [...ordered].sort((a, b) => popular.indexOf(a.id) - popular.indexOf(b.id));
+    }
+    return ordered;
+  }, [sort, popular, ordered, byName]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return sorted.filter((t) => {
+      if (yearFilter && t.year !== yearFilter) return false;
+      if (subject && !subjectsOf(t).includes(subject)) return false;
+      if (!q) return true;
+      return [t.title, t.speaker, ...subjectsOf(t)].some((v) =>
+        v.toLowerCase().includes(q),
+      );
+    });
+  }, [sorted, yearFilter, subject, query]);
+
+  const shown = useMemo(() => new Set(filtered.map((t) => t.id)), [filtered]);
+  const gridRef = useGridFlip(filtered.map((t) => t.id).join(" "));
+
   // Keep the URL in step with whichever talk is open, so the address bar is
   // always a shareable link. replaceState (not push) so closing doesn't leave
   // a back-button trap. Same pattern as SpeakerLineup's ?speaker= sync.
   useEffect(() => {
-    const base = window.location.pathname;
+    // Only the talk param is ours; leave ?speaker= and the rest alone.
+    const url = new URL(window.location.href);
     const open = index !== null ? filtered[index] : null;
-    const url = open ? `${base}?talk=${talkSlug(open)}` : base;
-    window.history.replaceState(null, "", url);
+    if (open) url.searchParams.set("talk", talkSlug(open));
+    else url.searchParams.delete("talk");
+    window.history.replaceState(null, "", url.pathname + url.search);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, filtered]);
 
@@ -157,7 +169,7 @@ export default function WatchClient({
   };
   const openFromIndex = (t: Talk) => {
     clearAll();
-    setIndex(ordered.indexOf(t));
+    setIndex(sorted.indexOf(t));
   };
 
   const count = `${filtered.length} ${filtered.length === 1 ? "talk" : "talks"}`;
@@ -210,22 +222,65 @@ export default function WatchClient({
       </section>
 
       <div className="st-wrap st-res">
-        <div className="st-rh flex-wrap gap-x-6">
-          <h2 aria-live="polite">{heading}</h2>
-          {hasFilters && (
-            <button
-              type="button"
-              onClick={clearAll}
-              className="inline-flex min-h-11 items-center gap-1.5 text-[16px] font-bold text-[#e62b1e]"
-            >
-              <X aria-hidden className="h-4 w-4" strokeWidth={2.5} />
-              Clear filter
-            </button>
-          )}
+        <div className="st-rh flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-6">
+            <h2 aria-live="polite">{heading}</h2>
+            {hasFilters && (
+              <button
+                type="button"
+                onClick={clearAll}
+                className="inline-flex min-h-11 items-center gap-1.5 text-[16px] font-bold text-[#e62b1e]"
+              >
+                <X aria-hidden className="h-4 w-4" strokeWidth={2.5} />
+                Clear filter
+              </button>
+            )}
+          </div>
+          <div className="tk-sort" role="group" aria-label="Sort talks">
+            <span>Sort by</span>
+            {(["recency", "alphabetical", "popularity"] as const)
+              .filter((s) => s !== "popularity" || popular)
+              .map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  aria-pressed={sort === s}
+                  onClick={() => {
+                    setSort(s);
+                    setIndex(null);
+                  }}
+                >
+                  {s[0].toUpperCase() + s.slice(1)}
+                </button>
+              ))}
+          </div>
         </div>
 
-        {filtered.length === 0 ? (
-          <div className="st-t st-g px-6 py-14">
+        <ul ref={gridRef} className="tk-grid">
+          {sorted.map((t, n) => (
+            <li
+              key={t.id}
+              data-id={t.id}
+              data-out={shown.has(t.id) ? undefined : ""}
+              className="tk-item"
+            >
+              <button
+                type="button"
+                onClick={() => setIndex(filtered.indexOf(t))}
+                className="tk-card"
+              >
+                <TalkThumb thumb={thumbs[t.youtubeId]} eager={n < 3} />
+                <h3>{t.title}</h3>
+                <span className="tk-who">
+                  {t.speaker} · {t.year}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {filtered.length === 0 && (
+          <div className="st-t st-g tk-none px-6 py-14">
             <h3 className="text-[28px]">No talks match that yet.</h3>
             <p className="mt-3 max-w-[48ch] text-[16px]">
               Try a speaker&rsquo;s name, a word from a title, or another year
@@ -235,42 +290,6 @@ export default function WatchClient({
               Show all {talks.length} talks
             </button>
           </div>
-        ) : (
-          <ul className="st-grid">
-            {filtered.map((t, i) => {
-              const big = i === 0 && filtered.length >= 5;
-              const portrait = t.speakerSlug ? portraits[t.speakerSlug] : undefined;
-              return (
-                <li key={t.id} className={big ? "st-card st-big" : "st-card"}>
-                  <button type="button" onClick={() => setIndex(i)} className="tk-card group">
-                    <span className="st-t st-ph">
-                      <PhotoFill
-                        src={
-                          portrait ??
-                          `https://i.ytimg.com/vi/${t.youtubeId}/maxresdefault.jpg`
-                        }
-                        alt=""
-                        sizes={big ? "(max-width:700px) 100vw, 50vw" : "(max-width:700px) 50vw, 25vw"}
-                        objectPosition={
-                          portrait ? POSITIONS[t.speakerSlug!] ?? "50% 25%" : "50% 50%"
-                        }
-                        hoverZoom={Boolean(portrait)}
-                        // Thumbnails have words in them, so show the whole frame.
-                        className={portrait ? undefined : "!object-contain"}
-                      />
-                      <span aria-hidden className="tk-play">
-                        <Play className="h-5 w-5 fill-current" strokeWidth={0} />
-                      </span>
-                    </span>
-                    <h3>{t.title}</h3>
-                    <span className="tk-who">
-                      {t.speaker} · {t.year}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
         )}
 
         <div className="mt-20 border-t-2 border-black pt-10">
@@ -300,16 +319,7 @@ export default function WatchClient({
 }
 
 export function LibraryTitle() {
-  return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between md:gap-10">
-      <h1>Talks</h1>
-      <p className="max-w-[520px] text-[16px] text-[#cfcfcf]">
-        Every TEDxNewy and TEDxCooksHill talk we can share, in one place:{" "}
-        <strong>Signal</strong> (2026), <strong>Reframe</strong> (2025) and the
-        complete <strong>Beyond Boundaries</strong> (2024) archive.
-      </p>
-    </div>
-  );
+  return <h1>Talks</h1>;
 }
 
 function Chip({

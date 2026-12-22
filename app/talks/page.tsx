@@ -2,7 +2,8 @@ import { Suspense } from "react";
 import Link from "next/link";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import { getEvents, getSpeakersWithTalks, getTalks } from "@/lib/cms-content";
-import { getTotalTalkViews, millions, TED_COM_VIEWS } from "@/lib/talk-views";
+import { getTalkPopularity, getTotalTalkViews, millions, TED_COM_VIEWS } from "@/lib/talk-views";
+import { getTalkThumbs } from "@/lib/talk-thumbs";
 import SpeakerLineup from "@/components/SpeakerLineup";
 import WatchClient, { LibraryTitle } from "./WatchClient";
 import "./talks.css";
@@ -26,14 +27,15 @@ export default async function WatchPage() {
     getEvents(),
     getTotalTalkViews(),
   ]);
+  const [popular, thumbs] = await Promise.all([
+    getTalkPopularity(talks),
+    getTalkThumbs(talks.map((t) => t.youtubeId)),
+  ]);
   const total = talks.length;
   // Same count the mission page uses: every dated event that has already happened.
   const staged = events.filter((e) => e.startsAt && Date.parse(e.startsAt) < Date.now()).length;
   // Same figure as the homepage: the live YouTube total plus Maggie's talk on TED.com.
   const views = totalViews != null ? millions(totalViews + TED_COM_VIEWS) : null;
-
-  const portraits: Record<string, string> = {};
-  for (const sp of speakers) if (sp.image) portraits[sp.slug] = sp.image;
 
   return (
     <>
@@ -48,7 +50,7 @@ export default async function WatchPage() {
             </section>
           }
         >
-          <WatchClient talks={talks} portraits={portraits} />
+          <WatchClient talks={talks} thumbs={thumbs} popular={popular} />
         </Suspense>
       </SpeakerLineup>
 

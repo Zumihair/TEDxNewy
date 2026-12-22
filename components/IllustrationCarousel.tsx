@@ -38,7 +38,7 @@ export default function IllustrationCarousel({ items }: { items: readonly Illust
     const el = ref.current;
     if (!el) return;
     const card = el.querySelector("li");
-    const w = card ? card.getBoundingClientRect().width + 16 : el.clientWidth * 0.8;
+    const w = card ? card.getBoundingClientRect().width + 8 : el.clientWidth * 0.8;
     el.scrollBy({ left: dir * w, behavior: "smooth" });
   }
 
@@ -75,14 +75,14 @@ export default function IllustrationCarousel({ items }: { items: readonly Illust
             drag.current.moved = false;
           }
         }}
-        className="carousel-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-5 pb-2 md:mx-0 md:cursor-grab md:px-0"
-        style={{ scrollPaddingLeft: 20 }}
+        className="carousel-scrollbar -mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth px-3 pb-2 md:mx-0 md:cursor-grab md:px-0"
+        style={{ scrollPaddingLeft: 12 }}
         aria-label="Live illustrations from Signal"
       >
         {items.map((item) => (
           <li
             key={item.file}
-            className="w-[82%] shrink-0 snap-start md:w-[calc((100%-32px)/2.25)]"
+            className="w-[82%] shrink-0 snap-start md:w-[calc((100%-16px)/2.25)]"
           >
             <a
               href={`/images/signal-illustrations/${item.file}.jpg`}
@@ -91,7 +91,7 @@ export default function IllustrationCarousel({ items }: { items: readonly Illust
               draggable={false}
               className="block"
             >
-              <div className="relative aspect-video w-full overflow-hidden rounded-[var(--radius-md)] bg-white">
+              <div className="relative aspect-video w-full overflow-hidden rounded-[var(--radius-md)] bg-[#f1f1f1]">
                 <PhotoFill
                   src={`/images/signal-illustrations/${item.file}.jpg`}
                   alt={`Live illustration of ${item.name}'s talk: ${item.topic.toLowerCase()}`}
@@ -100,10 +100,10 @@ export default function IllustrationCarousel({ items }: { items: readonly Illust
                 />
               </div>
             </a>
-            <div className="mt-3 text-[17px] font-medium tracking-[-0.01em] text-[#000000]">
+            <div className="mt-3 text-[18px] font-bold text-black">
               {item.name}
             </div>
-            <p className="mt-1 text-[14.5px] leading-[1.55] text-[#2a2521]">{item.topic}</p>
+            <p className="mt-1 text-[16px] leading-[1.55] text-[#222]">{item.topic}</p>
           </li>
         ))}
       </ul>
@@ -113,7 +113,7 @@ export default function IllustrationCarousel({ items }: { items: readonly Illust
           onClick={() => step(-1)}
           disabled={!canPrev}
           aria-label="Previous illustration"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-black transition disabled:opacity-35"
+          className="flex h-12 w-12 items-center justify-center rounded-[6px] bg-black text-white transition disabled:opacity-35"
         >
           <ArrowLeft className="h-5 w-5" strokeWidth={2} />
         </button>
@@ -122,7 +122,7 @@ export default function IllustrationCarousel({ items }: { items: readonly Illust
           onClick={() => step(1)}
           disabled={!canNext}
           aria-label="Next illustration"
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 bg-white text-black transition disabled:opacity-35"
+          className="flex h-12 w-12 items-center justify-center rounded-[6px] bg-black text-white transition disabled:opacity-35"
         >
           <ArrowRight className="h-5 w-5" strokeWidth={2} />
         </button>

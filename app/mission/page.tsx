@@ -277,17 +277,6 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* COUNTRY — unchanged in spirit; the closing statement. */}
-      <section className="bg-black text-white">
-        <div className="mx-auto max-w-[1100px] px-5 py-24 md:px-6 md:py-32">
-          <p
-            className="mt-6 max-w-[30ch] font-sans font-medium text-white balance"
-            style={{ ...displayStyle, fontSize: "clamp(1.6rem, 3vw, 2.5rem)", lineHeight: 1.2, letterSpacing: "-0.02em" }}
-          >
-            {ORG.acknowledgment}
-          </p>
-        </div>
-      </section>
     </>
   );
 }

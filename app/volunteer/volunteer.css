@@ -1,0 +1,9 @@
+/* Apply modal in the tile style, sized to the visible viewport (--vvh is set in ApplyModal). */
+.tx-scrim .tx-modal { border-radius: 6px; max-height: calc(var(--vvh, 100dvh) - 24px); font-family: var(--font-sans); }
+.tx-scrim .tx-modal__head { background: #000; color: #fff; border: 0; }
+.tx-scrim .tx-modal__head :is(.tx-modal__title, button) { color: #fff; font-family: var(--font-sans); }
+.tx-scrim .tx-modal__head button { min-width: 44px; min-height: 44px; border-radius: 6px; background: #1c1c1c; }
+.tx-scrim .tx-modal__body { overscroll-behavior: contain; }
+@media (max-width: 700px) {
+  .tx-scrim { align-items: start; padding-top: calc(var(--vvt, 0px) + 12px); }
+}

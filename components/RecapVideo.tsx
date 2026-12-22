@@ -56,8 +56,7 @@ export default function RecapVideo({
                 className="absolute inset-0 h-full w-full object-cover"
               />
             )}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-            <span className="relative z-10 flex h-20 w-20 items-center justify-center rounded-full bg-[#e62b1e] text-white shadow-[0_18px_60px_rgba(230,43,30,0.35)] transition-transform duration-300 group-hover:scale-110 md:h-24 md:w-24">
+            <span className="relative z-10 flex h-20 w-20 items-center justify-center rounded-[6px] bg-[#e62b1e] text-white transition-transform duration-300 group-hover:scale-105 md:h-24 md:w-24">
               <Play
                 className="ml-1 h-8 w-8 fill-current md:h-9 md:w-9"
                 strokeWidth={0}
@@ -76,7 +75,7 @@ export default function RecapVideo({
         )}
       </div>
       {caption && (
-        <figcaption className="mt-4 text-[14px] leading-[1.5] text-[#6b6459]">
+        <figcaption className="mt-4 text-[15px] leading-[1.5] text-[#555]">
           {caption}
         </figcaption>
       )}

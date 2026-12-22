@@ -4,6 +4,7 @@ import HomeHero from "@/components/HomeHero";
 import PhotoFill from "@/components/PhotoFill";
 import PhotoPending from "@/components/PhotoPending";
 import HomeSignup from "@/components/home/HomeSignup";
+import GoArrow from "@/components/home/GoArrow";
 import { PARTICIPATE_PHOTOS } from "@/lib/participate-photos";
 import { motifFor } from "@/lib/programme-motif";
 import {
@@ -74,10 +75,14 @@ const FEATURED_TALK = /harder in a second language/i;
 /** Square-crop positions that keep each face in frame. */
 const FACE_POSITION: Record<string, string> = {
   "magdalena-hoeller": "50% 15%",
-  "kelvin-kong": "58% 50%",
+  "harry-garside": "50% 20%",
+  "chloe-mcgovern": "50% 20%",
   "frank-greeff": "50% 40%",
-  "mariam-mohammed": "50% 25%",
+  "brittney-saunders": "50% 20%",
 };
+
+/** The talks shown under the featured one, in this order. */
+const SHOWCASE = ["harry-garside", "chloe-mcgovern", "frank-greeff", "brittney-saunders"];
 
 /** Colour rotation for the season tiles. */
 const TILE = ["st-g", "st-r", "st-k"];
@@ -142,9 +147,12 @@ export default async function HomePage() {
   const featured = talks.find((t) => FEATURED_TALK.test(t.title));
   const featuredHref = featured ? talkHref(featured) : "/talks";
   const featuredImage = portrait(featured?.speakerSlug ?? "magdalena-hoeller")!;
-  const moreTalks = talks
-    .filter((t) => t !== featured && speakers.some((s) => s.slug === t.speakerSlug && s.image))
-    .slice(0, 4);
+  // The showcased speakers first; if one is missing, the next talk with a portrait fills the gap.
+  const withPortrait = talks.filter(
+    (t) => t !== featured && speakers.some((s) => s.slug === t.speakerSlug && s.image),
+  );
+  const picked = SHOWCASE.flatMap((slug) => withPortrait.find((t) => t.speakerSlug === slug) ?? []);
+  const moreTalks = [...picked, ...withPortrait.filter((t) => !picked.includes(t))].slice(0, 4);
 
   // Hand-picked photos whose crops keep every face in frame.
   const signalGallery = galleries.find((g) => g.event.slug.startsWith("signal"));
@@ -178,11 +186,9 @@ export default async function HomePage() {
 
       {/* THE SEASON */}
       <section id="season" className="st-wrap st-sec scroll-mt-24">
-        <div className="st-head">
-          <div>
-            <h2 className="st-big">Experience {SEASON_YEAR}.</h2>
-            <p>{countWord(season.length)} events, one season. Relive each one through its recap and photos.</p>
-          </div>
+        <div className="st-headline">
+          <h2 className="st-big">Experience {SEASON_YEAR}.</h2>
+          <p>{countWord(season.length)} events, one season. Relive each one through its recap and photos.</p>
           <Link href="/events" className="st-btn st-k">
             All events
           </Link>
@@ -195,7 +201,10 @@ export default async function HomePage() {
               <div className="st-d">{tileMeta(lead)}</div>
               <h3 className="text-white">{lead.title}</h3>
               {lead.tagline && <p>{lead.tagline}</p>}
-              <div className="st-go">Recap and photos</div>
+              <div className="st-go">
+                Recap and photos
+                <GoArrow />
+              </div>
             </div>
           </Link>
         )}
@@ -213,7 +222,10 @@ export default async function HomePage() {
                   <div className="st-d">{tileMeta(e)}</div>
                   <h3 className={i % 3 ? "text-white" : ""}>{e.title}</h3>
                   {e.tagline && <p className="line-clamp-3">{e.tagline}</p>}
-                  <div className="st-go">Recap and photos</div>
+                  <div className="st-go">
+                    Recap and photos
+                    <GoArrow />
+                  </div>
                 </div>
               </Link>
             ))}
@@ -301,22 +313,8 @@ export default async function HomePage() {
       {/* GALLERY */}
       {galleries.length > 0 && (
         <section className="st-wrap st-sec">
-          <div className="st-head">
-            <div>
-              <h2 className="st-big">The rooms we filled.</h2>
-              <p>
-                Photography and video by{" "}
-                <a
-                  href="https://www.newydigital.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="underline underline-offset-4"
-                >
-                  Newy Digital
-                </a>
-                . See if you can spot yourself.
-              </p>
-            </div>
+          <div className="st-headline">
+            <h2 className="st-big">The rooms we filled.</h2>
             <Link href={`/events/${galleries[0].event.slug}/gallery`} className="st-btn st-o">
               See the galleries
             </Link>
@@ -337,7 +335,7 @@ export default async function HomePage() {
               <span>events in {SEASON_YEAR}</span>
             </div>
             {rooms.slice(1).map((r) => (
-              <Link key={r.src} href={r.src.includes("2050") ? salonHref : signalHref} className="st-t st-ph st-full" style={r.grid}>
+              <Link key={r.src} href={r.src.includes("2050") ? salonHref : signalHref} className="st-t st-ph" style={r.grid}>
                 <PhotoFill src={r.src} alt={r.alt} sizes="(max-width: 700px) 100vw, 25vw" objectPosition={r.position} />
               </Link>
             ))}
@@ -346,7 +344,7 @@ export default async function HomePage() {
       )}
 
       {/* TAKE PART */}
-      <section className="st-wrap" style={{ paddingBottom: 80 }}>
+      <section className="st-wrap pb-20 max-[700px]:pb-10">
         <div className="st-head">
           <div>
             <h2 className="st-big">Make 2027 with us.</h2>
@@ -372,7 +370,10 @@ export default async function HomePage() {
               <Link key={w.href} href={w.href} className={`st-t st-way ${w.tone}`}>
                 <h3 className={w.tone === "st-g" ? "" : "text-white"}>{w.title}</h3>
                 <p>{w.body}</p>
-                <div className="st-go">{w.cta}</div>
+                <div className="st-go">
+                  {w.cta}
+                  <GoArrow />
+                </div>
               </Link>
             ))}
           </div>
