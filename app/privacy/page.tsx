@@ -153,10 +153,9 @@ export default function PrivacyPage() {
               <li>To reply to you and handle your application, nomination, entry or enquiry.</li>
               <li>To run our events, including ticketing, door check-in, prize draws and follow-up feedback.</li>
               <li>
-                To send you news. If you subscribe, or buy a ticket, your email
-                address goes on our mailing list. We ask about this at the ticket checkout. Our email tools record
-                whether emails are delivered and opened, and which links are
-                clicked.
+                To send you news. If you subscribe, or opt in when you
+                buy a ticket, your email address goes on our mailing list. Our
+                email tools record whether emails are delivered and opened, and which links are clicked.
               </li>
               <li>To promote TEDxNewy using event photos, video and quotes.</li>
               <li>To measure our advertising, improve the site and keep it secure.</li>

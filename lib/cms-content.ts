@@ -556,7 +556,7 @@ export const FALLBACK_EVENTS: CmsEvent[] = [
     title: "Reframe",
     tagline: "TEDxCooksHill 2025.",
     blurb:
-      "A year on from Beyond Boundaries, we moved into the Conservatorium of Music for Reframe: ten speakers, one shared instruction, look again. Where Beyond Boundaries asked what could be pushed past, Reframe asked what could be seen differently: quitting, discomfort, attention, teaching, and the stories we tell ourselves about all of them.\n\nReframe was the last flagship staged under the TEDxCooksHill name. Not long after, the licence became TEDxNewy, and the salons, talk nights and Signal that followed all carry the same instruction this stage set: look again.",
+      "A year on from Beyond Boundaries, we moved into the Conservatorium of Music for Reframe: nine speakers, one shared instruction, look again. Where Beyond Boundaries asked what could be pushed past, Reframe asked what could be seen differently: quitting, discomfort, attention, teaching, and the stories we tell ourselves about all of them.\n\nReframe was the last flagship staged under the TEDxCooksHill name. Not long after, the licence became TEDxNewy, and the salons, talk nights and Signal that followed all carry the same instruction this stage set: look again.",
     kind: "flagship",
     status: "past",
     startsAt: "2025-10-01T08:00:00Z",
