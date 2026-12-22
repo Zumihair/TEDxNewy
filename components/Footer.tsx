@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ORG } from "@/lib/data";
@@ -15,30 +14,18 @@ export default function Footer() {
   );
   if (shouldHide) return null;
   return (
-    <footer className="relative overflow-hidden bg-[#000000] text-[#f4efe6]">
-      <div className="grain pointer-events-none absolute inset-0 opacity-20" />
-      <div className="relative mx-auto max-w-[1440px] px-6 md:px-10">
-        {/* Main: brand + socials on the left, nav columns on the right */}
-        <div className="grid gap-10 py-12 md:grid-cols-12 md:gap-8 md:py-14">
-          <div className="md:col-span-5">
-            <Image
-              src="/brand/media/TEDxNewy-Standard-white.png"
+    <footer className="st-footer">
+      <div className="st-wrap">
+        <div className="st-fg">
+          <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/lockups/TEDxNewy-Standard-white.svg"
               alt="TEDxNewy"
-              width={1412}
-              height={256}
-              className="mb-6 hidden h-[26px] w-auto md:block"
+              className="st-logo w-auto"
             />
-            <div
-              className="font-sans font-normal leading-[1.05] tracking-[-0.03em] balance max-w-[18ch] text-white"
-              style={{
-                fontSize: "clamp(1.6rem, 2.4vw, 2.1rem)",
-                fontWeight: 400,
-              }}
-            >
-              Ideas change everything.
-            </div>
-
-            <div className="mt-7 flex items-center gap-2.5">
+            <div className="st-tag">Ideas change everything.</div>
+            <div className="mt-6 flex items-center gap-2">
               {SOCIALS.map(({ label, href, Icon }) => {
                 const external = href.startsWith("http");
                 return (
@@ -48,7 +35,7 @@ export default function Footer() {
                     target={external ? "_blank" : undefined}
                     rel={external ? "noopener noreferrer" : undefined}
                     aria-label={label}
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white transition-colors hover:border-white/40 hover:bg-white/5 hover:text-white"
+                    className="flex h-11 w-11 items-center justify-center rounded-[6px] border border-white/20 text-white transition-colors hover:border-white/60"
                   >
                     <Icon />
                   </a>
@@ -57,48 +44,43 @@ export default function Footer() {
             </div>
           </div>
 
-          <nav className="grid grid-cols-2 gap-8 sm:grid-cols-3 md:col-span-7">
-            {/* Mirrors the header's Past Events menu (Signature / Salons /
-                All Talks), so the two navs agree. No "Past" prefixes: these
-                are the archive, and the word only made them read as expired.
-                Speakers is deliberately absent — that index was retired
-                2026-08-16 and bios now open on the event pages themselves. */}
-            <FooterCol
-              title="Explore"
-              items={[
-                { label: "Events", href: "/events" },
-                { label: "Signature", href: "/signature" },
-                { label: "Salons", href: "/salons" },
-                { label: "Talks", href: "/talks" },
-              ]}
-            />
-            <FooterCol
-              title="Participate"
-              items={[
-                { label: "Speakers", href: "/speak" },
-                { label: "Partners", href: "/partner" },
-                { label: "Volunteers", href: "/volunteer" },
-              ]}
-            />
-            <FooterCol
-              title="About"
-              items={[
-                { label: "Mission", href: "/mission" },
-                { label: "The Team", href: "/team" },
-                { label: "Sponsors", href: "/sponsors" },
-                { label: "Media", href: "/media" },
-                { label: "Contact", href: "/contact" },
-              ]}
-            />
-          </nav>
+          <FooterCol
+            title="Talks"
+            items={[
+              { label: "Talks", href: "/talks" },
+              { label: "Signature", href: "/signature" },
+            ]}
+          />
+          <FooterCol
+            title="Events"
+            items={[
+              { label: "Events", href: "/events" },
+              { label: "Salons", href: "/salons" },
+            ]}
+          />
+          <FooterCol
+            title="Take part"
+            items={[
+              { label: "Volunteers", href: "/volunteer" },
+              { label: "Partners", href: "/partner" },
+              { label: "Speakers", href: "/speak" },
+            ]}
+          />
+          <FooterCol
+            title="About"
+            items={[
+              { label: "Mission", href: "/mission" },
+              { label: "The Team", href: "/team" },
+              { label: "Sponsors", href: "/sponsors" },
+              { label: "Media", href: "/media" },
+              { label: "Contact", href: "/contact" },
+            ]}
+          />
         </div>
 
-        {/* Fine print: acknowledgment + access, side by side and compact */}
-        <div className="grid gap-x-12 gap-y-6 border-t border-white/10 py-8 md:grid-cols-2">
+        <div className="st-ack">
           <div>
-            <h4
-              className="flex items-center gap-2 font-ui text-[12px] font-semibold text-white/40"
-            >
+            <b className="!flex items-center gap-2">
               <svg
                 width="24"
                 height="16"
@@ -112,61 +94,49 @@ export default function Footer() {
                 <circle cx="12" cy="8" r="3.6" fill="#FFCE00" />
               </svg>
               Acknowledgment of Country
-            </h4>
-            <p className="mt-3 text-[12.5px] leading-[1.6] text-white/55">
-              {ORG.acknowledgment}
-            </p>
+            </b>
+            {ORG.acknowledgment}
           </div>
           <div>
-            <h4
-              className="font-ui text-[12px] font-semibold text-white/40"
-            >
-              Access &amp; inclusion
-            </h4>
-            <p className="mt-3 text-[12.5px] leading-[1.6] text-white/55">
-              TEDxNewy is for everyone, regardless of ability, age, background,
-              culture, gender or identity. If something would help you take
-              part, whether an access requirement, a dietary need or anything
-              else, please{" "}
-              <Link
-                href="/contact"
-                className="text-white/80 underline underline-offset-4 transition-colors hover:text-white"
-              >
-                get in touch
-              </Link>
-              .
-            </p>
+            <b>Access and inclusion</b>
+            TEDxNewy is for everyone, regardless of ability, age, background,
+            culture, gender or identity. If something would help you take part,
+            whether an access requirement, a dietary need or anything else,
+            please{" "}
+            <Link href="/contact" className="text-white underline underline-offset-4">
+              get in touch
+            </Link>
+            .
           </div>
         </div>
 
-        {/* Legal bar */}
-        <div className="flex flex-col items-start justify-between gap-3 border-t border-white/10 py-5 text-[11.5px] text-white/55 sm:flex-row sm:items-center">
-          <div>
-            © {new Date().getFullYear()} {ORG.legalName} · ACN {ORG.acn} ·{" "}
-            {ORG.formerly}
-          </div>
-          <div className="flex flex-wrap items-center gap-5">
-            <Link href="/privacy" className="transition-colors hover:text-white">
-              Privacy
-            </Link>
-            <Link href="/terms" className="transition-colors hover:text-white">
-              Terms
-            </Link>
-            <Link
-              href="/code-of-conduct"
-              className="transition-colors hover:text-white"
-            >
-              Code of Conduct
-            </Link>
-            <Link href="/contact" className="transition-colors hover:text-white">
-              Contact
-            </Link>
+        <div className="st-legal">
+          This independent TEDx event is operated under licence from TED.
+          <br />© {new Date().getFullYear()} {ORG.legalName} · ACN {ORG.acn} ·{" "}
+          {ORG.formerly}
+          <div className="mt-2 flex flex-wrap gap-x-5">
+            {LEGAL.map(([label, href]) => (
+              <Link
+                key={href}
+                href={href}
+                className="inline-flex min-h-[44px] items-center hover:text-white"
+              >
+                {label}
+              </Link>
+            ))}
           </div>
         </div>
       </div>
     </footer>
   );
 }
+
+const LEGAL = [
+  ["Privacy", "/privacy"],
+  ["Terms", "/terms"],
+  ["Code of Conduct", "/code-of-conduct"],
+  ["Contact", "/contact"],
+] as const;
 
 function FooterCol({
   title,
@@ -176,25 +146,18 @@ function FooterCol({
   items: { label: string; href: string }[];
 }) {
   return (
-    <div>
-      <h4
-        className="mb-4 font-ui text-[18px] font-semibold leading-tight text-white"
-      >
-        {title}
-      </h4>
-      <ul className="space-y-2.5">
+    <nav aria-label={title}>
+      <h4>{title}</h4>
+      <ul>
         {items.map((it) => (
           <li key={it.label}>
-            <Link
-              href={it.href}
-              className="text-[14px] font-medium text-white transition-colors hover:text-[#ff9b8f]"
-            >
+            <Link href={it.href} className="block hover:text-white">
               {it.label}
             </Link>
           </li>
         ))}
       </ul>
-    </div>
+    </nav>
   );
 }
 

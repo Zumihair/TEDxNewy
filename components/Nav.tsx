@@ -1,697 +1,289 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import ParticipateCard from "@/components/ParticipateCard";
 import { usePathname } from "next/navigation";
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type FocusEvent,
-} from "react";
-import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import {
-  NAV_FALLBACK,
-  type NavConfig,
-  type NavGroupConfig,
-} from "@/lib/nav-fallback";
-import { SIGNAL_LIVE, SIGNAL_SOLD_OUT } from "@/lib/feature-flags";
-import { TICKET_POPUP_URL } from "@/lib/tickets";
-import { trackGetTickets } from "@/lib/pixel-events";
+import { useEffect, useMemo, useRef, useState, type FocusEvent } from "react";
+import { ChevronDown, Menu, X } from "lucide-react";
+import { NAV_FALLBACK, type NavConfig } from "@/lib/nav-fallback";
 import { useAnyModalOpen } from "@/lib/modal-open";
 
-// Routes that own their own chrome — public Nav stays out of the way.
-// /signal/links is the QR-code link-tree microsite: standalone by design,
-// so it deliberately does not inherit the site header.
+// Routes that own their own chrome. Public Nav stays out of the way.
+// /signal/links is the QR-code link-tree microsite: standalone by design.
 const HIDE_ON = ["/admin", "/dev/admin-preview", "/subscribe", "/feedback", "/signal/links", "/door"];
 
-// The header CTA only points at the ticket page while there is something to
-// buy: SIGNAL_LIVE off (Signal isn't public yet) and SIGNAL_SOLD_OUT on
-// (every ticket is gone) both fall back to the site's general "Subscribe"
-// behaviour, same destination as the pre-Signal header always used. The
-// waitlist capture itself lives on /signal's own page, not the header, so
-// there is no ticket-adjacent CTA to show here once sold out.
-const CTA_HREF = SIGNAL_LIVE && !SIGNAL_SOLD_OUT ? "/signal" : "/subscribe";
-const CTA_LABEL = SIGNAL_LIVE && !SIGNAL_SOLD_OUT ? "Get tickets" : "Subscribe";
-
-// Below this the bar never auto-hides: at the top of a page there is nothing
-// to reclaim, and a bar that vanishes on the first flick reads as a glitch.
+// On phones the bar never auto-hides above this, and ignores tiny scrolls.
 const HIDE_AFTER = 160;
-// Ignore sub-pixel and rubber-band scrolling, which otherwise flips the bar
-// in and out while the page is effectively still.
 const DIRECTION_NOISE = 6;
 
-export default function Nav({ nav }: { nav?: NavConfig }) {
-  const groups = useMemo<NavConfig>(
-    () =>
-      (nav && nav.length > 0 ? nav : NAV_FALLBACK).filter(
-        // An Upcoming menu with nothing in it is dropped, not shown empty.
-        (g) => g.key !== "upcoming" || g.items.length > 0,
-      ),
-    [nav],
-  );
+type Item = { label: string; href: string | null; note?: string | null };
+type Group = { key: string; label: string; items: Item[] };
 
-  // Mobile drawer sub-items, derived from the same config the desktop
-  // mega-menu uses so the two stay in lockstep.
-  const mobileSubItems = useMemo(() => {
-    const map: Record<
-      string,
-      Array<{ href?: string; label: string; comingSoon?: boolean }>
-    > = {};
-    for (const g of groups) {
-      map[g.key] = g.items.map((it) => ({
-        href: it.href ?? undefined,
+export default function Nav({ nav }: { nav?: NavConfig }) {
+  const groups = useMemo<Group[]>(() => {
+    const config = nav && nav.length > 0 ? nav : NAV_FALLBACK;
+    const upcoming = (config.find((g) => g.key === "upcoming")?.items ?? []).map(
+      (it) => ({
         label: it.label,
-        comingSoon: !it.href,
-      }));
-    }
-    return map;
-  }, [groups]);
+        href: it.href,
+        note: it.badge ?? (it.href ? it.description : "Coming soon"),
+      }),
+    );
+    return [
+      {
+        key: "events",
+        label: "Events",
+        items: [
+          { label: "All events", href: "/events" },
+          { label: "Signature", href: "/signature" },
+          { label: "Salons", href: "/salons" },
+          ...upcoming,
+        ],
+      },
+      {
+        key: "participate",
+        label: "Take part",
+        items: [
+          { label: "Volunteer", href: "/volunteer" },
+          { label: "Partner", href: "/partner" },
+          { label: "Nominate a speaker", href: "/speak" },
+        ],
+      },
+      {
+        key: "about",
+        label: "About",
+        items: [
+          { label: "Mission", href: "/mission" },
+          { label: "Team", href: "/team" },
+          { label: "Sponsors", href: "/sponsors" },
+          { label: "Media", href: "/media" },
+          { label: "Contact", href: "/contact" },
+        ],
+      },
+    ];
+  }, [nav]);
 
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
   const [retreated, setRetreated] = useState(false);
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<string | null>(null);
-  const [mobileMenu, setMobileMenu] = useState<string | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const navRef = useRef<HTMLElement>(null);
-  // A full-screen modal (speaker card, season pop-up) is open. The bar hides
-  // while one is up, so its scroll-reveal can't slide it in behind the modal.
+  // The bar hides while a full-screen modal is open.
   const anyModalOpen = useAnyModalOpen();
 
   const shouldHide = HIDE_ON.some(
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   );
 
-  // Header model: blend at the top, contrast on scroll.
-  //
-  // The homepage and /mission are our dark-hero routes; every other public
-  // page opens on the cream hero. At the very top the bar is transparent and blends into the
-  // hero, its links coloured to contrast whatever sits behind them (white over
-  // the dark home hero, ink over a cream hero). The moment you scroll, the bar
-  // lifts into an opaque white surface with a soft shadow so it reads as a
-  // distinct bar over any section beneath it. Opening a menu or the mobile
-  // drawer while still at the top of the dark home hero tints the bar deep
-  // maroon to match the hero rather than snapping to cream.
-  // Flagship (Signature) event detail pages use the same big photo-hero
-  // treatment as /signal (see app/events/[slug]/page.tsx's isFlagship
-  // branch), so they need the same dark-hero header treatment. Hardcoded
-  // like /signal since Nav has no access to the event's kind, only the
-  // pathname — add a new slug here if another flagship event goes past.
-  const FLAGSHIP_EVENT_PATHS = [
-    "/events/reframe-2025",
-    "/events/beyond-boundaries-2024",
-  ];
-  const heroIsDark =
-    pathname === "/" ||
-    pathname === "/signal" ||
-    pathname === "/media" ||
-    pathname === "/volunteer" ||
-    pathname === "/speak" ||
-    pathname === "/partner" ||
-    (pathname ?? "").startsWith("/volunteer/roles/") ||
-    FLAGSHIP_EVENT_PATHS.includes(pathname ?? "");
-  const atTop = !scrolled;
-  // White logo + links: only while the bar is transparent (or maroon-tinted)
-  // over the dark home hero. Everywhere else the content is ink.
-  const lightContent = atTop && heroIsDark;
-
-  // The nav lives in the root layout and is never unmounted, so `scrolled`
-  // would otherwise carry a stale value across client-side navigations. Keying
-  // this on `pathname` re-runs onScroll() the moment a new route commits, so
-  // landing on the dark home hero from a scrolled page can't leave the bar in
-  // its scrolled (ink content) state for a beat and flash black over the hero.
-  // The same listener also drives "retreat on the way down, return on the way
-  // up", so the bar gives its height back to the page while you're reading and
-  // is there the instant you reach for it. Two guards keep it from feeling
-  // twitchy: nothing happens in the first HIDE_AFTER pixels, and a movement
-  // smaller than DIRECTION_NOISE is not treated as a direction at all.
-  //
-  // `last` is a local rather than state on purpose: it's read and written on
-  // every scroll event and must not re-render anything by changing.
+  // Phones only: tuck away on the way down, return on the way up.
   useEffect(() => {
     let last = window.scrollY;
     setRetreated(false);
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 60);
       const delta = y - last;
       if (Math.abs(delta) < DIRECTION_NOISE) return;
       last = y;
-      // Never retreat out from under the keyboard: if focus is inside the bar
-      // the user is tabbing through it, and sliding it off screen would strand
-      // them on an invisible control.
       if (y < HIDE_AFTER || navRef.current?.contains(document.activeElement)) {
         setRetreated(false);
         return;
       }
-      // The bar only tucks away on phones; on desktop it stays put.
-      setRetreated(delta > 0 && window.matchMedia("(max-width: 767px)").matches);
+      setRetreated(delta > 0 && window.matchMedia("(max-width: 700px)").matches);
     };
-    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
-  // Close dropdowns + mobile drawer on route change
   useEffect(() => {
     setMenu(null);
-    setMobileMenu(null);
     setOpen(false);
   }, [pathname]);
 
-  // Reset mobile accordion whenever the drawer itself closes
-  useEffect(() => {
-    if (!open) setMobileMenu(null);
-  }, [open]);
-
-  // Close dropdown on Escape
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenu(null);
+      if (e.key !== "Escape") return;
+      setMenu(null);
+      setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Stop the page scrolling behind the open phone menu.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
   if (shouldHide) return null;
 
-  const openMenu = (key: string) => {
+  const cancelClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
+  };
+  const openMenu = (key: string) => {
+    cancelClose();
     setMenu(key);
   };
-  // Tap/click toggles the panel (touch devices have no hover to open it).
-  const toggleMenu = (key: string) => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-    setMenu((cur) => (cur === key ? null : key));
-  };
   const scheduleClose = () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
+    cancelClose();
     closeTimer.current = setTimeout(() => setMenu(null), 120);
   };
-  // Close the mega-menu when keyboard focus leaves the whole nav (tabbing away).
-  const onNavBlur = (e: FocusEvent<HTMLElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-      setMenu(null);
-    }
+  const onGroupBlur = (e: FocusEvent<HTMLElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMenu(null);
   };
 
-  const activeGroup = groups.find((g) => g.key === menu) ?? null;
-
-  // Surface of the bar itself, derived from the model described above.
-  const barExpanded = !!menu || open;
-  // An open menu or drawer always wins over the retreat, or tapping the burger
-  // near the bottom of a page would slide the drawer away as it opened. A modal
-  // being open forces the bar off screen regardless, so it can never reappear
-  // (via the scroll-reveal) behind the modal's translucent backdrop.
-  const barRetreated = anyModalOpen || (retreated && !barExpanded);
-
-  // On /signal the CTA used to be a link to the page you are already on, so on
-  // desktop it looked live and did nothing. That page loads the Humanitix
-  // pop-up widget, which intercepts clicks on TICKET_POPUP_URL, so point the
-  // button there instead and it opens checkout in place. Everywhere else the
-  // button's job is still to get people to the event page first. Once sold
-  // out there is no checkout to pop open, so this reverts to a plain link
-  // (to the waitlist anchor, via CTA_HREF) even while already on /signal.
-  const ticketsInPlace = SIGNAL_LIVE && !SIGNAL_SOLD_OUT && pathname === "/signal";
-  const ctaHref = ticketsInPlace ? TICKET_POPUP_URL : CTA_HREF;
-
-  // Rendered twice (desktop bar, mobile drawer) with different styling, so
-  // this is a function rather than a component: an inline component would
-  // remount the anchor on every render of Nav.
-  const renderCta = (
-    className: string,
-    style?: CSSProperties,
-    onClick?: () => void,
-  ) =>
-    ticketsInPlace ? (
-      // pointerdown, not click: the widget swallows the click before React
-      // sees it, so an onClick here would never fire. See lib/pixel-events.ts.
-      <a
-        href={ctaHref}
-        onPointerDown={() => trackGetTickets("Nav")}
-        onClick={onClick}
-        className={className}
-        style={style}
-      >
-        {CTA_LABEL}
-      </a>
-    ) : (
-      <Link href={ctaHref} onClick={onClick} className={className} style={style}>
-        {CTA_LABEL}
-      </Link>
-    );
-  const barStyle = (() => {
-    // Blending: transparent over the hero at the very top, nothing open.
-    if (atTop && !barExpanded) {
-      return {
-        background: "transparent",
-        backdropFilter: "none",
-        WebkitBackdropFilter: "none",
-        borderBottom: "1px solid transparent",
-        boxShadow: "none",
-      };
-    }
-    // Menu/drawer opened while still at the top of the dark home hero: tint
-    // deep maroon to match the hero and keep the white content readable.
-    if (lightContent && barExpanded) {
-      return {
-        background: "rgba(42, 6, 4, 0.96)",
-        backdropFilter: "blur(20px) saturate(140%)",
-        WebkitBackdropFilter: "blur(20px) saturate(140%)",
-        borderBottom: "1px solid rgba(255,255,255,0.10)",
-        boxShadow: "none",
-      };
-    }
-    // Scrolled, or a menu open on a cream page: a lifted white bar that stands
-    // off the page beneath it.
-    return {
-      background: "rgba(255, 255, 255, 0.97)",
-      backdropFilter: "blur(20px) saturate(140%)",
-      WebkitBackdropFilter: "blur(20px) saturate(140%)",
-      borderBottom: "1px solid rgba(0,0,0, 0.08)",
-      boxShadow: "0 12px 34px -20px rgba(0,0,0, 0.35)",
-    };
-  })();
+  const barRetreated = anyModalOpen || (retreated && !open && !menu);
+  const topLink =
+    "inline-flex min-h-[44px] items-center gap-1 text-[16px] font-semibold text-black hover:text-[#e62b1e]";
 
   return (
-    <nav
-      ref={navRef}
-      className="fixed inset-x-0 z-50 transition-all duration-300"
-      // top defaults to 0; a page-specific promo banner (e.g. Signal's) can
-      // push the whole bar down by setting --banner-offset on <html> while
-      // it's mounted, without every other page knowing it exists.
-      //
-      // Retreating is a transform, not a change to `top`: `top` is the
-      // banner's business and animating it would fight the banner for the same
-      // property. -115% clears the bar's own drop shadow as well as its box,
-      // and because the banner sits at z-60 against this bar's z-50, whatever
-      // is still on screen slides in behind it rather than over it.
-      style={{
-        top: "var(--banner-offset, 0px)",
-        transform: barRetreated ? "translateY(-115%)" : "translateY(0)",
-        ...barStyle,
-      }}
-      onMouseLeave={scheduleClose}
-      // Tabbing into a retreated bar brings it straight back, so a keyboard
-      // user can never land on a control that is off screen.
-      onFocus={() => setRetreated(false)}
-      onBlur={onNavBlur}
-    >
-      {/* Always-rendered link list for crawlers and assistive tech. The visual
-          mega-menu reveals its links on hover/click (client state), so they are
-          not in the initial HTML; this mirror gives search engines and screen
-          readers real anchors to every primary destination on every page. */}
-      <ul className="sr-only">
-        {groups.flatMap((g) =>
-          g.items
-            .filter((it) => it.href)
-            .map((it) => (
-              <li key={`${g.key}-${it.label}`}>
-                <Link href={it.href as string}>{it.label}</Link>
-              </li>
-            )),
-        )}
-      </ul>
+    <>
+      <nav
+        ref={navRef}
+        aria-label="Main"
+        className="fixed inset-x-0 z-50 border-b border-[#f1f1f1] bg-white transition-transform duration-300"
+        // --banner-offset lets a page-specific promo banner push the bar down.
+        style={{
+          top: "var(--banner-offset, 0px)",
+          transform: barRetreated ? "translateY(-115%)" : "translateY(0)",
+        }}
+        onFocus={() => setRetreated(false)}
+      >
+        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center gap-3 px-3 min-[701px]:h-[76px] min-[701px]:px-6 min-[861px]:gap-9">
+          <Link href="/" aria-label="TEDxNewy home" className="mr-auto flex min-h-[44px] items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/lockups/TEDxNewy-Standard-black.svg"
+              alt="TEDxNewy"
+              className="h-[22px] w-auto min-[701px]:h-[26px]"
+            />
+          </Link>
 
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between px-6 py-2 md:px-10 md:py-2">
-        <Link href="/" className="block leading-none" aria-label="TEDxNewy home">
-          <Image
-            src={lightContent ? "/brand/tedxnewy-white.png" : "/brand/tedxnewy-black.png"}
-            alt="TEDxNewy"
-            width={680}
-            height={170}
-            priority
-            className="h-10 w-auto md:h-14"
-          />
-        </Link>
-
-        <div className="hidden items-center gap-8 md:flex">
-          {groups.map((g) => {
-            const isMenuOpen = menu === g.key;
-            const color = lightContent ? "rgba(255,255,255,0.88)" : "#000000";
-            const activeColor = lightContent ? "#ffffff" : "#000000";
-            return (
-              <div
-                key={g.key}
-                className="relative"
-                onMouseEnter={() => openMenu(g.key)}
-              >
-                {/* Top-level items don't navigate — they only reveal their
-                    panel on hover; clicking does nothing. */}
-                <button
-                  type="button"
-                  className="inline-flex items-center gap-1 text-[15px] transition-colors"
-                  style={{ color: isMenuOpen ? activeColor : color }}
-                  aria-haspopup="true"
-                  aria-expanded={isMenuOpen}
-                  onClick={() => toggleMenu(g.key)}
-                >
-                  {g.label}
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform ${
-                      isMenuOpen ? "rotate-180" : ""
-                    }`}
-                    strokeWidth={2.25}
-                  />
-                </button>
-                {/* Active underline */}
-                {isMenuOpen && (
-                  <span
-                    aria-hidden
-                    className="absolute -bottom-2 left-0 h-[2px] w-full rounded-full bg-[#e62b1e]"
-                  />
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-4">
-          {renderCta(
-            "hidden items-center gap-2 rounded-full px-5 py-2 text-[13.5px] font-medium transition-all hover:-translate-y-0.5 md:inline-flex",
-            {
-              background: lightContent ? "#ffffff" : "#e62b1e",
-              color: lightContent ? "#2a0604" : "#ffffff",
-            },
-          )}
-          <button
-            aria-label="Toggle menu"
-            onClick={() => setOpen((o) => !o)}
-            className="flex h-10 w-10 items-center justify-center rounded-full md:hidden"
-            style={{
-              background: lightContent
-                ? "rgba(255,255,255,0.08)"
-                : "rgba(0,0,0,0.06)",
-              color: lightContent ? "#ffffff" : "#000000",
-            }}
-          >
-            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-          </button>
-        </div>
-      </div>
-
-      {/* Desktop dropdown — full-width panel that shares the nav background
-          and smoothly expands/collapses to fit whichever menu is open */}
-      <AnimatePresence initial={false}>
-        {activeGroup && (
-          <motion.div
-            key="nav-panel"
-            className="hidden overflow-hidden md:block"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-            onMouseEnter={() => openMenu(activeGroup.key)}
-          >
-            <div
-              style={{
-                borderTop: lightContent
-                  ? "1px solid rgba(255,255,255,0.10)"
-                  : "1px solid rgba(0,0,0,0.08)",
-              }}
-            >
-              <motion.div
-                key={activeGroup.key}
-                initial={{ opacity: 0, y: 4 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, ease: "easeOut" }}
-                className="mx-auto max-w-[1440px] px-6 py-10 md:px-10 md:py-12"
-              >
-                {activeGroup.style === "cards" ? (
-                  <CardPanel
-                    group={activeGroup}
-                    onLinkClick={() => setMenu(null)}
-                  />
-                ) : (
-                  <ListPanel
-                    group={activeGroup}
-                    isDark={lightContent}
-                    onLinkClick={() => setMenu(null)}
-                  />
-                )}
-              </motion.div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Mobile drawer — accordion for dropdown items */}
-      {open && (
-        <div className="border-t border-[rgba(0,0,0,0.08)] bg-white px-6 py-4 md:hidden">
-          <ul className="space-y-1">
+          <div className="hidden items-center gap-9 min-[861px]:flex">
+            <Link href="/talks" className={topLink}>
+              Talks
+            </Link>
             {groups.map((g) => {
-              const expanded = mobileMenu === g.key;
+              const expanded = menu === g.key;
               return (
-                <li key={g.key}>
+                <div
+                  key={g.key}
+                  className="relative"
+                  onMouseEnter={() => openMenu(g.key)}
+                  onMouseLeave={scheduleClose}
+                  onBlur={onGroupBlur}
+                >
                   <button
                     type="button"
-                    onClick={() => setMobileMenu(expanded ? null : g.key)}
+                    className={topLink}
                     aria-expanded={expanded}
-                    className="flex w-full items-center justify-between rounded-xl px-4 py-3 text-left text-[15px] font-medium text-[#000000] hover:bg-[rgba(0,0,0,0.05)]"
+                    aria-controls={`nav-${g.key}`}
+                    onClick={(e) => {
+                      // A mouse click on an already hovered menu keeps it open;
+                      // keyboard activation (detail 0) toggles.
+                      cancelClose();
+                      setMenu(expanded && e.detail === 0 ? null : g.key);
+                    }}
                   >
-                    <span>{g.label}</span>
+                    {g.label}
                     <ChevronDown
-                      className={`h-4 w-4 transition-transform ${
-                        expanded ? "rotate-180" : ""
-                      }`}
-                      strokeWidth={2.25}
+                      aria-hidden
+                      className={`h-4 w-4 transition-transform ${expanded ? "rotate-180" : ""}`}
                     />
                   </button>
-                  {expanded && (
-                    <ul className="mb-1 ml-2 space-y-0.5 border-l-2 border-[rgba(0,0,0,0.08)] pl-3">
-                      {(mobileSubItems[g.key] ?? []).map((s) =>
-                        s.href ? (
-                          <li key={s.label}>
-                            <Link
-                              href={s.href}
-                              onClick={() => setOpen(false)}
-                              className="block rounded-lg px-4 py-2.5 text-[14px] text-[#000000] hover:bg-[rgba(0,0,0,0.05)]"
-                            >
-                              {s.label}
-                            </Link>
-                          </li>
+                  <ul
+                    id={`nav-${g.key}`}
+                    className={`absolute left-[-16px] top-full min-w-[230px] rounded-[6px] border border-[#e5e5e5] bg-white p-2 shadow-lg ${expanded ? "block" : "hidden"}`}
+                  >
+                    {g.items.map((it) => (
+                      <li key={it.label}>
+                        {it.href ? (
+                          <Link
+                            href={it.href}
+                            onClick={() => setMenu(null)}
+                            className="block rounded-[6px] px-3 py-3 text-[15px] font-semibold text-black hover:bg-[#f1f1f1]"
+                          >
+                            {it.label}
+                            {it.note && (
+                              <span className="block text-[13px] font-normal text-[#555]">{it.note}</span>
+                            )}
+                          </Link>
                         ) : (
-                          <li key={s.label}>
-                            <div className="flex items-center justify-between gap-2 rounded-lg px-4 py-2.5 text-[14px] text-[#8a8278]">
-                              <span>{s.label}</span>
-                              <span className="shrink-0 rounded-full bg-[rgba(230,43,30,0.10)] px-2 py-0.5 text-[12px] font-semibold text-[#e62b1e]">
-                                Coming soon
-                              </span>
-                            </div>
-                          </li>
-                        ),
-                      )}
-                    </ul>
-                  )}
-                </li>
+                          <span className="block px-3 py-3 text-[15px] font-semibold text-[#666]">
+                            {it.label}
+                            <span className="block text-[13px] font-normal">{it.note}</span>
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               );
             })}
-            <li className="pt-2">
-              {renderCta(
-                "block rounded-full bg-[#e62b1e] px-5 py-3.5 text-center text-[14px] font-semibold text-white",
-                undefined,
-                () => setOpen(false),
-              )}
-            </li>
-          </ul>
+          </div>
+
+          <Link href="/subscribe" className="st-btn st-r !min-h-[44px] !px-3.5 min-[701px]:!px-6">
+            Join the list
+          </Link>
+          <button
+            type="button"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="nav-drawer"
+            onClick={() => setOpen((o) => !o)}
+            className="flex h-11 w-11 shrink-0 items-center justify-center text-black min-[861px]:hidden"
+          >
+            {open ? <X aria-hidden className="h-6 w-6" /> : <Menu aria-hidden className="h-6 w-6" />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Phone menu. A sibling of the bar, so no transformed ancestor traps it. */}
+      {open && !anyModalOpen && (
+        <div
+          id="nav-drawer"
+          className="fixed inset-x-0 z-50 h-[calc(100dvh-68px-var(--banner-offset,0px))] overflow-y-auto overscroll-contain bg-white px-4 pb-10 pt-2 text-black min-[701px]:h-[calc(100dvh-76px-var(--banner-offset,0px))] min-[861px]:hidden top-[calc(68px+var(--banner-offset,0px))] min-[701px]:top-[calc(76px+var(--banner-offset,0px))]"
+        >
+          <Link
+            href="/talks"
+            onClick={() => setOpen(false)}
+            className="flex min-h-[56px] items-center border-b border-[#e5e5e5] text-[24px] font-bold"
+          >
+            Talks
+          </Link>
+          {groups.map((g) => (
+            <div key={g.key} className="border-b border-[#e5e5e5] py-3">
+              <p className="py-2 text-[20px] font-bold">{g.label}</p>
+              <ul>
+                {g.items.map((it) => (
+                  <li key={it.label}>
+                    {it.href ? (
+                      <Link
+                        href={it.href}
+                        onClick={() => setOpen(false)}
+                        className="flex min-h-[48px] items-center text-[17px]"
+                      >
+                        {it.label}
+                      </Link>
+                    ) : (
+                      <span className="flex min-h-[48px] items-center gap-2 text-[17px] text-[#666]">
+                        {it.label} <span className="text-[14px]">{it.note}</span>
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <Link href="/subscribe" onClick={() => setOpen(false)} className="st-btn st-r mt-5 w-full">
+            Join the list
+          </Link>
         </div>
       )}
-    </nav>
+    </>
   );
 }
-
-// =============================================================================
-// Mega-menu panels
-// =============================================================================
-
-// Colour tokens so the link-style panels stay readable on the dark home nav
-// and the light inner-page nav alike.
-function panelTokens(isDark: boolean) {
-  return {
-    kicker: isDark ? "text-white/55" : "text-[#6b6459]",
-    heading: isDark ? "text-white" : "text-[#000000]",
-    rowTitle: isDark ? "text-white/90" : "text-[#000000]",
-    rowTitleHover: isDark
-      ? "text-white/90 group-hover:text-white"
-      : "text-[#000000] group-hover:text-[#e62b1e]",
-    blurb: isDark ? "text-white/65" : "text-[#2a2521]",
-    desc: isDark ? "text-white/45" : "text-[#8a8278]",
-    divide: isDark ? "divide-white/10" : "divide-[rgba(0,0,0,0.10)]",
-    rowHover: isDark
-      ? "hover:bg-white/[0.08]"
-      : "hover:bg-[rgba(0,0,0,0.05)]",
-    arrow: isDark
-      ? "text-white/40 group-hover:text-white"
-      : "text-[#cfc7ba] group-hover:text-[#e62b1e]",
-  };
-}
-
-type PanelTokens = ReturnType<typeof panelTokens>;
-
-function PanelLinkRow({
-  href,
-  label,
-  desc,
-  t,
-  onLinkClick,
-  badge,
-}: {
-  href: string;
-  label: string;
-  desc?: string | null;
-  t: PanelTokens;
-  onLinkClick: () => void;
-  /** Optional status pill (e.g. "Coming soon"); replaces the arrow. */
-  badge?: string | null;
-}) {
-  return (
-    <Link
-      href={href}
-      onClick={onLinkClick}
-      className={`group -mx-3 flex items-center justify-between gap-6 rounded-lg px-3 py-3.5 transition-colors ${t.rowHover}`}
-    >
-      <span className="min-w-0">
-        <span
-          className={`block text-[16px] font-medium transition-colors ${t.rowTitleHover}`}
-        >
-          {label}
-        </span>
-        {desc && (
-          <span className={`mt-1 block text-[13px] ${t.desc}`}>{desc}</span>
-        )}
-      </span>
-      {badge ? (
-        <span className="shrink-0 rounded-full bg-[rgba(230,43,30,0.14)] px-3 py-1 text-[12px] font-semibold text-[#e62b1e]">
-          {badge}
-        </span>
-      ) : (
-        <ArrowRight
-          className={`h-4 w-4 shrink-0 transition-all group-hover:translate-x-0.5 ${t.arrow}`}
-          strokeWidth={2}
-        />
-      )}
-    </Link>
-  );
-}
-
-// Non-link list row — a label + desc with a status pill, for items that only
-// nod at what's coming without a page to link to yet.
-function PanelStaticRow({
-  label,
-  desc,
-  badge,
-  t,
-}: {
-  label: string;
-  desc?: string | null;
-  badge: string;
-  t: PanelTokens;
-}) {
-  return (
-    <div className="-mx-3 flex items-center justify-between gap-6 px-3 py-3.5">
-      <span className="min-w-0">
-        <span className={`block text-[16px] font-medium ${t.rowTitle}`}>
-          {label}
-        </span>
-        {desc && (
-          <span className={`mt-1 block text-[13px] ${t.desc}`}>{desc}</span>
-        )}
-      </span>
-      <span className="shrink-0 rounded-full bg-[rgba(230,43,30,0.14)] px-3 py-1 text-[12px] font-semibold text-[#e62b1e]">
-        {badge}
-      </span>
-    </div>
-  );
-}
-
-// Full-width layout for list-style menus: a short lede on the left, a divided
-// list of links on the right.
-function ListPanel({
-  group,
-  isDark,
-  onLinkClick,
-}: {
-  group: NavGroupConfig;
-  isDark: boolean;
-  onLinkClick: () => void;
-}) {
-  const t = panelTokens(isDark);
-  return (
-    <div className="grid gap-10 md:grid-cols-[0.85fr_2fr] md:gap-16">
-      <div>
-        <h3
-          className={`font-sans tracking-[-0.02em] ${t.heading}`}
-          style={{
-            fontSize: "clamp(1.5rem, 2.2vw, 2rem)",
-            lineHeight: 1.05,
-            fontWeight: 500,
-          }}
-        >
-          {group.heading ?? group.label}
-        </h3>
-        {group.blurb && (
-          <p className={`mt-3 max-w-[34ch] text-[14px] leading-[1.6] ${t.blurb}`}>
-            {group.blurb}
-          </p>
-        )}
-      </div>
-      <div className={`divide-y ${t.divide}`}>
-        {group.items.map((it) =>
-          it.href ? (
-            <PanelLinkRow
-              key={it.label}
-              href={it.href}
-              label={it.label}
-              desc={it.description}
-              badge={it.badge}
-              t={t}
-              onLinkClick={onLinkClick}
-            />
-          ) : (
-            <PanelStaticRow
-              key={it.label}
-              label={it.label}
-              desc={it.description}
-              badge={it.badge ?? "Coming soon"}
-              t={t}
-            />
-          ),
-        )}
-      </div>
-    </div>
-  );
-}
-
-// Card-grid layout for the image-led menus.
-function CardPanel({
-  group,
-  onLinkClick,
-}: {
-  group: NavGroupConfig;
-  onLinkClick: () => void;
-}) {
-  return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-      {group.items.map((it) => (
-        <ParticipateCard
-          key={it.label}
-          variant="panel"
-          href={it.href ?? "#"}
-          title={it.label}
-          subtitle={it.description}
-          image={it.imageUrl}
-          gradient={it.gradient}
-          cta={it.ctaLabel ?? "Learn more"}
-          onClick={onLinkClick}
-        />
-      ))}
-    </div>
-  );
-}
-
