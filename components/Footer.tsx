@@ -48,13 +48,13 @@ export default function Footer() {
             title="Talks"
             items={[
               { label: "Talks", href: "/talks" },
-              { label: "Signature", href: "/signature" },
             ]}
           />
           <FooterCol
             title="Events"
             items={[
               { label: "Events", href: "/events" },
+              { label: "Signature", href: "/signature" },
               { label: "Salons", href: "/salons" },
             ]}
           />
