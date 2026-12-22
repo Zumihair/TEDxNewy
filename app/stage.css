@@ -1,0 +1,158 @@
+/* 2027 "On stage" look. Tile classes (st-*) ported from the approved mockup,
+   then a skin that carries the look onto every public page. The admin
+   (.voice-product) is left alone. */
+.voice-brand { --radius-lg: 6px; --radius-md: 6px; font-stretch: 100%; }
+.voice-product { --radius-lg: 24px; --radius-md: 12px; }
+.voice-brand :is(h1,h2,h3):not(.voice-product *) { font-stretch: 118%; font-weight: 700 !important; letter-spacing: -.015em; text-wrap: balance; }
+.voice-brand .tx-btn:not(.voice-product *) { border-radius: 6px; font-weight: 700; font-stretch: 112%; }
+.st-top { padding-top: 76px; }
+@media (max-width:700px) { .st-top { padding-top: 68px; } }
+.st-wrap{max-width:1440px;margin:0 auto;padding:0 24px}
+.st-t{border-radius:6px;overflow:hidden;position:relative}
+.st-ph img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.st-k{background:#000;color:#fff}.st-r{background:#e62b1e;color:#fff}.st-g{background:#f1f1f1}
+.st-ghost{position:absolute;pointer-events:none;opacity:.11;aspect-ratio:1004.33/983.67}
+.st-z{position:relative}
+.st-nav{height:76px;display:flex;align-items:center;gap:36px;padding:0 24px;max-width:1440px;margin:0 auto}
+.st-nav .st-logo{height:26px;margin-right:auto}
+.st-nav a.st-l{font-weight:600;font-size:16px}
+.st-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:6px;font-weight:700;font-stretch:112%;font-size:16px;white-space:nowrap}
+.st-btn.st-r{background:#e62b1e;color:#fff}.st-btn.st-w{background:#fff;color:#000}.st-btn.st-k{background:#000;color:#fff}.st-btn.st-o{box-shadow:inset 0 0 0 2px currentColor}
+.st-burger{display:none}
+
+.st-hero{display:grid;grid-template-columns:460fr 500fr 432fr;grid-template-rows:410px 138px;gap:8px}
+.st-h-head{padding:40px 36px;display:flex;flex-direction:column;justify-content:flex-end}
+.st-h-head h1{font-size:58px;line-height:1}
+.st-h-head p{margin-top:20px;color:#d6d6d6;font-size:16px}
+.st-h-ph{grid-column:2;grid-row:1/3}
+.st-h-red{grid-column:3;grid-row:1/3;padding:40px 36px;display:flex;flex-direction:column;justify-content:flex-end}
+.st-h-red h2{font-size:58px;line-height:1}
+.st-h-red p{margin-top:18px;font-size:18px}
+.st-form{display:flex;flex-direction:column;gap:8px;margin-top:26px}
+.st-input{height:54px;border-radius:6px;background:#fff;color:#666;display:flex;align-items:center;padding:0 18px;font-size:16px}
+.st-fine{font-size:14px;margin-top:12px}
+.st-stat{display:flex;align-items:center;gap:20px;padding:0 36px}
+.st-stat b{font-size:52px;font-stretch:120%;font-weight:700;line-height:1;letter-spacing:-.02em}
+.st-stat span{font-size:16px;line-height:1.35;text-wrap:balance}
+
+.st-sec{padding-top:80px;padding-bottom:80px}
+.st-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;margin-bottom:40px}
+h2.st-big{font-size:52px}
+.st-head p,.st-sub{margin-top:14px;max-width:620px}
+.st-lead{display:grid;grid-template-columns:8fr 4fr;gap:8px;height:480px}
+.st-info{padding:30px;display:flex;flex-direction:column;justify-content:flex-end}
+.st-info .st-d{font-size:16px;font-weight:600;margin-bottom:auto}
+.st-info h3{font-size:30px}
+.st-info p{margin-top:12px}
+.st-info .st-go{margin-top:22px;font-weight:700;font-stretch:112%}
+.st-lead .st-info h3{font-size:64px}
+.st-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.st-pair{display:grid;grid-template-rows:290px 300px;gap:8px}
+.st-pair.st-flip{grid-template-rows:300px 290px}.st-pair.st-flip .st-ph{order:2}
+.st-soon{margin-top:8px;height:220px;display:flex;align-items:center;justify-content:space-between;padding:0 40px}
+.st-soon h3{font-size:44px}.st-soon p{margin-top:10px}
+
+.st-theatre{background:#000;color:#fff}
+.st-feature{display:grid;grid-template-columns:620px 1fr;gap:64px;align-items:center}
+.st-feature .st-ph{height:620px}
+.st-feature h2{font-size:56px}
+.st-quote{font-size:30px;font-stretch:115%;font-weight:600;line-height:1.2;margin-top:44px;padding:0}
+.st-feature .st-who{margin-top:14px;font-weight:700}
+.st-feature p.st-copy{margin-top:22px;color:#d0d0d0;max-width:560px}
+.st-plays{display:flex;align-items:baseline;gap:14px;margin-top:36px}
+.st-plays b{font-size:52px;font-stretch:120%;color:#e62b1e;line-height:1}
+.st-btns{display:flex;gap:10px;margin-top:32px;flex-wrap:wrap}
+.st-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:56px}
+.st-card .st-ph{aspect-ratio:1/1}
+.st-card h3{font-size:19px;line-height:1.2;margin-top:16px;letter-spacing:0}
+.st-card span{display:block;margin-top:6px;font-size:16px;opacity:.7}
+
+.st-rooms{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:220px;gap:8px}
+.st-rooms .st-num{display:flex;flex-direction:column;justify-content:flex-end;padding:28px}
+.st-num b{font-size:80px;font-stretch:122%;line-height:1;letter-spacing:-.03em}
+.st-num span{margin-top:10px;font-weight:600}
+
+.st-join{display:grid;grid-template-columns:7fr 5fr;gap:8px}
+.st-join .st-ph{min-height:540px}
+.st-ways{display:grid;gap:8px;grid-template-rows:repeat(3,1fr)}
+.st-way{padding:30px 34px;display:flex;flex-direction:column;justify-content:center}
+.st-way h3{font-size:30px}.st-way p{margin-top:8px}.st-way .st-go{margin-top:14px;font-weight:700}
+.st-what{display:grid;grid-template-columns:4fr 5fr 3fr;gap:48px;align-items:start;border-top:2px solid #000;padding-top:56px;padding-bottom:80px}
+.st-what h2{font-size:38px}
+.st-what .st-num{background:#f1f1f1;border-radius:6px;padding:28px}
+.st-footer{background:#000;color:#fff;padding:72px 0 40px}
+.st-fg{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:32px}
+.st-footer .st-logo{height:32px}
+.st-tag{font-size:26px;margin-top:20px}
+.st-footer h4{font-size:17px;font-stretch:118%;margin-bottom:14px}
+.st-footer li{list-style:none;line-height:2.2;color:#cfcfcf;font-size:16px}
+.st-ack{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:56px;padding-top:32px;border-top:1px solid #333;color:#bbb;font-size:15px}
+.st-ack b{display:block;color:#fff;margin-bottom:6px}
+.st-legal{margin-top:32px;color:#999;font-size:14px}
+
+.st-lib{background:#000;color:#fff;padding:40px 0 48px}
+.st-lib h1{font-size:72px}
+.st-lib .st-top{display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+.st-lib .st-top p{max-width:520px;color:#cfcfcf}
+.st-search{margin-top:32px;height:72px;background:#fff;color:#000;border-radius:6px;display:flex;align-items:center;padding:0 24px;gap:16px;font-size:20px}
+.st-search span{color:#666}.st-search .st-btn{margin-left:auto;margin-right:-14px}
+.st-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.st-chip{min-height:46px;padding:0 18px;border-radius:6px;background:#1c1c1c;display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+.st-chip i{font-style:normal;color:#999;font-weight:400}
+.st-chip.st-on{background:#e62b1e}.st-chip.st-on i{color:#fff}
+.st-sep{width:1px;height:28px;background:#444;margin:0 12px}
+.st-res{padding-top:40px;padding-bottom:96px}
+.st-rh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:24px}
+.st-rh h2{font-size:30px}.st-rh a{font-weight:700;color:#e62b1e}
+.st-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:40px 8px}
+.st-grid .st-card.st-big{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column}
+.st-card.st-big .st-ph{aspect-ratio:auto;flex:1}
+.st-card.st-big h3{font-size:36px;margin-top:20px}
+.st-more{aspect-ratio:auto;padding:32px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.st-more h3{font-size:34px}
+@media(max-width:700px){
+ 
+ .st-wrap{padding:0 12px}
+ .st-nav{height:68px;padding:0 12px;gap:10px}
+ .st-nav .st-logo{height:22px}
+ .st-nav a.st-l{display:none}.st-nav .st-btn{min-height:44px;padding:0 14px}
+ .st-burger{display:flex;width:44px;height:44px;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+ .st-burger i{display:block;width:24px;height:2px;background:#000}
+ .st-hero{grid-template-columns:1fr 1fr;grid-template-rows:none;gap:6px}
+ .st-h-head{grid-column:1/3;padding:30px 22px 26px}
+ .st-h-head h1{font-size:42px}.st-h-head p{display:none}
+ .st-h-red{grid-column:1/3;grid-row:auto;padding:30px 22px 22px}
+ .st-h-red h2{font-size:42px}.st-h-red p{font-size:16px;margin-top:12px}.st-form{margin-top:18px}
+ .st-h-ph{grid-column:1/3;grid-row:auto;height:300px}
+ .st-stat{gap:16px;padding:18px 22px}
+ .st-stat b{font-size:40px}.st-stat span{font-size:16px}
+ .st-h-red{order:1}.st-stat{grid-column:1/3;order:2}.st-h-ph{order:3}
+ .st-rooms>.st-tall{height:auto;grid-row:span 1!important}
+ .st-sec{padding-top:64px;padding-bottom:64px}
+ .st-head{display:block;margin-bottom:24px}.st-head .st-btn{margin-top:18px}
+ h2.st-big{font-size:36px}
+ .st-lead{grid-template-columns:1fr;grid-template-rows:260px auto;height:auto;gap:6px}
+ .st-lead .st-info{min-height:250px;padding:22px}.st-lead .st-info h3{font-size:44px}
+ .st-info .st-d{margin-bottom:24px}
+ .st-trio{grid-template-columns:1fr;gap:6px;margin-top:6px}
+ .st-pair,.st-pair.st-flip{grid-template-rows:none;grid-template-columns:1fr 1fr;gap:6px;height:250px}
+ .st-pair .st-info{padding:16px}.st-pair .st-info h3{font-size:19px;letter-spacing:0;overflow-wrap:normal}.st-pair .st-info p{display:none}.st-pair .st-info .st-go{margin-top:14px;font-size:16px}
+ .st-soon{height:auto;display:block;padding:32px 22px;margin-top:6px}.st-soon h3{font-size:34px}.st-soon .st-btn{margin-top:22px}
+ .st-feature{grid-template-columns:1fr;gap:28px}
+ .st-feature .st-ph{height:420px}.st-feature h2{font-size:36px}.st-quote{font-size:24px;margin-top:24px}.st-plays b{font-size:40px}
+ .st-btns .st-btn{flex:1 1 100%}
+ .st-row{grid-template-columns:1fr 1fr;gap:28px 6px;margin-top:48px}
+ .st-card h3{font-size:17px;margin-top:12px}
+ .st-rooms{grid-template-columns:1fr 1fr;grid-auto-rows:180px;gap:6px}
+ .st-rooms>*{grid-column:auto!important;grid-row:auto!important}
+ .st-rooms>.st-full{grid-column:1/3!important;height:auto}
+ .st-num b{font-size:52px}.st-rooms .st-num{padding:18px}
+ .st-join{grid-template-columns:1fr;gap:6px}.st-join .st-ph{min-height:250px}
+ .st-ways{grid-template-rows:none;gap:6px}.st-way{padding:26px 22px}.st-way h3{font-size:26px}
+ .st-what{grid-template-columns:1fr;gap:20px;padding-top:40px;padding-bottom:64px}.st-what h2{font-size:32px}
+ .st-what .st-num b{font-size:52px}
+ .st-footer{padding-top:52px}
+ .st-fg{grid-template-columns:1fr 1fr;gap:32px 12px}.st-fg>div:first-child{grid-column:1/3}
+ .st-footer li{line-height:2.75}
+ .st-ack{grid-template-columns:1fr;gap:28px;font-size:16px}
+}

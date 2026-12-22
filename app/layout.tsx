@@ -1,20 +1,22 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, Inter } from "next/font/google";
+import { Archivo, Inter } from "next/font/google";
 import "./globals.css";
+import "./stage.css";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 // Site-wide promo pop-up. Currently OFF. To run a promo again, uncomment this
 // import and the <TalkNightBanner /> mount below (see components/TalkNightBanner.tsx
 // for the copy, link, and event date to update).
 // import TalkNightBanner from "@/components/TalkNightBanner";
-import SeasonAnnouncePopup from "@/components/SeasonAnnouncePopup";
 // Site-wide "tickets are on sale" bar. Self-gating on SIGNAL_LIVE and on
 // the routes that own their own chrome, so it is inert until sales open.
 import MetaPixel from "@/components/MetaPixel";
 import { Analytics } from "@vercel/analytics/next";
 import { getNavConfig } from "@/lib/cms-content";
 
-const display = Bricolage_Grotesque({
+// 2027 look: Archivo with its width axis. The variable keeps its old name so tokens and --font-sans follow.
+const display = Archivo({
+  axes: ["wdth"],
   subsets: ["latin"],
   variable: "--font-bricolage",
   display: "swap",
@@ -117,7 +119,6 @@ export default async function RootLayout({
         <Footer />
         {/* Promo pop-up disabled. Uncomment to re-enable (see import note above). */}
         {/* <TalkNightBanner /> */}
-        <SeasonAnnouncePopup />
         <Analytics />
       </body>
     </html>
