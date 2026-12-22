@@ -1,4 +1,4 @@
-import { ArrowUpRight, Calendar, Quote } from "lucide-react";
+import { ArrowRight, Calendar, Quote } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 
 export const metadata = {
@@ -105,7 +105,7 @@ export default function StudentSpeakerCompetitionPage() {
               className="btn-white"
             >
               activations@tedxnewy.com.au
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+              <ArrowRight className="h-4 w-4" strokeWidth={2} />
             </a>
           </div>
         </div>

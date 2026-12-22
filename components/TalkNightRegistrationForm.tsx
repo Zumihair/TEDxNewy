@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Plus, X } from "lucide-react";
+import { ArrowRight, Plus, X } from "lucide-react";
 import SubmitLockForm from "@/components/SubmitLockForm";
 
 type Choice = "speak" | "listen" | "";
@@ -176,7 +176,7 @@ export default function TalkNightRegistrationForm({
         className="btn-red"
       >
         Register now
-        <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+        <ArrowRight className="h-4 w-4" strokeWidth={2} />
       </button>
     </SubmitLockForm>
   );

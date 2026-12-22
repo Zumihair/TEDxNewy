@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import ProgrammeMotif from "@/components/ProgrammeMotif";
-import { motifFor } from "@/lib/programme-motif";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowUpRight, Images } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import PageHero from "@/components/PageHero";
+import { EventSection, GalleryTeaser } from "@/components/event";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
-import PhotoFill from "@/components/PhotoFill";
 import SpeakerCard from "@/components/SpeakerCard";
 import EventTalkGrid from "@/components/EventTalkGrid";
 import SpeakerCarousel from "@/components/SpeakerCarousel";
@@ -17,24 +16,11 @@ import {
   getPhotosForEvent,
   getSpeakersWithTalksForEvent,
   getTalksForEvent,
-  type CmsEvent,
 } from "@/lib/cms-content";
 import { SIGNAL_LIVE } from "@/lib/feature-flags";
 
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys.
 export const revalidate = 60;
-
-const KIND_LABEL: Record<CmsEvent["kind"], string> = {
-  flagship: "Main stage",
-  salon: "Salon",
-  special: "Special event",
-};
-
-const KIND_GRADIENT: Record<CmsEvent["kind"], string> = {
-  flagship: "linear-gradient(135deg, #2a0604 0%, #8c0d05 50%, #b91404 100%)",
-  salon: "var(--grad-brand)",
-  special: "var(--grad-night)",
-};
 
 export async function generateMetadata({
   params,
@@ -82,13 +68,8 @@ export default async function EventDetailPage({
     getPhotosForEvent(event.id),
   ]);
 
-  const kicker = [KIND_LABEL[event.kind], event.shortDate]
-    .filter(Boolean)
-    .join(" · ");
   const meta = [event.dateLabel, event.venue].filter(Boolean).join(" · ");
-  // Flagship (Signature) events get the bigger photo-hero, full-width story
-  // and swipeable speaker gallery treatment shared with /signal. Salon and
-  // special events keep the original, simpler layout below.
+  // Signature events show speakers as a swipeable row, like /signal.
   const isFlagship = event.kind === "flagship";
 
   // Event structured data. Same shape /signal uses, generalised so every
@@ -138,6 +119,17 @@ export default async function EventDetailPage({
     }));
   }
 
+  // The story, one paragraph per blank line in the source text.
+  const story = event.blurb && (
+    <EventSection title="The story">
+      <div className="ev-lede space-y-4" style={{ marginTop: 0 }}>
+        {event.blurb.split("\n\n").map((para, i) => (
+          <p key={i}>{para}</p>
+        ))}
+      </div>
+    </EventSection>
+  );
+
   return (
     <>
       <BreadcrumbJsonLd name={event.title} path={`/events/${event.slug}`} />
@@ -146,337 +138,70 @@ export default async function EventDetailPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(eventJsonLd) }}
       />
 
-      {isFlagship ? (
-        <>
-          {/* Hero — full-bleed photo, title/meta overlaid at the bottom.
-              Nav.tsx's heroIsDark hardcodes these flagship event slugs so
-              the header renders light-on-dark over this hero, same as it
-              does for pathname === "/signal". */}
-          <section
-            className="relative overflow-hidden"
-            style={{ background: KIND_GRADIENT.flagship }}
-          >
-            {motifFor(event) && <ProgrammeMotif motif={motifFor(event)!} />}
-            {event.heroImageUrl && (
-              <PhotoFill
-                src={event.heroImageUrl}
-                alt={event.title}
-                sizes="100vw"
-                priority
-                hoverZoom={false}
-              />
+      {/* The same joined hero as every other event page. */}
+      <PageHero
+        titleTop={event.title}
+        intro={event.tagline ?? undefined}
+        meta={
+          <>
+            {meta && <div className="text-[16px] font-semibold text-white">{meta}</div>}
+            {event.ticketUrl && (
+              <TicketLink
+                href={event.ticketUrl}
+                placement="Event page"
+                target="_blank"
+                rel="noreferrer"
+                className="st-btn st-r mt-5"
+              >
+                {event.linkLabel ?? "Get tickets"}
+              </TicketLink>
             )}
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(180deg, rgba(20,6,4,0.35) 0%, rgba(20,6,4,0.15) 30%, rgba(10,4,3,0.55) 75%, rgba(8,3,2,0.85) 100%)",
-              }}
-            />
-            <div className="grain pointer-events-none absolute inset-0 opacity-25" />
+          </>
+        }
+        image={event.heroImageUrl ?? undefined}
+        imageAlt={event.title}
+      />
 
-            <div className="relative mx-auto max-w-[1100px] px-5 pb-16 pt-40 md:px-6 md:pb-20 md:pt-48">
-              <div
-                className="font-ui text-[12px] font-semibold text-[#ff9b8f]"
-              >
-                {kicker || "Signature event"}
-              </div>
-              <h1
-                className="mt-6 font-sans tracking-[-0.025em] text-white balance"
-                style={{
-                  fontSize: "clamp(2.75rem, 7vw, 5.5rem)",
-                  lineHeight: 0.98,
-                  fontWeight: 500,
-                  fontVariationSettings: '"opsz" 144',
-                }}
-              >
-                {event.title}
-              </h1>
-              {event.tagline && (
-                <p className="mt-6 text-[18px] leading-[1.5] text-white/85 md:text-[20px]">
-                  {event.tagline}
-                </p>
-              )}
-              {meta && (
-                <div className="mt-6 text-[15px] font-medium text-white/70">
-                  {meta}
-                </div>
-              )}
-              {(speakers.length > 0 || talks.length > 0) && (
-                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-white/15 pt-6">
-                  {speakers.length > 0 && (
-                    <div className="flex items-baseline gap-2">
-                      <span
-                        className="font-sans text-[22px] font-medium tracking-[-0.02em] text-white"
-                        style={{ fontVariationSettings: '"opsz" 144' }}
-                      >
-                        {speakers.length}
-                      </span>
-                      <span className="text-[12.5px] font-medium text-white/60">
-                        Speaker{speakers.length === 1 ? "" : "s"}
-                      </span>
-                    </div>
-                  )}
-                  {talks.length > 0 && (
-                    <div className="flex items-baseline gap-2">
-                      <span
-                        className="font-sans text-[22px] font-medium tracking-[-0.02em] text-white"
-                        style={{ fontVariationSettings: '"opsz" 144' }}
-                      >
-                        {talks.length}
-                      </span>
-                      <span className="text-[12.5px] font-medium text-white/60">
-                        Talk{talks.length === 1 ? "" : "s"} online
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+      {story}
+
+      {/* Speakers: a swipeable row for Signature events, a grid otherwise. */}
+      {speakers.length > 0 &&
+        (isFlagship ? (
+          <section className="st-wrap pb-10 md:pb-20">
+            <SpeakerLineup speakers={speakers}>
+              <SpeakerCarousel speakers={speakers} />
+            </SpeakerLineup>
           </section>
-
-          {/* Blurb — the story, one paragraph per blank line in the source
-              text, spanning the section's full width. */}
-          {event.blurb && (
-            <section className="mx-auto max-w-[1100px] px-5 py-16 md:px-6 md:py-20">
-              <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">The story</div>
-              <div className="space-y-4">
-                {event.blurb.split("\n\n").map((para, i) => (
-                  <p
-                    key={i}
-                    className="text-[16.5px] leading-[1.7] text-[#2a2521] md:text-[17.5px]"
-                  >
-                    {para}
-                  </p>
+        ) : (
+          <EventSection title="Speakers">
+            <SpeakerLineup speakers={speakers}>
+              <div className="grid grid-cols-2 gap-x-2 gap-y-6 md:grid-cols-3 lg:grid-cols-4">
+                {speakers.map((s) => (
+                  <SpeakerCard key={s.slug} speaker={s} />
                 ))}
               </div>
-            </section>
-          )}
-
-          {/* Speaker lineup — swipeable on every breakpoint, not a grid;
-              arrow controls + a visible scrollbar kick in from md up. */}
-          {speakers.length > 0 && (
-            <section className="bg-white">
-              <div className="mx-auto max-w-[1100px] py-20 md:py-24">
-                <SpeakerLineup speakers={speakers}>
-                  <SpeakerCarousel speakers={speakers} />
-                </SpeakerLineup>
-              </div>
-            </section>
-          )}
-        </>
-      ) : (
-        <>
-          {/* Hero */}
-          <section className="bg-white pt-40 pb-12 md:pt-48 md:pb-16">
-            <div className="mx-auto max-w-[1100px] px-5 md:px-6">
-              <div
-                className="font-ui text-[12px] font-semibold text-[#b91404]"
-              >
-                {kicker || "Event"}
-              </div>
-              <h1
-                className="mt-6 font-sans tracking-[-0.025em] text-[#000000] balance"
-                style={{
-                  fontSize: "clamp(2.5rem, 6vw, 5rem)",
-                  lineHeight: 0.98,
-                  fontWeight: 500,
-                  fontVariationSettings: '"opsz" 144',
-                }}
-              >
-                {event.title}
-              </h1>
-              {event.tagline && (
-                <p className="mt-6 text-[18px] leading-[1.5] text-[#2a2521] md:text-[20px]">
-                  {event.tagline}
-                </p>
-              )}
-              {meta && (
-                <div className="mt-6 text-[15px] font-medium text-[#6b6459]">
-                  {meta}
-                </div>
-              )}
-              {(speakers.length > 0 || talks.length > 0) && (
-                <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-[rgba(0,0,0,0.10)] pt-6">
-                  {speakers.length > 0 && (
-                    <div className="flex items-baseline gap-2">
-                      <span
-                        className="font-sans text-[22px] font-medium tracking-[-0.02em] text-[#000000]"
-                        style={{ fontVariationSettings: '"opsz" 144' }}
-                      >
-                        {speakers.length}
-                      </span>
-                      <span className="text-[12.5px] font-medium text-[#6b6459]">
-                        Speaker{speakers.length === 1 ? "" : "s"}
-                      </span>
-                    </div>
-                  )}
-                  {talks.length > 0 && (
-                    <div className="flex items-baseline gap-2">
-                      <span
-                        className="font-sans text-[22px] font-medium tracking-[-0.02em] text-[#000000]"
-                        style={{ fontVariationSettings: '"opsz" 144' }}
-                      >
-                        {talks.length}
-                      </span>
-                      <span className="text-[12.5px] font-medium text-[#6b6459]">
-                        Talk{talks.length === 1 ? "" : "s"} online
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-              {event.ticketUrl && (
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <TicketLink
-                    href={event.ticketUrl}
-                    placement="Event page"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-primary"
-                  >
-                    {event.linkLabel ?? "Get tickets"}
-                  </TicketLink>
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* Hero image */}
-          {event.heroImageUrl && (
-            <section className="mx-auto max-w-[1180px] px-5 pb-16 md:px-6 md:pb-20">
-              <div
-                className="relative aspect-[16/9] w-full overflow-hidden rounded-[var(--radius-md)]"
-                style={{ background: KIND_GRADIENT[event.kind] }}
-              >
-                {motifFor(event) && <ProgrammeMotif motif={motifFor(event)!} />}
-                <PhotoFill
-                  src={event.heroImageUrl}
-                  alt={event.title}
-                  sizes="(max-width: 1180px) 100vw, 1180px"
-                  priority
-                />
-              </div>
-            </section>
-          )}
-
-          {/* Blurb — the story, one paragraph per blank line in the source text */}
-          {event.blurb && (
-            <section className="mx-auto max-w-[1100px] px-5 pb-16 md:px-6 md:pb-20">
-              <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">The story</div>
-              <div className="space-y-4">
-                {event.blurb.split("\n\n").map((para, i) => (
-                  <p
-                    key={i}
-                    className="text-[16.5px] leading-[1.7] text-[#2a2521] md:text-[17.5px]"
-                  >
-                    {para}
-                  </p>
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* Speaker lineup */}
-          {speakers.length > 0 && (
-            <section className="bg-white">
-              <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
-                <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">The lineup</div>
-                <h2
-                  className="mt-4 font-sans tracking-[-0.025em] text-[#000000] balance"
-                  style={{
-                    fontSize: "clamp(1.65rem, 3vw, 2.25rem)",
-                    lineHeight: 1.1,
-                    fontWeight: 500,
-                    fontVariationSettings: '"opsz" 144',
-                  }}
-                >
-                  Speakers
-                </h2>
-                <SpeakerLineup speakers={speakers}>
-                  <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-                    {speakers.map((s) => (
-                      <SpeakerCard key={s.slug} speaker={s} />
-                    ))}
-                  </div>
-                </SpeakerLineup>
-              </div>
-            </section>
-          )}
-        </>
-      )}
+            </SpeakerLineup>
+          </EventSection>
+        ))}
 
       {/* Talks */}
       {talks.length > 0 && (
-        <section className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
-          <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">Watch</div>
-          <h2
-            className="mt-4 font-sans tracking-[-0.025em] text-[#000000] balance"
-            style={{
-              fontSize: "clamp(1.65rem, 3vw, 2.25rem)",
-              lineHeight: 1.1,
-              fontWeight: 500,
-              fontVariationSettings: '"opsz" 144',
-            }}
-          >
-            {isFlagship ? "Talks from the day" : "Talks from the night"}
-          </h2>
+        <EventSection title={isFlagship ? "Talks from the day" : "Talks from the night"}>
           <EventTalkGrid talks={talks} />
-          <Link
-            href="/talks"
-            className="mt-10 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-[#b91404]"
-          >
+          <Link href="/talks" className="st-btn st-k mt-6 w-full gap-2 sm:mt-8 sm:w-auto">
             See the full talk archive
-            <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+            <ArrowRight className="h-4 w-4" strokeWidth={2} />
           </Link>
-        </section>
+        </EventSection>
       )}
 
       {/* Photo gallery teaser */}
       {photos.length > 0 && (
-        <section className="bg-white">
-          <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
-            <div className="mb-3  text-[20px] font-medium tracking-[-0.01em] text-[#000000]">Relive it</div>
-            <h2
-              className="mt-4 font-sans tracking-[-0.025em] text-[#000000] balance"
-              style={{
-                fontSize: "clamp(1.65rem, 3vw, 2.25rem)",
-                lineHeight: 1.1,
-                fontWeight: 500,
-                fontVariationSettings: '"opsz" 144',
-              }}
-            >
-              {isFlagship ? "Photos from the day" : "Photos from the night"}
-            </h2>
-            <div className="mt-10 grid grid-cols-3 gap-2 sm:gap-3 md:grid-cols-6">
-              {photos.slice(0, 6).map((photo) => (
-                <div
-                  key={photo.id}
-                  className="relative aspect-square overflow-hidden rounded-[var(--radius-md)] bg-[#1a1714]"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={photo.thumbUrl}
-                    alt=""
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-            <Link
-              href={`/events/${event.slug}/gallery`}
-              className="btn-red mt-10"
-            >
-              <Images className="h-4 w-4" strokeWidth={2.25} />
-              See the full gallery
-              <span className="text-white/75">
-                ({photos.length} photo{photos.length === 1 ? "" : "s"})
-              </span>
-            </Link>
-          </div>
-        </section>
+        <GalleryTeaser
+          title={isFlagship ? "Photos from the day" : "Photos from the night"}
+          href={`/events/${event.slug}/gallery`}
+          photos={photos}
+        />
       )}
 
       {/* Live "recent events" band, shared with every other event page. */}

@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import PhotoFill from "@/components/PhotoFill";
+import CarouselArrows from "@/components/CarouselArrows";
+import ImageViewer from "@/components/ImageViewer";
 
 export type Illustration = { file: string; name: string; topic: string };
 
@@ -12,7 +13,16 @@ export type Illustration = { file: string; name: string; topic: string };
  * it reads as scrollable. Motion is deliberately not gated on
  * prefers-reduced-motion.
  */
-export default function IllustrationCarousel({ items }: { items: readonly Illustration[] }) {
+export default function IllustrationCarousel({
+  items,
+  title,
+  intro,
+}: {
+  items: readonly Illustration[];
+  title: string;
+  intro: React.ReactNode;
+}) {
+  const [viewing, setViewing] = useState<number | null>(null);
   const ref = useRef<HTMLUListElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
@@ -44,6 +54,11 @@ export default function IllustrationCarousel({ items }: { items: readonly Illust
 
   return (
     <div className="relative">
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="ev-h2 min-w-0">{title}</h2>
+        <CarouselArrows what="illustration" onStep={step} canPrev={canPrev} canNext={canNext} />
+      </div>
+      <p className="ev-lede">{intro}</p>
       <ul
         ref={ref}
         onScroll={update}
@@ -75,21 +90,20 @@ export default function IllustrationCarousel({ items }: { items: readonly Illust
             drag.current.moved = false;
           }
         }}
-        className="carousel-scrollbar -mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth px-3 pb-2 md:mx-0 md:cursor-grab md:px-0"
+        className="carousel-scrollbar ev-body -mx-3 flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth px-3 pb-2 md:mx-0 md:cursor-grab md:px-0"
         style={{ scrollPaddingLeft: 12 }}
         aria-label="Live illustrations from Signal"
       >
-        {items.map((item) => (
+        {items.map((item, i) => (
           <li
             key={item.file}
             className="w-[82%] shrink-0 snap-start md:w-[calc((100%-16px)/2.25)]"
           >
-            <a
-              href={`/images/signal-illustrations/${item.file}.jpg`}
-              target="_blank"
-              rel="noreferrer"
-              draggable={false}
-              className="block"
+            <button
+              type="button"
+              onClick={() => setViewing(i)}
+              aria-label={`Open the illustration of ${item.name}'s talk`}
+              className="block w-full cursor-zoom-in"
             >
               <div className="relative aspect-video w-full overflow-hidden rounded-[var(--radius-md)] bg-[#f1f1f1]">
                 <PhotoFill
@@ -99,7 +113,7 @@ export default function IllustrationCarousel({ items }: { items: readonly Illust
                   hoverZoom={false}
                 />
               </div>
-            </a>
+            </button>
             <div className="mt-3 text-[18px] font-bold text-black">
               {item.name}
             </div>
@@ -107,26 +121,19 @@ export default function IllustrationCarousel({ items }: { items: readonly Illust
           </li>
         ))}
       </ul>
-      <div className="mt-6 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => step(-1)}
-          disabled={!canPrev}
-          aria-label="Previous illustration"
-          className="flex h-12 w-12 items-center justify-center rounded-[6px] bg-black text-white transition disabled:opacity-35"
-        >
-          <ArrowLeft className="h-5 w-5" strokeWidth={2} />
-        </button>
-        <button
-          type="button"
-          onClick={() => step(1)}
-          disabled={!canNext}
-          aria-label="Next illustration"
-          className="flex h-12 w-12 items-center justify-center rounded-[6px] bg-black text-white transition disabled:opacity-35"
-        >
-          <ArrowRight className="h-5 w-5" strokeWidth={2} />
-        </button>
-      </div>
+      {viewing !== null && (
+        <ImageViewer
+          label="Live illustration"
+          images={items.map((item) => ({
+            src: `/images/signal-illustrations/${item.file}.jpg`,
+            alt: `Live illustration of ${item.name}'s talk: ${item.topic.toLowerCase()}`,
+            title: item.name,
+          }))}
+          index={viewing}
+          onIndex={setViewing}
+          onClose={() => setViewing(null)}
+        />
+      )}
     </div>
   );
 }

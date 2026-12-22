@@ -7,9 +7,18 @@
 .ev-row:nth-child(3n+2) .ev-info{background:#f1f1f1;color:#000}
 .ev-row:nth-child(3n) .ev-info{background:#e62b1e;color:#fff}
 .voice-brand .ev-info h3{font-size:40px;line-height:1.05}
+.ev-info .st-d.ev-card-date{margin-bottom:auto;padding-bottom:24px}
 @media(max-width:700px){
- .ev-list{gap:24px}
- .ev-row,.ev-row:nth-child(even){grid-template-columns:minmax(0,1fr);grid-template-areas:"ph" "info";gap:6px;min-height:0}
- .ev-ph{min-height:0;aspect-ratio:4/3}
- .voice-brand .ev-info h3{font-size:30px}
+ .ev-list{gap:8px}
+ .ev-row,.ev-row:nth-child(even){display:flex;flex-direction:column;gap:0;min-height:0}
+ /* One card per event: photo joined to a grey block, about two to a screen. */
+ .ev-card{display:flex;flex-direction:column;overflow:hidden;border-radius:6px;background:#f1f1f1}
+ .ev-card>.ev-card-ph.st-t{border-radius:0;min-height:0;width:100%;aspect-ratio:2/1;flex:none}
+ .ev-card>.ev-card-body.st-t{border-radius:0;margin:0;padding:14px 16px 16px;background:#f1f1f1;color:#000;justify-content:flex-start;flex:none}
+ .ev-card .ev-card-date.ev-card-date{margin:0;padding:0;font-size:14px;font-weight:600;line-height:1.35}
+ .voice-brand .ev-card .ev-card-body h3{margin:6px 0 0;font-size:22px;line-height:1.1}
+ .ev-card .ev-card-more{display:none}
+ .voice-brand .ev-title .st-lib h1{font-size:clamp(34px,11vw,44px)}
+ .voice-brand .ev-title .st-lib{padding-bottom:28px}
 }
+.voice-brand .ev-title h1{max-width:100%;overflow-wrap:anywhere}

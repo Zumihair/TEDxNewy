@@ -15,7 +15,13 @@ export const revalidate = 60;
 
 // Soonest first for the upcoming list.
 export default async function SalonsPage() {
-  const salonEvents = await getEvents({ kind: "salon" });
+  // Salon events are the CMS "salon" and "special" kinds alike. The two with
+  // their own pages are written out below, so they are not listed twice.
+  const salonEvents = (await getEvents()).filter(
+    (s) =>
+      s.kind !== "flagship" &&
+      !["youth-futures-lab", "60-second-talk-night"].includes(s.slug),
+  );
   const upcoming = salonEvents
     .filter((s) => s.status === "announced")
     .sort(byDateAscending);
@@ -37,8 +43,8 @@ export default async function SalonsPage() {
 
       {/* Upcoming salons (only shown when one is announced) */}
       {upcoming.length > 0 && (
-        <section className="st-wrap pb-4 pt-14 md:pt-20">
-          <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Coming up</h2>
+        <section className="st-wrap pb-0 pt-10 md:pb-4 md:pt-20">
+          <h2 className="mb-4 text-[34px] md:mb-6 leading-[1.05] md:text-[44px]">Coming up</h2>
           <div className="ev-list">
             {upcoming.map((s) => (
               <EventRow
@@ -62,8 +68,8 @@ export default async function SalonsPage() {
       {/* Past salons. The 60-Second Talk Night and Youth Futures Lab are both
           "special" in the events CMS, so neither flows into the salon list
           above; we surface them here explicitly alongside it. */}
-      <section className="st-wrap pb-16 pt-14 md:pb-20 md:pt-20">
-        <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Past salons</h2>
+      <section className="st-wrap pb-10 pt-10 md:pb-20 md:pt-20">
+        <h2 className="mb-4 text-[34px] md:mb-6 leading-[1.05] md:text-[44px]">Past salons</h2>
 
         <div className="ev-list">
           <EventRow

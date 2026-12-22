@@ -41,11 +41,11 @@ export default function RolesBoard({ roles }: { roles: VolunteerRole[] }) {
                 onClick={() => pick(r.slug)}
                 aria-pressed={on}
                 className={
-                  "st-t flex min-h-[92px] w-full items-center justify-between gap-3 px-6 py-5 text-left " +
+                  "st-t flex min-h-[60px] w-full items-center justify-between gap-3 px-5 py-3 text-left md:min-h-[92px] md:px-6 md:py-5 " +
                   (on ? "st-r" : "st-g text-black hover:bg-[#e6e6e6]")
                 }
               >
-                <span className="font-sans text-[20px] font-bold leading-[1.15] md:text-[23px]" style={{ fontStretch: "118%" }}>
+                <span className="font-sans text-[18px] font-bold leading-[1.2] md:text-[23px]" style={{ fontStretch: "118%" }}>
                   {r.title}
                 </span>
                 <svg aria-hidden className="shrink-0" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">

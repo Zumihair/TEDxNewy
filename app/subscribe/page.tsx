@@ -1,9 +1,9 @@
-import Image from "next/image";
 import PhotoFill from "@/components/PhotoFill";
 import Link from "next/link";
-import { ArrowUpRight, Calendar, Mic, Sparkles } from "lucide-react";
-import { ORG } from "@/lib/data";
+import { Calendar, Mic, Sparkles } from "lucide-react";
 import SubmitLockForm from "@/components/SubmitLockForm";
+import CloseButton from "./CloseButton";
+import "./subscribe.css";
 
 export const metadata = {
   alternates: { canonical: "/subscribe" },
@@ -19,76 +19,38 @@ export const metadata = {
 
 export default function SubscribePage() {
   return (
-    <main className="min-h-[100vh] bg-white text-[#000000]">
-      <div className="mx-auto grid min-h-[100vh] max-w-[1240px] gap-10 px-5 py-8 md:grid-cols-[1.05fr_1fr] md:gap-14 md:px-10 md:py-10 lg:gap-20">
-        {/* Words */}
-        <div className="flex flex-col">
-          <Link
-            href="/"
-            aria-label="TEDxNewy home"
-            className="inline-flex w-fit items-center self-start"
-          >
-            <Image
-              src="/brand/tedxnewy-black.png"
-              alt="TEDxNewy"
-              width={680}
-              height={170}
-              priority
-              className="h-7 w-auto md:h-8"
-            />
-          </Link>
+    <main className="sb">
+      <div className="sb-bar">
+        <Link href="/" aria-label="TEDxNewy home" className="flex min-h-[44px] items-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/lockups/TEDxNewy-Standard-black.svg"
+            alt="TEDxNewy"
+            width={1413}
+            height={256}
+            className="h-[22px] w-auto min-[701px]:h-[26px]"
+          />
+        </Link>
+        <CloseButton />
+      </div>
 
-          {/* On a phone the photo comes next, as a 3:1 strip, then the words. */}
-          <div className="relative mt-6 aspect-[3/1] overflow-hidden rounded-[6px] bg-[#f1f1f1] md:hidden">
-            <PhotoFill
-              src="https://ob67nrhuhoyfvgao.public.blob.vercel-storage.com/event-photos/60-second-talk-night/60-second-talk-night_004.webp"
-              alt=""
-              sizes="100vw"
-              priority
-              quality={90}
-              hoverZoom={false}
-              objectPosition="42% 45%"
-            />
-          </div>
-
-          <div className="flex flex-1 flex-col justify-center py-10 md:py-16">
-            <h1
-              className="font-sans tracking-[-0.03em] text-[#000000] balance"
-              style={{
-                fontSize: "clamp(2.5rem, 6vw, 4.5rem)",
-                lineHeight: 0.98,
-                fontWeight: 500,
-                fontVariationSettings: '"opsz" 144',
-              }}
-            >
-              Get the next idea first.
-            </h1>
-
-            <p className="mt-6 max-w-[46ch] text-[16.5px] leading-[1.65] text-[#222] md:text-[17.5px]">
+      <div className="sb-grid">
+        {/* The sign-up comes first so it is on screen without scrolling. */}
+        <div className="st-t st-r sb-join">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/lockups/TEDxNewy-X-white.svg"
+            alt=""
+            aria-hidden
+            className="st-ghost sb-ghost"
+          />
+          <div className="st-z">
+            <h1 className="text-white">Get the next idea first.</h1>
+            <p>
               Subscribe and we&rsquo;ll email you the moment each talk lands and
               each new event is announced. No spam, no sponsor blasts.
             </p>
-
-            <ul className="mt-8 space-y-4">
-              <Promise
-                icon={<Mic className="h-4 w-4" strokeWidth={2.25} />}
-                text="New talks the moment they hit YouTube"
-              />
-              <Promise
-                icon={<Calendar className="h-4 w-4" strokeWidth={2.25} />}
-                text="First access when new events are announced"
-              />
-              <Promise
-                icon={<Sparkles className="h-4 w-4" strokeWidth={2.25} />}
-                text="Occasional behind-the-scenes from the crew"
-              />
-            </ul>
-
-            <SubmitLockForm
-              action="/api/subscribe"
-              method="post"
-              className="mt-10 flex max-w-[460px] flex-col gap-3"
-            >
+            <SubmitLockForm action="/api/subscribe" method="post" className="st-form">
               <label htmlFor="subscribe-email" className="sr-only">
                 Email
               </label>
@@ -99,71 +61,53 @@ export default function SubscribePage() {
                 required
                 placeholder="you@example.com"
                 autoComplete="email"
-                className="w-full rounded-[6px] border border-[rgba(0,0,0,0.3)] bg-white px-5 py-4 text-[16px] text-[#000000] placeholder:text-[#555] focus:border-[#e62b1e] focus:outline-none focus:ring-[3px] focus:ring-[#e62b1e]/30"
+                className="st-input w-full text-black placeholder:text-[#666] focus:outline-none focus:ring-[3px] focus:ring-black"
               />
-              <button type="submit" className="btn-red w-full">
+              <button type="submit" className="st-btn st-k">
                 Sign me up
-                <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
               </button>
-              <p className="text-[12.5px] text-[#555]">
-                One-tap unsubscribe in every email.
-              </p>
             </SubmitLockForm>
+            <div className="st-fine">One-tap unsubscribe in every email.</div>
           </div>
-
-          <footer className="flex flex-col items-start justify-between gap-4 border-t border-[rgba(0,0,0,0.12)] pt-6 text-[12.5px] text-[#555] sm:flex-row sm:items-center">
-            <Link href="/" className="font-ui transition-colors hover:text-[#000000]">
-              ← Back to tedxnewy.com.au
-            </Link>
-            <div className="flex flex-wrap items-center gap-4">
-              <a
-                href={`https://instagram.com/${ORG.handles.instagram.replace(/^@/, "")}`}
-                target="_blank"
-                rel="noreferrer"
-                className="transition-colors hover:text-[#000000]"
-              >
-                Instagram
-              </a>
-              <a
-                href={`mailto:${ORG.email}`}
-                className="transition-colors hover:text-[#000000]"
-              >
-                {ORG.email}
-              </a>
-            </div>
-          </footer>
         </div>
 
-        {/* Photo: tall, desktop only */}
-        <div className="relative hidden overflow-hidden rounded-[6px] bg-[#f1f1f1] md:block md:min-h-[600px]">
-          <PhotoFill
-            src="https://ob67nrhuhoyfvgao.public.blob.vercel-storage.com/event-photos/60-second-talk-night/60-second-talk-night_004.webp"
-            alt="A TEDxNewy cube at the 60-Second Talk Night"
-            sizes="(min-width: 768px) 45vw, 100vw"
-            priority
-            quality={90}
-            hoverZoom={false}
-            objectPosition="40% 50%"
-          />
+        {/* Photo and promises read as one card. */}
+        <div className="st-t st-k sb-card">
+          <div className="sb-photo">
+            <PhotoFill
+              src="https://ob67nrhuhoyfvgao.public.blob.vercel-storage.com/event-photos/60-second-talk-night/60-second-talk-night_004.webp"
+              alt="A TEDxNewy cube at the 60-Second Talk Night"
+              sizes="(max-width: 900px) 100vw, 50vw"
+              priority
+              quality={90}
+              hoverZoom={false}
+              objectPosition="42% 45%"
+            />
+          </div>
+          <ul className="sb-list">
+            <Promise
+              icon={<Mic className="h-5 w-5" strokeWidth={2.25} />}
+              text="New talks the moment they hit YouTube"
+            />
+            <Promise
+              icon={<Calendar className="h-5 w-5" strokeWidth={2.25} />}
+              text="First access when new events are announced"
+            />
+            <Promise
+              icon={<Sparkles className="h-5 w-5" strokeWidth={2.25} />}
+              text="Occasional behind-the-scenes from the crew"
+            />
+          </ul>
         </div>
       </div>
     </main>
   );
 }
 
-function Promise({
-  icon,
-  text,
-}: {
-  icon: React.ReactNode;
-  text: string;
-}) {
+function Promise({ icon, text }: { icon: React.ReactNode; text: string }) {
   return (
-    <li className="flex items-center gap-3 text-[15px] text-[#222]">
-      <span
-        className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] bg-[#f1f1f1] text-[#e62b1e]"
-        aria-hidden
-      >
+    <li>
+      <span className="text-[#e62b1e]" aria-hidden>
         {icon}
       </span>
       <span>{text}</span>

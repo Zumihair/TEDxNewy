@@ -1,14 +1,5 @@
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Calendar,
-  Clock,
-  MapPin,
-  Users,
-  Sparkles,
-  HeartHandshake,
-  Wrench,
-} from "lucide-react";
+import { ArrowRight, Calendar, Clock, MapPin, Users, Sparkles, HeartHandshake, Wrench } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import PhotoFill from "@/components/PhotoFill";
 import {
@@ -298,11 +289,11 @@ export default async function YouthFuturesLabPage() {
       >
         <Link href="/subscribe" className="st-btn st-r gap-2">
           Subscribe to find out when
-          <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+          <ArrowRight className="h-4 w-4" strokeWidth={2} />
         </Link>
         <Link href="/salons" className="st-btn st-o gap-2">
           See all Salons
-          <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+          <ArrowRight className="h-4 w-4" strokeWidth={2} />
         </Link>
       </EventCallout>
       {/* Live "recent events" band, shared with every other event page. */}

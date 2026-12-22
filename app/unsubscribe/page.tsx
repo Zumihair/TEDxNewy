@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { getAdminSupabase } from "@/lib/supabase-admin";
 import { confirmUnsubscribe } from "./actions";
 
@@ -65,40 +64,31 @@ export default async function UnsubscribePage({
   const c = COPY[view];
 
   return (
-    <section className="relative overflow-hidden bg-white pt-40 pb-32">
-      <div className="relative mx-auto max-w-[720px] px-5 md:px-6">
-        <h1
-          className="font-sans font-bold leading-[0.98] tracking-[-0.02em]"
-          style={{ fontSize: "clamp(2.25rem, 6vw, 3.75rem)" }}
-        >
-          {c.title.split(".")[0]}
-          {c.title.includes(".") && (
-            <span style={{ color: "#e62b1e", fontStyle: "italic" }}>.</span>
-          )}
-        </h1>
-        <p className="mt-7 max-w-xl text-[17px] leading-[1.65] text-[#3d342e] md:text-[18.5px]">
-          {c.body}
-        </p>
-
-        <div className="mt-10 flex flex-wrap items-center gap-3">
-          {view === "confirm" && (
-            <form action={confirmUnsubscribe}>
-              <input type="hidden" name="token" value={token} />
-              <button type="submit" className="btn-primary">
-                Unsubscribe me
-              </button>
-            </form>
-          )}
-          {(view === "done" || view === "already" || view === "invalid") && (
-            <Link href="/subscribe" className="btn-secondary">
-              Resubscribe
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
+    <section className="st-top bg-white pb-16 max-[700px]:pb-8">
+      <div className="st-wrap">
+        <div className="st-t st-k flex min-h-[380px] flex-col justify-end px-6 py-10 md:min-h-[480px] md:px-12 md:py-14">
+          <h1 className="max-w-[12em] text-[38px] text-white md:text-[68px]">{c.title}</h1>
+          <p className="mt-4 max-w-[36em] text-[16px] leading-[1.55] text-white md:mt-6 md:text-[19px]">
+            {c.body}
+          </p>
+          <div className="mt-7 flex flex-col gap-2 min-[701px]:flex-row md:mt-9">
+            {view === "confirm" && (
+              <form action={confirmUnsubscribe}>
+                <input type="hidden" name="token" value={token} />
+                <button type="submit" className="st-btn st-r w-full">
+                  Unsubscribe me
+                </button>
+              </form>
+            )}
+            {(view === "done" || view === "already" || view === "invalid") && (
+              <Link href="/subscribe" className="st-btn st-r">
+                Resubscribe
+              </Link>
+            )}
+            <Link href="/" className="st-btn st-w">
+              Back to home
             </Link>
-          )}
-          <Link href="/" className="btn-secondary">
-            Back to home
-            <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
-          </Link>
+          </div>
         </div>
       </div>
     </section>

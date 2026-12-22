@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { ArrowUpRight, RotateCcw } from "lucide-react";
+import { ArrowRight, RotateCcw } from "lucide-react";
 
 export default function GlobalError({
   error,
@@ -55,7 +55,7 @@ export default function GlobalError({
             className="btn-primary"
           >
             Back to home
-            <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+            <ArrowRight className="h-4 w-4" strokeWidth={2} />
           </Link>
         </div>
       </div>

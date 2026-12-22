@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { trackGetTickets } from "@/lib/pixel-events";
 
 /**
@@ -120,7 +120,7 @@ export default function StickyTicketButton({
             </span>
           </>
         )}
-        <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={2} />
+        <ArrowRight className="h-4 w-4 shrink-0" strokeWidth={2} />
       </a>
     </div>
   );

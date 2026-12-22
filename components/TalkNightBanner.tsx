@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight, X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 
 /**
  * Dismissible site-wide promo for the 60-Second Talk Night.
@@ -133,7 +133,7 @@ export default function TalkNightBanner() {
             className="btn-white btn-auto mt-3.5"
           >
             Register now
-            <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.25} />
+            <ArrowRight className="h-3.5 w-3.5" strokeWidth={2.25} />
           </Link>
         </div>
       </div>

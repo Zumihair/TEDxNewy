@@ -8,7 +8,7 @@ import PhotoFill from "@/components/PhotoFill";
  * tile links to the partner's website.
  *
  * Desktop is a wide collage in two staggered rows. On a phone the same tiles
- * run down a tall column you scroll through. Later tiles sit over earlier
+ * run down two staggered columns you scroll through. Later tiles sit over earlier
  * ones, so names live at the top left of a tile where nothing covers them.
  * Positions are CSS variables (--d* desktop, --m* mobile), so this is plain
  * CSS with no client JS.
@@ -89,11 +89,11 @@ const DESKTOP: Pos[] = [
   ["82%", "45.7%", "18%", "-4deg"],
 ];
 
-/** One column, alternating sides, each photo overlapping the one above. */
+/** Two staggered columns on a phone, each photo overlapping the one above. */
 const MOBILE: Pos[] = Array.from({ length: 12 }, (_, i) => [
-  i % 2 === 0 ? "3%" : "33%",
-  `${(i * 8).toFixed(1)}%`,
-  "64%",
+  i % 2 === 0 ? "1%" : "48%",
+  `${(((Math.floor(i / 2) * 0.46 + (i % 2) * 0.2) / 3.05) * 100).toFixed(2)}%`,
+  "51%",
   `${i % 2 === 0 ? -3 : 3}deg`,
 ]);
 
@@ -107,7 +107,7 @@ export default function ActivatingCollage({
     .filter((s) => s.photo);
 
   return (
-    <div className="relative mx-auto aspect-[1/5.5] w-full max-w-[1100px] md:aspect-[1100/560]">
+    <div className="relative mx-auto aspect-[1/3.05] w-full max-w-[1100px] md:aspect-[1100/560]">
       {shots.map(({ p, i, photo }) => {
         const d = DESKTOP[i % DESKTOP.length];
         const m = MOBILE[i % MOBILE.length];

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import SubmitLockForm from "@/components/SubmitLockForm";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import PhotoFill from "@/components/PhotoFill";
@@ -76,7 +76,7 @@ function ArtistCard() {
         className="mt-3 inline-flex items-center gap-1.5 text-[16px] font-bold text-[#e62b1e] min-h-[44px]"
       >
         See more of Jenni&rsquo;s work
-        <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+        <ArrowRight className="h-4 w-4" strokeWidth={2} />
       </a>
     </>
   );
@@ -180,7 +180,7 @@ export default async function SignalPage() {
                 partners and volunteers who made it happen.
               </p>
             </div>
-            <div className="st-t mt-10 bg-white p-6">
+            <div className="st-t mt-6 bg-white p-5 md:mt-10 md:p-6">
               <p className="text-[16px] font-semibold text-[#555]">
                 Signal was made possible thanks to the generosity of
               </p>
@@ -197,9 +197,9 @@ export default async function SignalPage() {
 
       {/* THE SPEAKERS */}
       <section className="bg-white">
-        <div className="mx-auto max-w-[1440px] pb-14 md:px-6 md:pb-20">
+        <div className="st-wrap pb-10 md:pb-20">
           <SpeakerLineup speakers={speakers}>
-            <SpeakerCarousel speakers={speakers} hideLabel />
+            <SpeakerCarousel speakers={speakers} />
           </SpeakerLineup>
         </div>
       </section>
@@ -211,10 +211,10 @@ export default async function SignalPage() {
       <EventSection title="Talks from the day">
         {talks.length > 0 ? (
           <>
-            <EventTalkGrid talks={talks} />
-            <Link href="/talks" className="st-btn st-k mt-8 w-full gap-2 sm:w-auto">
+            <EventTalkGrid talks={talks} phoneHidden={["Kelvin Kong"]} />
+            <Link href="/talks" className="st-btn st-k mt-6 w-full gap-2 sm:mt-8 sm:w-auto">
               See the full talk archive
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+              <ArrowRight className="h-4 w-4" strokeWidth={2} />
             </Link>
           </>
         ) : (
@@ -226,11 +226,25 @@ export default async function SignalPage() {
       </EventSection>
 
       {/* LIVE ILLUSTRATIONS: drawn during the talks by Sketch It Live. */}
-      <EventSection
-        title="Signal, drawn live."
-        intro="Alex Wegner from Sketch It Live illustrated every talk as it happened on stage. Here is each one."
-      >
-        <IllustrationCarousel items={ILLUSTRATIONS} />
+      <EventSection>
+        <IllustrationCarousel
+          items={ILLUSTRATIONS}
+          title="Signal, drawn live."
+          intro={
+            <>
+              Alex Wegner from{" "}
+              <a
+                href="https://www.sketchitlive.com.au"
+                target="_blank"
+                rel="noreferrer"
+                className="font-bold text-[#e62b1e] underline underline-offset-4"
+              >
+                Sketch It Live
+              </a>{" "}
+              illustrated every talk as it happened on stage. Here is each one.
+            </>
+          }
+        />
         <a
           href="https://www.sketchitlive.com.au"
           target="_blank"
@@ -238,7 +252,7 @@ export default async function SignalPage() {
           className="st-btn st-k mt-8 w-full gap-2 sm:w-auto"
         >
           Learn more about Sketch It Live
-          <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
+          <ArrowRight className="h-4 w-4" strokeWidth={2.25} />
         </a>
       </EventSection>
 
@@ -260,7 +274,7 @@ export default async function SignalPage() {
 
       {/* THE ARTIST, phone only: sits under the photos from the day. On
           desktop the artist is the second column beside the story. */}
-      <section className="st-wrap pb-14 md:hidden">
+      <section className="st-wrap pb-10 md:hidden">
         <div className="st-t st-g p-6">
           <ArtistCard />
         </div>
@@ -268,13 +282,13 @@ export default async function SignalPage() {
 
       {/* ACTIVATING PARTNERS: black band with the collage. */}
       <section className="st-theatre">
-        <div className="st-wrap py-14 md:py-20">
+        <div className="st-wrap py-10 md:py-20">
           <h2 className="ev-h2 text-white">Activating partners</h2>
           <p className="mt-4 text-[16px] leading-[1.65] text-[#d6d6d6] md:text-[18px]">
             The businesses and organisations who brought the foyer and the day
             to life.
           </p>
-          <div className="mt-10">
+          <div className="mt-6 md:mt-10">
             <ActivatingCollage partners={activating} />
           </div>
         </div>
@@ -287,14 +301,14 @@ export default async function SignalPage() {
       >
         <ul className="grid grid-cols-2 gap-2 md:grid-cols-4">
           {SIGNAL_COMMUNITY_PARTNERS.map((name) => (
-            <li key={name} className="st-t st-g flex items-center p-5 text-[16px] font-bold leading-[1.3] text-black md:text-[18px]">
+            <li key={name} className="st-t st-g flex items-center px-4 py-3 text-[16px] md:p-5 font-bold leading-[1.3] text-black md:text-[18px]">
               {name}
             </li>
           ))}
         </ul>
         <Link href="/sponsors" className="st-btn st-o mt-8 w-full gap-2 sm:w-auto">
           See all our partners
-          <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+          <ArrowRight className="h-4 w-4" strokeWidth={2} />
         </Link>
       </EventSection>
 
@@ -302,7 +316,7 @@ export default async function SignalPage() {
 
       {/* STAY IN THE LOOP: red, so it reads apart from the footer below it. */}
       <section id="stay" className="st-r">
-        <div className="st-wrap py-14 md:py-20">
+        <div className="st-wrap py-10 md:py-20">
           <h2 className="ev-h2 text-white">Be first to hear what&rsquo;s next.</h2>
           <p className="mt-4 text-[16px] leading-[1.65] md:text-[18px]">
             Leave your email and we&rsquo;ll send the photos and video from
@@ -328,7 +342,7 @@ export default async function SignalPage() {
             />
             <button type="submit" className="st-btn st-k gap-2">
               Keep me posted
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+              <ArrowRight className="h-4 w-4" strokeWidth={2} />
             </button>
             <p className="text-[14px]">
               By entering your email, you agree to receive marketing emails

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import PageHero from "@/components/PageHero";
 import PhotoFill from "@/components/PhotoFill";
@@ -156,7 +156,7 @@ export default async function MediaPage() {
                   <h3 className="text-[19px] text-black group-hover:text-[#e62b1e]">{event.title}</h3>
                   <div className="mt-auto flex items-center justify-between gap-2 pt-3 text-[14px] text-[#444]">
                     <span>{event.dateLabel ?? event.shortDate}</span>
-                    <ArrowUpRight className="h-5 w-5 shrink-0 text-[#e62b1e]" strokeWidth={2.25} aria-hidden />
+                    <ArrowRight className="h-5 w-5 shrink-0 text-[#e62b1e]" strokeWidth={2.25} aria-hidden />
                   </div>
                 </div>
               </Link>
@@ -215,7 +215,7 @@ export default async function MediaPage() {
             </a>
             <Link href="/contact" className="st-btn st-w gap-2">
               Contact form
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+              <ArrowRight className="h-4 w-4" strokeWidth={2} />
             </Link>
           </div>
         </div>

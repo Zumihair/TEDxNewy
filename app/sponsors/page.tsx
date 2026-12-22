@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import GoArrow from "@/components/home/GoArrow";
 import PageHero from "@/components/PageHero";
 import PhotoFill from "@/components/PhotoFill";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
@@ -37,53 +37,38 @@ export default function SponsorsPage() {
       />
 
       {/* Partner list: primary pair, divider, supporting four (PartnerTiers). */}
-      <section className="mx-auto max-w-[1000px] px-5 pb-20 pt-4 md:px-6 md:pb-24">
-        <p className="mb-10 text-center text-[16.5px] leading-[1.6] text-[#222] md:mb-12 md:text-[17.5px]">
-          This year has been made possible thanks to:
-        </p>
+      <section className="st-wrap py-12 md:py-20">
+        <h2 className="mb-8 text-[26px] md:mb-12 md:text-[40px]">
+          This year has been made possible thanks to
+        </h2>
         <PartnerTiers variant="light" scale={2} />
       </section>
 
-      {/* Partner with us */}
-      <section className="bg-[#f1f1f1]">
-        <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
-          <div className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-            <div>
-              <h2
-                className="mt-5 max-w-[24ch] font-sans tracking-[-0.025em] text-[#000000] balance"
-                style={{
-                  fontSize: "clamp(1.85rem, 3.6vw, 2.75rem)",
-                  lineHeight: 1.05,
-                  fontWeight: 500,
-                  fontVariationSettings: '"opsz" 144',
-                }}
-              >
-                Back the next thinking from the Hunter.
-              </h2>
-              <p className="mt-5 text-[16px] leading-[1.65] text-[#222]">
-                The 2026 season runs four events with a curious in-person
-                audience across Newcastle and a YouTube reach on the global TEDx
-                network. Every dollar goes back into the room and the people in
-                it.
-              </p>
-              <Link
-                href="/partner"
-                className="btn-red mt-8"
-              >
-                Talk to us about 2027
-                <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
-              </Link>
-            </div>
-            <div
-              className="relative aspect-[4/3] overflow-hidden rounded-[6px]"
-            >
-              <PhotoFill
-                src="/images/participate/partners.webp"
-                alt="TEDxNewy organisers and partners at Reframe, 2025"
-                sizes="(max-width: 768px) 100vw, 50vw"
-                hoverZoom={false}
-              />
-            </div>
+      {/* Partner with us: photo and text as one card. */}
+      <section className="st-wrap pb-16 max-[700px]:pb-8">
+        <div className="grid overflow-hidden rounded-[6px] bg-black text-white md:grid-cols-2">
+          <div className="relative min-h-[230px] md:order-2 md:min-h-[480px]">
+            <PhotoFill
+              src="/images/participate/partners.webp"
+              alt="TEDxNewy organisers and partners at Reframe, 2025"
+              sizes="(max-width: 768px) 100vw, 50vw"
+              hoverZoom={false}
+            />
+          </div>
+          <div className="flex flex-col justify-end px-5 py-8 md:px-10 md:py-12">
+            <h2 className="text-[32px] text-white md:text-[48px]">
+              Back the next thinking from the Hunter.
+            </h2>
+            <p className="mt-4 max-w-[36em] text-[16px] leading-[1.6] text-white/85 md:text-[18px]">
+              The 2026 season runs four events with a curious in-person
+              audience across Newcastle and a YouTube reach on the global TEDx
+              network. Every dollar goes back into the room and the people in
+              it.
+            </p>
+            <Link href="/partner" className="st-btn st-r mt-7 md:self-start">
+              Talk to us about 2027
+              <GoArrow />
+            </Link>
           </div>
         </div>
       </section>

@@ -3,6 +3,7 @@ import { Mail } from "lucide-react";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import PageHero from "@/components/PageHero";
 import TeamPortrait from "@/components/team/TeamPortrait";
+import GoArrow from "@/components/home/GoArrow";
 import { getTeamMembers, type TeamMember } from "@/lib/cms-content";
 import { SOCIAL_BY_KEY, socialsOf } from "@/lib/social-catalogue";
 import { SocialIcon } from "@/components/SocialIcon";
@@ -92,7 +93,7 @@ export default async function TeamPage() {
       />
 
       {/* CREWS: crew heading beside a grid of matching cut-out portraits. */}
-      <section className="mx-auto max-w-[1100px] px-5 pb-8 md:px-6">
+      <section className="st-wrap pb-8">
         {members.length === 0 ? (
           <div className="my-20 rounded-[6px] bg-[#f1f1f1] px-6 py-20 text-center">
             <p className="mx-auto mt-4 max-w-[44ch] text-[16px] leading-[1.6] text-[#222]">
@@ -112,7 +113,7 @@ export default async function TeamPage() {
             <div
               key={crew.title}
               className={
-                "grid gap-8 py-12 md:grid-cols-[280px_1fr] md:gap-12 md:py-14 " +
+                "grid gap-6 py-9 md:grid-cols-[300px_1fr] md:gap-12 md:py-14 " +
                 (i > 0 ? "border-t border-[rgba(0,0,0,0.14)]" : "")
               }
             >
@@ -123,12 +124,12 @@ export default async function TeamPage() {
                 >
                   {crew.title}
                 </h2>
-                <p className="mt-3 max-w-[28ch] text-[16px] leading-[1.55] text-[#555] md:text-[14.5px]">
+                <p className="mt-2 text-[16px] leading-[1.5] text-[#555] md:mt-3 md:max-w-[28ch]">
                   {crew.blurb}
                 </p>
               </div>
 
-              <ul className="grid grid-cols-2 content-start gap-x-2 gap-y-8 lg:grid-cols-3">
+              <ul className="grid grid-cols-2 content-start gap-x-2 gap-y-6 lg:grid-cols-4">
                 {crew.people.map((m) => {
                   const line = oneLiner(m.bio);
                   return (
@@ -188,26 +189,21 @@ export default async function TeamPage() {
         )}
       </section>
 
-      {/* JOIN — the recruitment close, given real weight. */}
-      <section className="mx-auto max-w-[1440px] px-3 pb-20 pt-6 md:px-6 md:pb-24">
-        <div className="flex flex-col gap-8 rounded-[6px] bg-[#e62b1e] px-8 py-12 text-white md:flex-row md:items-center md:justify-between md:px-14 md:py-14">
+      {/* JOIN: the recruitment close, given real weight. */}
+      <section className="st-wrap pb-20 pt-6 max-[700px]:pb-10">
+        <div className="st-t st-r flex flex-col gap-6 px-6 py-10 md:flex-row md:items-center md:justify-between md:px-10 md:py-14">
           <div>
-            <h2
-              className="max-w-[18ch] font-sans font-medium leading-[1.02] tracking-[-0.03em] balance"
-              style={{ fontSize: "clamp(1.9rem, 3.6vw, 3rem)", fontVariationSettings: '"opsz" 144' }}
-            >
+            <h2 className="max-w-[18ch] text-[32px] text-white md:text-[44px]">
               Want to be on this page next year?
             </h2>
-            <p className="mt-4 max-w-[50ch] text-[16px] leading-[1.6] text-white/85">
+            <p className="mt-4 max-w-[50ch] text-[16px] leading-[1.6]">
               Year-round roles across every crew, no experience needed. Most volunteers
               come back the year after. Some end up running the whole thing.
             </p>
           </div>
-          <Link
-            href="/volunteer"
-            className="inline-flex shrink-0 items-center justify-center gap-2 min-h-12 rounded-[6px] bg-[#000000] px-8 py-4 font-sans text-[15px] font-medium text-white transition-all hover:-translate-y-0.5 hover:bg-black"
-          >
+          <Link href="/volunteer" className="st-btn st-k shrink-0">
             Apply to join
+            <GoArrow />
           </Link>
         </div>
       </section>

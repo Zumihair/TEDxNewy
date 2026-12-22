@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Search, X } from "lucide-react";
+import { ChevronDown, Search, X } from "lucide-react";
 import TalkModal from "@/components/TalkModal";
 import TalkThumb from "@/components/TalkThumb";
 import type { Talk } from "@/lib/data";
@@ -14,9 +14,6 @@ type Sort = "recency" | "alphabetical" | "popularity";
 
 const subjectsOf = (t: Talk): Subject[] =>
   (t.speakerSlug && TALK_SUBJECTS[t.speakerSlug]) || [];
-
-const surname = (name: string) =>
-  name.replace(/ (AM|AO|OAM)$/, "").split(" ").pop() ?? name;
 
 export default function WatchClient({
   talks,
@@ -94,25 +91,21 @@ export default function WatchClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const byName = useMemo(
-    () =>
-      [...ordered].sort(
-        (a, b) =>
-          surname(a.speaker).localeCompare(surname(b.speaker)) ||
-          a.speaker.localeCompare(b.speaker),
-      ),
+  // By talk title, the largest words on each tile, so the grid visibly reads A to Z.
+  const byTitle = useMemo(
+    () => [...ordered].sort((a, b) => a.title.localeCompare(b.title, "en-AU")),
     [ordered],
   );
 
   // Every talk in the chosen order. All of them stay in the grid, so filtering
   // only shows and hides tiles and they can glide between positions.
   const sorted = useMemo(() => {
-    if (sort === "alphabetical") return byName;
+    if (sort === "alphabetical") return byTitle;
     if (sort === "popularity" && popular) {
       return [...ordered].sort((a, b) => popular.indexOf(a.id) - popular.indexOf(b.id));
     }
     return ordered;
-  }, [sort, popular, ordered, byName]);
+  }, [sort, popular, ordered, byTitle]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -167,10 +160,6 @@ export default function WatchClient({
     setYearFilter(y);
     setIndex(null);
   };
-  const openFromIndex = (t: Talk) => {
-    clearAll();
-    setIndex(sorted.indexOf(t));
-  };
 
   const count = `${filtered.length} ${filtered.length === 1 ? "talk" : "talks"}`;
   const heading = `${count}${yearFilter ? ` from ${yearFilter}` : ""}${
@@ -195,7 +184,43 @@ export default function WatchClient({
               aria-label="Search talks by speaker, title or subject"
             />
           </div>
-          <div className="st-filters" role="group" aria-label="Filter talks">
+          {/* Phones: two native dropdowns. Wider screens: the buttons below. */}
+          <div className="tk-selects">
+            <label>
+              <select
+                aria-label="Filter by year"
+                value={yearFilter ?? ""}
+                onChange={(e) => pickYear(e.target.value ? Number(e.target.value) : null)}
+              >
+                <option value="">All years</option>
+                {yearOptions.map((y) => (
+                  <option key={y} value={y}>
+                    {y} ({talks.filter((t) => t.year === y).length})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden className="h-5 w-5" />
+            </label>
+            <label>
+              <select
+                aria-label="Filter by subject"
+                value={subject ?? ""}
+                onChange={(e) => {
+                  setSubject((e.target.value || null) as Subject | null);
+                  setIndex(null);
+                }}
+              >
+                <option value="">All subjects</option>
+                {SUBJECTS.map((x) => (
+                  <option key={x} value={x}>
+                    {x} ({talks.filter((t) => subjectsOf(t).includes(x)).length})
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden className="h-5 w-5" />
+            </label>
+          </div>
+          <div className="st-filters tk-chips" role="group" aria-label="Filter talks">
             <Chip active={yearFilter === null} onClick={() => pickYear(null)}>
               All years <i>{talks.length}</i>
             </Chip>
@@ -221,7 +246,7 @@ export default function WatchClient({
         </div>
       </section>
 
-      <div className="st-wrap st-res">
+      <div className="st-wrap st-res tk-res">
         <div className="st-rh flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex flex-wrap items-center gap-x-6">
             <h2 aria-live="polite">{heading}</h2>
@@ -250,7 +275,7 @@ export default function WatchClient({
                     setIndex(null);
                   }}
                 >
-                  {s[0].toUpperCase() + s.slice(1)}
+                  {s === "alphabetical" ? "Title A to Z" : s[0].toUpperCase() + s.slice(1)}
                 </button>
               ))}
           </div>
@@ -264,9 +289,14 @@ export default function WatchClient({
               data-out={shown.has(t.id) ? undefined : ""}
               className="tk-item"
             >
-              <button
-                type="button"
-                onClick={() => setIndex(filtered.indexOf(t))}
+              {/* A real link so search engines can follow each talk; a plain click opens it here. */}
+              <a
+                href={`/talks?talk=${talkSlug(t)}`}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  setIndex(filtered.indexOf(t));
+                }}
                 className="tk-card"
               >
                 <TalkThumb thumb={thumbs[t.youtubeId]} eager={n < 3} />
@@ -274,7 +304,7 @@ export default function WatchClient({
                 <span className="tk-who">
                   {t.speaker} · {t.year}
                 </span>
-              </button>
+              </a>
             </li>
           ))}
         </ul>
@@ -291,20 +321,6 @@ export default function WatchClient({
             </button>
           </div>
         )}
-
-        <div className="mt-20 border-t-2 border-black pt-10">
-          <h2 className="text-[30px]">All talks, speakers A to Z</h2>
-          <ul className="tk-az">
-            {byName.map((t) => (
-              <li key={t.id}>
-                <button type="button" onClick={() => openFromIndex(t)}>
-                  <b>{t.speaker}</b>
-                  <span>{t.title}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
 
       <TalkModal

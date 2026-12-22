@@ -1,7 +1,5 @@
 import { redirect } from "next/navigation";
-import PhotoFill from "@/components/PhotoFill";
 import ParticipateHero from "@/components/ParticipateHero";
-import { Button } from "@/components/ds";
 import { PARTICIPATE_PHOTOS } from "@/lib/participate-photos";
 import { getVolunteerRoles } from "@/lib/volunteer-roles";
 import RolesBoard from "./RolesBoard";
@@ -16,7 +14,7 @@ export const metadata = {
 };
 
 const STEPS = [
-  { title: "Apply", body: "Send us your interest for a role above." },
+  { title: "Apply", body: "Send us your interest for a role below." },
   {
     title: "Have a chat",
     body: "Someone from the team will be in touch to talk about what you'd enjoy and how much time you have.",
@@ -50,70 +48,41 @@ export default async function VolunteerPage({
           </>
         }
         meta={
-          <div className="flex flex-col gap-6">
-            <div className="flex flex-col gap-3 sm:flex-row">
-              <Button href="#roles" variant="accent" size="lg">
-                See open roles
-              </Button>
-              <ApplyButton roles={roles} variant="secondary" onDark>
-                Apply now
-              </ApplyButton>
-            </div>
-            <ul className="flex flex-wrap gap-2">
-              {["No experience needed", "Year-round and event-day roles"].map((c) => (
-                <li key={c} className="inline-flex min-h-9 items-center rounded-[6px] bg-[#1c1c1c] px-4 text-[14px] text-white">
-                  {c}
-                </li>
-              ))}
-            </ul>
+          <div className="flex">
+            <ApplyButton roles={roles} variant="accent" onDark>
+              Apply now
+            </ApplyButton>
           </div>
         }
       />
 
-      {/* OPEN ROLES: driven by lib/volunteer-roles.ts */}
-      <section id="roles" className="st-wrap scroll-mt-24 pt-16 md:pt-20">
-        <h2 className="st-big">Open roles</h2>
-        <p className="mb-8 mt-4 text-[16px] leading-[1.6] text-[#222]">
-          We&rsquo;re building the 2027 team. Pick a role below, or if
-          nothing fits yet, apply as a Generalist and we&rsquo;ll find
-          the right fit together.
-        </p>
-        <RolesBoard roles={roles} />
+      {/* HOW IT WORKS: three compact step tiles, straight after the hero. */}
+      <section className="st-wrap pt-10 md:pt-20">
+        <h2 className="st-big mb-8 max-[700px]:mb-5">From hello to the team in three steps.</h2>
+        <ol className="grid list-none gap-2 md:grid-cols-3">
+          {STEPS.map((s, i) => (
+            <li key={s.title} className={"st-t flex gap-4 p-5 md:flex-col md:p-7 " + ["st-g", "st-k", "st-r"][i]}>
+              <span aria-hidden className="w-6 shrink-0 font-sans text-[32px] font-bold leading-none md:text-[44px]">
+                {i + 1}
+              </span>
+              <div>
+                <h3 className={"text-[22px] md:text-[28px] " + (i ? "text-white" : "text-black")}>{s.title}</h3>
+                <p className="mt-1.5 text-[16px] leading-[1.5]">{s.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* HOW IT WORKS: photo tile beside three step tiles */}
-      <section className="st-wrap py-16 md:py-20">
-        <h2 className="st-big mb-8">From hello to the team in three steps.</h2>
-        <div className="st-join">
-          <div className="st-t st-ph bg-[#f1f1f1]">
-            <PhotoFill
-              src="/images/participate/volunteer-steps.webp"
-              alt="A TEDxNewy volunteer greeting guests at Signal, October 2026"
-              sizes="(max-width: 700px) 100vw, 58vw"
-              hoverZoom={false}
-              objectPosition="center 25%"
-            />
-          </div>
-          <ol className="st-ways list-none">
-            {STEPS.map((s, i) => (
-              <li key={s.title} className={"st-t st-way " + ["st-g", "st-k", "st-r"][i]}>
-                <span aria-hidden className="mb-3 font-sans text-[44px] font-bold leading-none">
-                  {i + 1}
-                </span>
-                <h3>{s.title}</h3>
-                <p className="text-[16px] leading-[1.6]">{s.body}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-          <Button href="#roles" variant="accent" size="lg">
-            See open roles
-          </Button>
-          <ApplyButton roles={roles} variant="secondary">
-            Apply now
-          </ApplyButton>
-        </div>
+      {/* OPEN ROLES: driven by lib/volunteer-roles.ts */}
+      <section id="roles" className="st-wrap scroll-mt-24 py-10 md:py-20">
+        <h2 className="st-big">Open roles</h2>
+        <p className="mb-8 mt-4 text-[16px] leading-[1.6] text-[#222] max-[700px]:mb-5">
+          We&rsquo;re building the 2027 team, with year-round and event-day
+          roles. Pick a role below, or if nothing fits yet, apply as a
+          Generalist.
+        </p>
+        <RolesBoard roles={roles} />
       </section>
     </ApplyProvider>
   );

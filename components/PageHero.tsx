@@ -1,4 +1,5 @@
 import PhotoFill from "@/components/PhotoFill";
+import "./event/event.css";
 
 export default function PageHero({
   kicker,
@@ -30,8 +31,8 @@ export default function PageHero({
   return (
     <section className="st-top bg-white">
       <div className="st-wrap">
-        <div className={"grid gap-2 " + (image ? "lg:grid-cols-2" : "")}>
-          <div className={"st-t st-k flex min-w-0 flex-col justify-end px-6 py-9 md:px-10 md:py-12 " + (image ? "md:min-h-[340px]" : "")}>
+        <div className={"grid " + (image ? "ph-join lg:grid-cols-2 lg:gap-2" : "")}>
+          <div className={"st-t st-k flex min-w-0 flex-col justify-end px-5 py-7 md:px-10 md:py-12 " + (image ? "md:min-h-[340px]" : "")}>
             <h1
               className="isolate font-sans balance"
               style={{ fontSize: "clamp(2.4rem, 4.6vw, 4rem)", lineHeight: 1 }}
@@ -41,10 +42,10 @@ export default function PageHero({
             </h1>
             {intro && <p className="mt-5 text-[16px] leading-[1.6] text-[#d6d6d6] md:text-[17px]">{intro}</p>}
             {body && <p className="mt-4 text-[16px] leading-[1.6] text-[#d6d6d6] md:text-[17px]">{body}</p>}
-            {meta && <div className="mt-7">{meta}</div>}
+            {meta && <div className="mt-5 md:mt-7">{meta}</div>}
           </div>
           {image && (
-            <div className="st-t min-h-[260px] bg-[#f1f1f1] md:min-h-[340px]">
+            <div className="st-t h-[230px] bg-[#f1f1f1] md:h-auto md:min-h-[340px]">
               <PhotoFill
                 src={image}
                 alt={imageAlt}

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
-import type { CSSProperties } from "react";
 import BreadcrumbJsonLd from "@/components/BreadcrumbJsonLd";
 import PageHero from "@/components/PageHero";
 import StatBand from "@/components/StatBand";
+import GetInvolved from "@/components/GetInvolved";
+import GoArrow from "@/components/home/GoArrow";
 import { ORG } from "@/lib/data";
 import { getEvents, getTalks, getTeamMembers } from "@/lib/cms-content";
 
@@ -20,58 +20,11 @@ export const revalidate = 60;
 const BLOB = "https://ob67nrhuhoyfvgao.public.blob.vercel-storage.com/event-photos";
 const MANIFESTO_PHOTO = `${BLOB}/reframe-2025/reframe-2025_100.webp`;
 
-const pillars = [
-  {
-    label: "Connect",
-    body: "A community of curious Novocastrians, engaging with ideas and each other.",
-  },
-  {
-    label: "Inspire",
-    body: "Speakers who challenge, influence and evoke the conversations that matter.",
-  },
-  {
-    label: "Discover",
-    body: "Deeper understanding of our city, our region and the world, through curiosity and wonder.",
-  },
-  {
-    label: "Volunteer-driven",
-    body: "100% volunteer-run, not-for-profit. Every dollar goes back into the stage and the speakers.",
-  },
-  {
-    label: "Local",
-    body: "We celebrate the brilliance and innovation of Newcastle, working with local vendors and providers to bring the event to life.",
-  },
-  {
-    label: "Impact",
-    body: "Ideas can shift attitudes, transform lives, and ultimately change everything.",
-  },
-];
-
 const KIND_LABEL: Record<string, string> = {
   flagship: "Main stage",
-  salon: "Salon",
-  special: "Special event",
+  salon: "Salon event",
+  special: "Salon event",
 };
-
-const participate = [
-  {
-    href: "/speak",
-    title: "Nominate a speaker",
-    body: "Know someone with an idea worth spreading? Tell us before we hear it elsewhere.",
-  },
-  {
-    href: "/volunteer",
-    title: "Join the crew",
-    body: "Year-round roles across every crew. No experience needed, just reliability and curiosity.",
-  },
-  {
-    href: "/sponsors",
-    title: "Partner with us",
-    body: "Back the speakers, the stage and the next generation of Novocastrian storytellers.",
-  },
-];
-
-const displayStyle = { fontVariationSettings: '"opsz" 144' } as CSSProperties;
 
 export default async function AboutPage() {
   const [events, talks, team] = await Promise.all([
@@ -112,65 +65,31 @@ export default async function AboutPage() {
 
       <StatBand
         items={[
-          { value: String(staged), label: "Events staged", sub: "Since 2024" },
-          { value: String(talks.length), label: "Talks online" },
-          { value: String(team.length), label: "Volunteers" },
+          { value: String(staged), label: "Events staged", sub: "Since 2024", href: "/events" },
+          { value: String(talks.length), label: "Talks online", href: "/talks" },
+          { value: String(team.length), label: "Volunteers", href: "/team" },
           { value: "100", suffix: "%", label: "Not-for-profit" },
         ]}
       />
 
       {/* MANIFESTO: one sentence on a solid red tile. */}
-      <section className="st-wrap pt-2">
+      <section className="st-wrap">
         <div className="st-t st-r px-6 py-10 md:px-10 md:py-14">
           <p
             className="max-w-[28ch] font-sans font-bold balance"
-            style={{ ...displayStyle, fontSize: "clamp(1.6rem, 2.8vw, 2.3rem)", lineHeight: 1.15, fontStretch: "118%" }}
+            style={{ fontSize: "clamp(1.6rem, 2.8vw, 2.3rem)", lineHeight: 1.15, fontStretch: "118%" }}
           >
             A city this curious deserves a stage this serious.
           </p>
         </div>
       </section>
 
-      {/* PROMISES — the six pillars, on cream, numbered because the count is real. */}
-      <section className="bg-[#f1f1f1]">
-       <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
-        <h2
-          className="mt-4 max-w-[16ch] font-sans font-medium text-[#000000] balance"
-          style={{ ...displayStyle, fontSize: "clamp(2rem, 4.4vw, 3.4rem)", lineHeight: 1.02, letterSpacing: "-0.03em" }}
-        >
-          Six things we promise.
-        </h2>
-        <ul className="mt-12 grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {pillars.map((p, i) => (
-            <li key={p.label} className="border-t border-[rgba(0,0,0,0.2)] pt-5">
-              <div className="flex items-baseline gap-3">
-                <span className="font-ui text-[12px] font-semibold text-[#e62b1e]">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="font-sans text-[22px] font-medium tracking-[-0.015em] text-[#000000]" style={displayStyle}>
-                  {p.label}
-                </h3>
-              </div>
-              <p className="mt-3 max-w-[34ch] text-[15px] leading-[1.6] text-[#222]">{p.body}</p>
-            </li>
-          ))}
-        </ul>
-       </div>
-      </section>
-
-      {/* WHAT IS TEDX — two columns, the licence explained plainly. */}
-      <section className="bg-black text-white">
-        <div className="mx-auto grid max-w-[1100px] gap-8 px-5 py-20 md:grid-cols-[1fr_1.4fr] md:gap-16 md:px-6 md:py-24">
+      {/* WHAT IS TEDX: two columns, the licence explained plainly. */}
+      <section className="st-wrap pt-2">
+        <div className="st-t st-k grid gap-5 px-6 py-9 md:grid-cols-[1fr_1.4fr] md:gap-16 md:px-10 md:py-14">
+          <h2 className="text-[32px] text-white md:text-[44px]">What is a TEDx event?</h2>
           <div>
-            <h2
-              className="mt-4 max-w-[14ch] font-sans font-medium text-white balance"
-              style={{ ...displayStyle, fontSize: "clamp(1.8rem, 3.6vw, 2.8rem)", lineHeight: 1.04, letterSpacing: "-0.03em" }}
-            >
-              What is a TEDx event?
-            </h2>
-          </div>
-          <div>
-            <p className="text-[16.5px] leading-[1.65] text-white/85">
+            <p className="text-[16px] leading-[1.65] text-white/85 md:text-[17px]">
               In the spirit of <strong className="font-semibold text-white">ideas worth spreading</strong>,
               TEDx is a programme of local, self-organised events that bring people
               together to share a TED-like experience. At a TEDx event, TED Talks
@@ -178,7 +97,7 @@ export default async function AboutPage() {
               connection. These local, self-organised events are branded TEDx,
               where <em>x = independently organised TED event</em>.
             </p>
-            <p className="mt-4 text-[16.5px] leading-[1.65] text-white/85">
+            <p className="mt-4 text-[16px] leading-[1.65] text-white/85 md:text-[17px]">
               The TED Conference provides general guidance for the TEDx programme,
               but individual TEDx events, like ours, are self-organised. TEDxNewy
               is operated under licence from TED by {ORG.legalName},
@@ -188,53 +107,49 @@ export default async function AboutPage() {
               href="https://www.ted.com/about/programs-initiatives/tedx-program"
               target="_blank"
               rel="noreferrer"
-              className="mt-6 inline-flex items-center gap-1.5 text-[14.5px] font-medium text-white underline underline-offset-4 hover:text-[#e62b1e]"
+              className="st-btn st-w mt-6 w-full sm:w-auto"
             >
               Learn more about TEDx
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2.25} />
+              <GoArrow />
             </a>
           </div>
         </div>
       </section>
 
-      {/* TIMELINE — driven by the CMS, so it stops going stale. */}
-      <section className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
-        <h2
-          className="mt-4 max-w-[16ch] font-sans font-medium text-[#000000] balance"
-          style={{ ...displayStyle, fontSize: "clamp(2rem, 4.4vw, 3.4rem)", lineHeight: 1.02, letterSpacing: "-0.03em" }}
-        >
-          From one night a year to a season.
-        </h2>
-        <ol className="mt-10 border-t border-[rgba(0,0,0,0.14)]">
+      {/* TIMELINE: driven by the CMS, so it stops going stale. */}
+      <section className="st-wrap pt-20 max-[700px]:pt-10">
+        <h2 className="st-big mb-8 max-[700px]:mb-5">From one night a year to a season.</h2>
+        <ol className="grid list-none gap-2">
           {timeline.map((e) => {
             const upcoming = Date.parse(e.startsAt as string) >= now;
             const year = (e.startsAt as string).slice(0, 4);
             const href = e.linkUrl ?? `/events/${e.slug}`;
             return (
-              <li key={e.id} className="border-b border-[rgba(0,0,0,0.1)]">
+              <li key={e.id}>
                 <Link
                   href={href}
-                  className="group grid items-baseline gap-2 py-5 md:grid-cols-[120px_1fr_auto] md:gap-8"
+                  className="st-t st-g group grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 p-4 md:grid-cols-[120px_1fr_auto] md:gap-x-8 md:px-10 md:py-6"
                 >
                   <span
-                    className="font-sans text-[26px] font-medium leading-none tracking-[-0.03em] text-[#000000] md:text-[30px]"
-                    style={displayStyle}
+                    className="font-sans text-[26px] font-bold leading-none text-black md:text-[30px]"
+                    style={{ fontStretch: "118%" }}
                   >
                     {year}
                   </span>
-                  <span>
-                    <span className="font-sans text-[19px] font-medium tracking-[-0.01em] text-[#000000] group-hover:text-[#e62b1e]">
+                  <span className="col-span-2 row-start-2 md:col-span-1 md:col-start-2 md:row-start-1">
+                    <span className="block font-sans text-[19px] font-bold leading-[1.25] text-black group-hover:text-[#e62b1e]">
                       {e.title}
+                      <GoArrow />
                     </span>
-                    <span className="mt-1 block font-ui text-[12px] font-semibold text-[#555]">
+                    <span className="mt-1 block text-[16px] leading-[1.4] text-[#555]">
                       {KIND_LABEL[e.kind] ?? e.kind}
                       {e.venue ? ` · ${e.venue}` : ""}
                     </span>
                   </span>
                   <span
                     className={
-                      "justify-self-start rounded-[6px] px-3 py-1 font-ui text-[12px] font-semibold md:justify-self-end " +
-                      (upcoming ? "bg-[#e62b1e] text-white" : "bg-[rgba(0,0,0,0.06)] text-[#555]")
+                      "col-start-2 row-start-1 justify-self-end rounded-[6px] px-3 py-1 text-[14px] font-semibold md:col-start-3 " +
+                      (upcoming ? "bg-[#e62b1e] text-white" : "bg-white text-[#555]")
                     }
                   >
                     {upcoming ? "Next" : "Staged"}
@@ -246,37 +161,8 @@ export default async function AboutPage() {
         </ol>
       </section>
 
-      {/* PARTICIPATE — three ways in, matching the home page cards. */}
-      <section className="bg-[#f1f1f1]">
-        <div className="mx-auto max-w-[1100px] px-5 py-20 md:px-6 md:py-24">
-          <h2
-            className="mt-4 max-w-[18ch] font-sans font-medium text-[#000000] balance"
-            style={{ ...displayStyle, fontSize: "clamp(2rem, 4.4vw, 3.4rem)", lineHeight: 1.02, letterSpacing: "-0.03em" }}
-          >
-            Built by Novocastrians, for Novocastrians.
-          </h2>
-          <ul className="mt-10 grid gap-5 md:grid-cols-3">
-            {participate.map((p) => (
-              <li key={p.href}>
-                <Link
-                  href={p.href}
-                  className="group flex h-full flex-col rounded-[6px] border border-[rgba(0,0,0,0.12)] bg-white p-7 transition-all hover:-translate-y-0.5 hover:border-[rgba(230,43,30,0.5)]"
-                >
-                  <h3 className="font-sans text-[21px] font-medium tracking-[-0.015em] text-[#000000]" style={displayStyle}>
-                    {p.title}
-                  </h3>
-                  <p className="mt-3 flex-1 text-[14.5px] leading-[1.6] text-[#222]">{p.body}</p>
-                  <span className="mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#e62b1e]">
-                    Learn more
-                    <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" strokeWidth={2.25} />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
+      {/* PARTICIPATE: the shared three ways in. No visible heading here. */}
+      <GetInvolved hideHeading />
     </>
   );
 }

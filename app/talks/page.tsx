@@ -5,6 +5,7 @@ import { getEvents, getSpeakersWithTalks, getTalks } from "@/lib/cms-content";
 import { getTalkPopularity, getTotalTalkViews, millions, TED_COM_VIEWS } from "@/lib/talk-views";
 import { getTalkThumbs } from "@/lib/talk-thumbs";
 import SpeakerLineup from "@/components/SpeakerLineup";
+import TalkThumb from "@/components/TalkThumb";
 import WatchClient, { LibraryTitle } from "./WatchClient";
 import "./talks.css";
 
@@ -43,10 +44,24 @@ export default async function WatchPage() {
       <SpeakerLineup speakers={speakers}>
         <Suspense
           fallback={
-            <section className="st-lib st-top min-h-[80vh]">
+            <section className="st-lib st-top tk-wait min-h-[80vh]">
               <div className="st-wrap">
                 <LibraryTitle />
               </div>
+              {/* Server rendered links to every talk, shown until the library loads. */}
+              <ul className="st-wrap tk-grid mt-10">
+                {talks.map((t) => (
+                  <li key={t.id} className="tk-item">
+                    <a href={`/talks?talk=${t.speakerSlug ?? t.id}`} className="tk-card">
+                      <TalkThumb thumb={thumbs[t.youtubeId]} />
+                      <h3>{t.title}</h3>
+                      <span className="tk-who">
+                        {t.speaker} · {t.year}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </section>
           }
         >

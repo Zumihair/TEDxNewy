@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight, RotateCcw, Mail } from "lucide-react";
-import RedCircle from "@/components/RedCircle";
+import GoArrow from "@/components/home/GoArrow";
 import ThanksConversion from "@/components/ThanksConversion";
 import { ORG } from "@/lib/data";
 
@@ -25,7 +24,7 @@ const copy: Record<string, { title: string; body: string }> = {
   },
   contact: {
     title: "Message received.",
-    body: "We're 100% volunteer-run, so it may take us up to a week to respond. Thanks for getting in touch.",
+    body: "We're 100% volunteer-run, so it may take us a small amount of time to respond. Thanks for getting in touch.",
   },
   tickets: {
     title: "You're on the list.",
@@ -78,70 +77,48 @@ export default async function ThanksPage({
   const retryPath = RETRY_PATH[source ?? ""] ?? "/contact";
 
   return (
-    <section className="relative overflow-hidden bg-white pt-40 pb-32">
+    <section className="st-top bg-white pb-16 max-[700px]:pb-8">
       <ThanksConversion source={source} isError={isError} />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-40 -top-40 h-[520px] w-[520px] rounded-full animate-float-slow"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(230,43,30,0.14), transparent 70%)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-40 bottom-[-120px] h-[420px] w-[420px] rounded-full animate-float"
-        style={{
-          background:
-            "radial-gradient(circle, rgba(216,150,69,0.18), transparent 70%)",
-        }}
-      />
-
-      <div className="relative mx-auto grid max-w-[1240px] items-center gap-14 px-5 md:grid-cols-[1.2fr_1fr] md:px-6">
-        <div>
-          <h1
-            className="hero-entrance hero-delay-1 font-sans font-bold leading-[0.95] tracking-[-0.02em]"
-            style={{ fontSize: "clamp(2.75rem, 7vw, 5rem)" }}
-          >
-            {c.title.split(".")[0]}
-            {c.title.includes(".") && (
-              <span style={{ color: "#e62b1e", fontStyle: "italic" }}>.</span>
-            )}
-          </h1>
-          <p className="hero-entrance hero-delay-2 mt-7 max-w-xl text-[17px] leading-[1.65] text-[#3d342e] md:text-[18.5px]">
-            {c.body}
-          </p>
-          <div className="hero-entrance hero-delay-3 mt-10 flex flex-wrap gap-3">
-            {isError ? (
-              <>
-                <Link href={retryPath} className="btn-primary">
-                  Try again
-                  <RotateCcw className="h-4 w-4" strokeWidth={2.5} />
-                </Link>
-                <a href={`mailto:${ORG.email}`} className="btn-secondary">
-                  Email us
-                  <Mail className="h-4 w-4" strokeWidth={2.5} />
-                </a>
-              </>
-            ) : (
-              <>
-                <Link href="/" className="btn-primary">
-                  Back to home
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
-                </Link>
-                <Link href="/talks" className="btn-secondary">
-                  Watch while you wait
-                  <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-
-        <div className="relative flex items-center justify-center">
-          <RedCircle size={360} />
-          <div className="absolute font-ui text-[12px] font-semibold text-white">
-            · TEDxNewy ·
+      <div className="st-wrap">
+        <div
+          className={`st-t ${isError ? "st-k" : "st-r"} flex min-h-[440px] flex-col justify-end px-6 py-10 md:min-h-[560px] md:px-12 md:py-14`}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/brand/lockups/TEDxNewy-X-white.svg"
+            alt=""
+            aria-hidden
+            className="st-ghost"
+            style={{ width: 620, right: -180, top: -60, opacity: 0.15 }}
+          />
+          <div className="st-z">
+            <h1 className="max-w-[12em] text-[42px] text-white md:text-[76px]">{c.title}</h1>
+            <p className="mt-4 max-w-[36em] text-[16px] leading-[1.55] text-white md:mt-6 md:text-[19px]">
+              {c.body}
+            </p>
+            <div className="mt-7 flex flex-col gap-2 min-[701px]:flex-row md:mt-9">
+              {isError ? (
+                <>
+                  <Link href={retryPath} className="st-btn st-r">
+                    Try again
+                    <GoArrow />
+                  </Link>
+                  <a href={`mailto:${ORG.email}`} className="st-btn st-w">
+                    Email us
+                  </a>
+                </>
+              ) : (
+                <>
+                  <Link href="/talks" className="st-btn st-k">
+                    Watch while you wait
+                    <GoArrow />
+                  </Link>
+                  <Link href="/" className="st-btn st-w">
+                    Back to home
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>

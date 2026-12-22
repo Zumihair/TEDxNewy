@@ -5,7 +5,7 @@ import PhotoFill from "@/components/PhotoFill";
 import PhotoPending from "@/components/PhotoPending";
 import HomeSignup from "@/components/home/HomeSignup";
 import GoArrow from "@/components/home/GoArrow";
-import { PARTICIPATE_PHOTOS } from "@/lib/participate-photos";
+import GetInvolved from "@/components/GetInvolved";
 import { motifFor } from "@/lib/programme-motif";
 import {
   eventHref,
@@ -232,7 +232,7 @@ export default async function HomePage() {
           </div>
         )}
 
-        <div className="st-t st-r st-soon !h-auto min-h-[220px] flex-wrap gap-6 py-8">
+        <div className="st-t st-r st-soon !h-auto min-h-[220px] flex-wrap gap-6 py-8 max-[700px]:!hidden">
           <img
             src="/brand/lockups/TEDxNewy-X-white.svg"
             alt=""
@@ -344,41 +344,7 @@ export default async function HomePage() {
       )}
 
       {/* TAKE PART */}
-      <section className="st-wrap pb-20 max-[700px]:pb-10">
-        <div className="st-head">
-          <div>
-            <h2 className="st-big">Make 2027 with us.</h2>
-            <p>TEDxNewy is built by Novocastrians, for Novocastrians.</p>
-          </div>
-        </div>
-        <div className="st-join">
-          <div className="st-t st-ph">
-            <PhotoFill
-              src={PARTICIPATE_PHOTOS.volunteer.src}
-              alt={PARTICIPATE_PHOTOS.volunteer.alt}
-              sizes="(max-width: 700px) 100vw, 58vw"
-              objectPosition="50% 55%"
-              hoverZoom={false}
-            />
-          </div>
-          <div className="st-ways">
-            {[
-              { href: "/volunteer", tone: "st-r", title: "Volunteer", body: "Join the crew in red. No experience needed, just curiosity and a bit of reliability.", cta: "Join the crew" },
-              { href: "/partner", tone: "st-k", title: "Partner with us", body: "Back the speakers, the stage and the next generation of Newcastle storytellers.", cta: "Partner with us" },
-              { href: "/speak", tone: "st-g", title: "Nominate a speaker", body: "Know someone with an idea worth spreading? We'd love to hear about them.", cta: "Nominate" },
-            ].map((w) => (
-              <Link key={w.href} href={w.href} className={`st-t st-way ${w.tone}`}>
-                <h3 className={w.tone === "st-g" ? "" : "text-white"}>{w.title}</h3>
-                <p>{w.body}</p>
-                <div className="st-go">
-                  {w.cta}
-                  <GoArrow />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <GetInvolved className="pb-20 max-[700px]:pb-10" />
 
       {/* WHAT IS TEDx? */}
       <div className="st-wrap">

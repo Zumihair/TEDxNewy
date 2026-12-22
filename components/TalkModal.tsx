@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import ModalShell from "@/components/ModalShell";
 import { useSpeakerLineup } from "@/components/SpeakerLineup";
 import type { Talk } from "@/lib/data";
@@ -87,7 +87,7 @@ export default function TalkModal({
             className="st-btn st-r"
           >
             Open on YouTube
-            <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0" strokeWidth={2.5} />
+            <ArrowRight aria-hidden className="h-4 w-4 shrink-0" strokeWidth={2.5} />
           </a>
         </div>
       </div>

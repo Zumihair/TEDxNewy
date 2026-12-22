@@ -11,8 +11,8 @@ export const contentType = OG_CONTENT_TYPE;
 // the detail.
 const KIND_EYEBROW: Record<string, string> = {
   flagship: "Signature",
-  salon: "Salon",
-  special: "Event",
+  salon: "Salon event",
+  special: "Salon event",
 };
 
 /**

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 export type StatItem = {
@@ -60,6 +61,7 @@ export function Stat({ value, suffix, label, sub, href, tile = "st-k" }: StatIte
   if (href) {
     return (
       <Link href={href} className={`group ${cls}`}>
+        <ArrowRight aria-hidden className="absolute right-3 top-3 h-6 w-6 md:right-6 md:top-6" strokeWidth={2.5} />
         {body}
       </Link>
     );

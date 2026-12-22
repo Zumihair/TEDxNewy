@@ -1,9 +1,9 @@
-import { ArrowUpRight } from "lucide-react";
 import { PARTICIPATE_PHOTOS } from "@/lib/participate-photos";
 import ParticipateHero from "@/components/ParticipateHero";
 import FormField from "@/components/FormField";
 import SubmitLockForm from "@/components/SubmitLockForm";
-import { Hl, display } from "@/app/volunteer/shared";
+import GoArrow from "@/components/home/GoArrow";
+import { Hl } from "@/app/volunteer/shared";
 
 export const metadata = {
   alternates: { canonical: "/speak" },
@@ -37,27 +37,25 @@ export default async function NominatePage({
       />
 
       {/* Form */}
-      <section className="bg-white">
-        <div className="mx-auto max-w-[800px] px-5 py-20 md:px-6 md:py-24">
-          <h2
-            className="isolate font-sans font-medium text-black balance"
-            style={{ ...display, fontSize: "clamp(2.5rem, 5vw, 4.5rem)", lineHeight: 0.95, letterSpacing: "-0.04em" }}
-          >
-            Tell us about <Hl>them</Hl>.
-          </h2>
-          <p className="mt-4 text-[17px] leading-[1.6] text-[#222]">
+      <section className="st-wrap grid items-start gap-6 py-10 md:py-20 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
+          <div>
+            <h2 className="st-big isolate text-black">
+              Tell us about <Hl>them</Hl>.
+            </h2>
+            <p className="mt-4 text-[16px] leading-[1.6] text-[#222] md:text-[17px]">
             A few minutes, that&rsquo;s all. We&rsquo;ll handle the rest.
-          </p>
+            </p>
+          </div>
 
           <SubmitLockForm
             action="/api/speak"
             method="post"
-            className="mt-10 grid gap-5 md:grid-cols-2"
+            className="grid gap-5 md:grid-cols-2"
           >
             {errored && (
               <div
                 role="alert"
-                className="md:col-span-2 rounded-[6px] bg-[#e62b1e]/10 px-5 py-4 text-[13.5px] font-medium text-[#e62b1e]"
+                className="md:col-span-2 rounded-[6px] bg-[#e62b1e]/10 px-5 py-4 text-[16px] font-medium text-[#e62b1e]"
               >
                 Something went wrong and your nomination was not sent. Please
                 try again, or email us directly at{" "}
@@ -133,14 +131,13 @@ export default async function NominatePage({
             <div className="md:col-span-2">
               <button
                 type="submit"
-                className="btn-red"
+                className="st-btn st-r w-full sm:w-auto"
               >
                 Submit nomination
-                <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+                <GoArrow />
               </button>
             </div>
           </SubmitLockForm>
-        </div>
       </section>
     </>
   );

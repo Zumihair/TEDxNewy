@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import FormField from "@/components/FormField";
 import SubmitLockForm from "@/components/SubmitLockForm";
 
@@ -85,7 +85,7 @@ export default function StudentSpeakerEntryForm({
         className="btn-red"
       >
         Submit my entry
-        <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+        <ArrowRight className="h-4 w-4" strokeWidth={2} />
       </button>
     </SubmitLockForm>
   );

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { ORG } from "@/lib/data";
 
 // /signal/links (the QR-code link-tree microsite) owns its own chrome too.
@@ -17,7 +18,7 @@ export default function Footer() {
     <footer className="st-footer">
       <div className="st-wrap">
         <div className="st-fg">
-          <div>
+          <div className="st-fbrand">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/brand/lockups/TEDxNewy-Standard-white.svg"
@@ -25,7 +26,7 @@ export default function Footer() {
               className="st-logo w-auto"
             />
             <div className="st-tag">Ideas change everything.</div>
-            <div className="mt-6 flex items-center gap-2">
+            <div className="st-fsoc mt-6 flex items-center gap-2">
               {SOCIALS.map(({ label, href, Icon }) => {
                 const external = href.startsWith("http");
                 return (
@@ -44,16 +45,11 @@ export default function Footer() {
             </div>
           </div>
 
-          <FooterCol
-            title="Talks"
-            items={[
-              { label: "Talks", href: "/talks" },
-            ]}
-          />
+          <FooterCol title="Talks" href="/talks" />
           <FooterCol
             title="Events"
+            href="/events"
             items={[
-              { label: "Events", href: "/events" },
               { label: "Signature", href: "/signature" },
               { label: "Salons", href: "/salons" },
             ]}
@@ -70,7 +66,7 @@ export default function Footer() {
             title="About"
             items={[
               { label: "Mission", href: "/mission" },
-              { label: "The Team", href: "/team" },
+              { label: "Team", href: "/team" },
               { label: "Sponsors", href: "/sponsors" },
               { label: "Media", href: "/media" },
               { label: "Contact", href: "/contact" },
@@ -111,10 +107,11 @@ export default function Footer() {
         </div>
 
         <div className="st-legal">
-          This independent TEDx event is operated under licence from TED.
-          <br />© {new Date().getFullYear()} {ORG.legalName} · ACN {ORG.acn} ·{" "}
-          {ORG.formerly}
-          <div className="mt-2 flex flex-wrap gap-x-5">
+          <span className="st-line">This independent TEDx event is operated under licence from TED.</span>
+          <span className="st-line">
+            © {new Date().getFullYear()} {ORG.legalName} · ACN {ORG.acn} · {ORG.formerly}
+          </span>
+          <div className="st-llinks mt-2 flex flex-wrap gap-x-5">
             {LEGAL.map(([label, href]) => (
               <Link
                 key={href}
@@ -140,14 +137,26 @@ const LEGAL = [
 
 function FooterCol({
   title,
-  items,
+  href,
+  items = [],
 }: {
   title: string;
-  items: { label: string; href: string }[];
+  /** Set when the heading is itself a page; it then carries a red arrow. */
+  href?: string;
+  items?: { label: string; href: string }[];
 }) {
   return (
     <nav aria-label={title}>
-      <h4>{title}</h4>
+      <h4>
+        {href ? (
+          <Link href={href} className="st-fhead">
+            {title}
+            <ArrowRight aria-hidden className="h-4 w-4 text-[#e62b1e]" strokeWidth={3} />
+          </Link>
+        ) : (
+          title
+        )}
+      </h4>
       <ul>
         {items.map((it) => (
           <li key={it.label}>

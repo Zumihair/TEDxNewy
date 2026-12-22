@@ -14,20 +14,26 @@ button.st-chip{border:0;color:#fff;cursor:pointer;font-family:inherit}
 .tk-sort span{font-weight:600;font-size:16px;margin-right:4px}
 .tk-sort button{min-height:44px;padding:0 16px;border:0;border-radius:6px;background:#f1f1f1;color:#000;font:inherit;font-weight:600;font-size:16px;cursor:pointer}
 .tk-sort button[aria-pressed="true"]{background:#000;color:#fff}
+.tk-selects{display:none}
+.tk-selects label{position:relative;display:block;min-width:0}
+.tk-selects select{appearance:none;-webkit-appearance:none;width:100%;height:48px;padding:0 28px 0 10px;border:0;border-radius:6px;background:#1c1c1c;color:#fff;font:inherit;font-weight:600;font-size:16px;text-overflow:ellipsis}
+.tk-selects select:focus-visible{outline:3px solid #e62b1e;outline-offset:2px}
+.tk-selects svg{position:absolute;right:8px;top:50%;transform:translateY(-50%);pointer-events:none}
+.tk-wait .tk-who{color:#bbb}
+.tk-res{padding-bottom:48px}
 .tk-none{animation:tk-in .35s ease .2s both}
 @keyframes tk-in{from{opacity:0}to{opacity:1}}
-.tk-az{columns:3;column-gap:48px;margin-top:24px}
-.tk-az li{break-inside:avoid;border-top:1px solid #ddd;list-style:none}
-.tk-az button{display:block;width:100%;min-height:44px;text-align:left;padding:12px 0;line-height:1.4;font-size:16px;cursor:pointer}
-.tk-az b{display:block}
-.tk-az span{display:block;color:#5c5c5c}
-@media(max-width:1000px){.tk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tk-az{columns:2}}
+@media(max-width:1000px){.tk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){
  .st-lib{padding-bottom:32px}
  .st-lib h1{font-size:48px}
  .tk-search{height:60px;padding:0 16px}.tk-search input{font-size:16px}
  .st-sep{display:none}
  .tk-grid{grid-template-columns:minmax(0,1fr);gap:28px}
+ .tk-sort{width:100%}
  .tk-sort span{width:100%}
- .tk-az{columns:1}
+ .tk-sort button{flex:1 1 auto;padding:0 8px}
+ .tk-chips.st-filters{display:none}
+ .tk-selects{display:grid;grid-template-columns:2fr 3fr;gap:8px;margin-top:8px}
+ .tk-res{padding-top:28px}
 }

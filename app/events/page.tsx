@@ -14,7 +14,7 @@ export const metadata = {
   alternates: { canonical: "/events" },
   title: "Events · TEDxNewy",
   description:
-    "Every TEDxNewy event, from the flagship main stage to salons and special nights. See what's coming up across the season and revisit the ones that have been.",
+    "Every TEDxNewy event, from the flagship main stage to Salon events. See what's coming up across the season and revisit the ones that have been.",
 };
 
 // Re-fetch from Supabase every 60s so admin edits land live without redeploys.
@@ -22,8 +22,8 @@ export const revalidate = 60;
 
 const KIND_LABEL: Record<CmsEvent["kind"], string> = {
   flagship: "Main stage",
-  salon: "Salon",
-  special: "Special event",
+  salon: "Salon event",
+  special: "Salon event",
 };
 
 export default async function EventsPage() {
@@ -39,15 +39,15 @@ export default async function EventsPage() {
     <>
       <BreadcrumbJsonLd name="Events" path="/events" />
       <EventsTitle title="Every TEDxNewy event.">
-            Our flagship main stage, the Salon series and the special nights in
-            between. Here is what we are building toward across the season, and
-            the events that have already been.
+            Our flagship main stage and our Salon events. Here is what we are
+            building toward across the season, and the events that have already
+            been.
       </EventsTitle>
 
       {/* Coming up */}
       {upcoming.length > 0 && (
-        <section className="st-wrap pb-4 pt-14 md:pt-20">
-          <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Coming up</h2>
+        <section className="st-wrap pb-0 pt-10 md:pb-4 md:pt-20">
+          <h2 className="mb-4 text-[34px] md:mb-6 leading-[1.05] md:text-[44px]">Coming up</h2>
           <div className="ev-list">
             {upcoming.map((e) => (
               <EventRow
@@ -70,8 +70,8 @@ export default async function EventsPage() {
 
       {/* Past events */}
       {past.length > 0 && (
-        <section className="st-wrap pb-16 pt-14 md:pb-20 md:pt-20">
-          <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Past events</h2>
+        <section className="st-wrap pb-10 pt-10 md:pb-20 md:pt-20">
+          <h2 className="mb-4 text-[34px] md:mb-6 leading-[1.05] md:text-[44px]">Past events</h2>
           <div className="ev-list">
             {past.map((e) => (
               <EventRow

@@ -4,14 +4,14 @@
  * EventCallout. Use these rather than hand-rolling spacing on a page.
  */
 import Link from "next/link";
-import { ArrowUpRight, Images } from "lucide-react";
+import { ArrowRight, Images } from "lucide-react";
 import PhotoFill from "@/components/PhotoFill";
 import "./event.css";
 
 /** Looping banner video, one tile gap (8px) under the hero. */
 export function EventVideo({ name }: { name: string }) {
   return (
-    <section className="st-wrap pt-2">
+    <section className="ev-video st-wrap pt-2">
       <div className="st-t aspect-[16/9] w-full bg-black">
         <video
           src={`/video/${name}.mp4`}
@@ -46,18 +46,18 @@ export function EventIntro({
 }) {
   return (
     <section className="st-wrap ev-sec">
-      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {details.map(({ Icon, label, value }) => (
-          <li key={label} className="st-t st-g flex items-start gap-4 p-6">
+          <li key={label} className="st-t st-g flex flex-col items-start gap-2 p-4 sm:flex-row sm:gap-4 sm:p-6">
             <Icon className="mt-1 h-5 w-5 shrink-0 text-[#e62b1e]" strokeWidth={2} />
-            <div>
+            <div className="min-w-0">
               <div className="text-[14px] font-semibold text-[#555]">{label}</div>
-              <div className="mt-1 text-[18px] font-bold leading-[1.3] text-black">{value}</div>
+              <div className="mt-1 text-[16px] font-bold leading-[1.3] text-black sm:text-[18px]">{value}</div>
             </div>
           </li>
         ))}
       </ul>
-      <h2 className="ev-h2 mt-14">{title}</h2>
+      <h2 className="ev-h2 mt-10 md:mt-14">{title}</h2>
       <div className="ev-lede space-y-4">{children}</div>
     </section>
   );
@@ -122,6 +122,30 @@ export function PhotoRow({
   );
 }
 
+/** Hand-picked photo numbers per event, chosen for variety: stage, audience,
+ *  conversation and detail rather than six shots of the foyer. */
+const TEASER_PICKS: Record<string, string[]> = {
+  "signal-2026": ["102", "252", "095", "031", "064", "283"],
+  "youth-futures-lab": ["027", "018", "044", "001", "035", "011"],
+  "newcastle-2050-salon": ["066", "068", "045", "018", "065", "001"],
+  "60-second-talk-night": ["039", "019", "070", "002", "045", "066"],
+  "reframe-2025": ["034", "106", "044", "017", "002", "102"],
+};
+
+type TeaserPhoto = { id: string | number; thumbUrl: string };
+
+/** The picks that still exist, topped up with an even spread of the rest. */
+function teaserPhotos(href: string, photos: TeaserPhoto[]) {
+  const picks = TEASER_PICKS[href.split("/")[2] ?? ""] ?? [];
+  const chosen = picks
+    .map((n) => photos.find((p) => p.thumbUrl.includes(`_${n}_thumb`)))
+    .filter((p): p is TeaserPhoto => Boolean(p));
+  const rest = photos.filter((p) => !chosen.includes(p));
+  const need = Math.min(6 - chosen.length, rest.length);
+  for (let i = 0; i < need; i++) chosen.push(rest[Math.floor(((i + 0.5) * rest.length) / need)]);
+  return chosen;
+}
+
 /** Six thumbnails and the way through to the full gallery. */
 export function GalleryTeaser({
   title,
@@ -130,20 +154,20 @@ export function GalleryTeaser({
   photos,
 }: {
   title: string;
-  intro: string;
+  intro?: string;
   href: string;
-  photos: { id: string | number; thumbUrl: string }[];
+  photos: TeaserPhoto[];
 }) {
   return (
     <EventSection title={title} intro={intro}>
       <div className="grid grid-cols-3 gap-2 md:grid-cols-6">
-        {photos.slice(0, 6).map((photo) => (
+        {teaserPhotos(href, photos).map((photo) => (
           <div key={photo.id} className="st-t aspect-square bg-[#f1f1f1]">
             <PhotoFill src={photo.thumbUrl} alt="" sizes="(min-width: 768px) 16vw, 33vw" hoverZoom={false} />
           </div>
         ))}
       </div>
-      <Link href={href} className="st-btn st-r mt-8 w-full gap-2 sm:w-auto">
+      <Link href={href} className="st-btn st-r mt-6 w-full gap-2 sm:mt-8 sm:w-auto">
         <Images className="h-4 w-4" strokeWidth={2.25} />
         See the full gallery
         <span className="text-white/80">
@@ -181,7 +205,7 @@ export function PartnerLogos({ partners }: { partners: EventPartner[] }) {
           </span>
           <span className="flex items-center gap-1.5 text-[16px] font-bold text-black">
             {p.label}
-            <ArrowUpRight className="h-4 w-4 text-[#e62b1e]" strokeWidth={2.25} />
+            <ArrowRight className="h-4 w-4 text-[#e62b1e]" strokeWidth={2.25} />
           </span>
         </a>
       ))}

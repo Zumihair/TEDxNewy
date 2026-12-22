@@ -13,6 +13,9 @@ export default async function Nav({ nav }: { nav?: NavConfig }) {
     "/salons",
     "/newcastle-2050-salon",
     "/60-second-talk-night",
+    // Youth Futures Lab is a "special" in the CMS but carries the Salon lockup.
+    "/youth-futures-lab",
+    "/events/youth-futures-lab",
     ...salons.flatMap((e) => [`/events/${e.slug}`, ...(e.linkUrl?.startsWith("/") ? [e.linkUrl] : [])]),
   ];
   return <NavBar nav={nav} salonPaths={salonPaths} />;

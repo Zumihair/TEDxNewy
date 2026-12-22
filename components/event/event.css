@@ -6,7 +6,18 @@ h2.ev-h2 { font-size: clamp(2.25rem, 3.6vw, 3.25rem); }
 .ev-body { margin-top: 32px; }
 .ev-scroller { scrollbar-width: none; }
 @media (max-width: 700px) {
-  .ev-sec { padding-top: 56px; padding-bottom: 56px; }
-  .ev-lede { font-size: 16px; }
-  .ev-body { margin-top: 24px; }
+  .ev-sec { padding-top: 40px; padding-bottom: 40px; }
+  .ev-lede { font-size: 16px; margin-top: 12px; }
+  .ev-body { margin-top: 20px; }
+}
+/* Heroes are one card below the desktop split: title and picture joined. */
+@media (max-width: 1023px) {
+  .ph-join { border-radius: 6px; overflow: hidden; }
+  .ph-join > .st-t { border-radius: 0; }
+}
+@media (max-width: 700px) {
+  /* A title tile followed by the banner video reads as one card. */
+  .st-top:has(+ .ev-video) .st-k { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .st-top + .ev-video { padding-top: 0; }
+  .st-top + .ev-video > .st-t { border-top-left-radius: 0; border-top-right-radius: 0; }
 }

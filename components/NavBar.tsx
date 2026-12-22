@@ -96,6 +96,12 @@ export default function NavBar({ nav, salonPaths }: { nav?: NavConfig; salonPath
   useEffect(() => {
     setMenu(null);
     setOpen(false);
+    // Lets the close button on /subscribe know there is a page of ours to go back to.
+    const w = window as Window & { __txPath?: string; __txViews?: number };
+    if (w.__txPath !== pathname) {
+      w.__txPath = pathname;
+      w.__txViews = (w.__txViews ?? 0) + 1;
+    }
   }, [pathname]);
 
   useEffect(() => {
@@ -141,6 +147,9 @@ export default function NavBar({ nav, salonPaths }: { nav?: NavConfig; salonPath
   const barRetreated = anyModalOpen || (retreated && !open && !menu);
   const topLink =
     "inline-flex min-h-[44px] items-center gap-1 text-[16px] font-semibold text-black hover:text-[#e62b1e]";
+
+  const drawerTop =
+    "flex min-h-[52px] items-center border-b border-[#e5e5e5] text-[22px] font-bold last:border-b-0";
 
   return (
     <>
@@ -233,8 +242,8 @@ export default function NavBar({ nav, salonPaths }: { nav?: NavConfig; salonPath
             </Link>
           </div>
 
-          <Link href="/subscribe" className="st-btn st-r !min-h-[44px] !px-3.5 min-[701px]:!px-6">
-            Join the list
+          <Link href="/subscribe" className="st-navjoin">
+            <span className="st-btn st-r">Join the list</span>
           </Link>
           <button
             type="button"
@@ -249,36 +258,33 @@ export default function NavBar({ nav, salonPaths }: { nav?: NavConfig; salonPath
         </div>
       </nav>
 
-      {/* Phone menu. A sibling of the bar, so no transformed ancestor traps it. */}
+      {/* Phone menu. A sibling of the bar, so no transformed ancestor traps it.
+          Sized to sit on one screen: sub-links run two to a row. */}
       {open && !anyModalOpen && (
         <div
           id="nav-drawer"
-          className="fixed inset-x-0 z-50 h-[calc(100dvh-68px-var(--banner-offset,0px))] overflow-y-auto overscroll-contain bg-white px-4 pb-10 pt-2 text-black min-[701px]:h-[calc(100dvh-76px-var(--banner-offset,0px))] min-[961px]:hidden top-[calc(68px+var(--banner-offset,0px))] min-[701px]:top-[calc(76px+var(--banner-offset,0px))]"
+          className="fixed inset-x-0 z-50 h-[calc(100dvh-68px-var(--banner-offset,0px))] overflow-y-auto overscroll-contain bg-white px-4 pb-4 text-black min-[701px]:h-[calc(100dvh-76px-var(--banner-offset,0px))] min-[961px]:hidden top-[calc(68px+var(--banner-offset,0px))] min-[701px]:top-[calc(76px+var(--banner-offset,0px))]"
         >
-          <Link
-            href="/talks"
-            onClick={() => setOpen(false)}
-            className="flex min-h-[56px] items-center border-b border-[#e5e5e5] text-[24px] font-bold"
-          >
+          <Link href="/talks" onClick={() => setOpen(false)} className={drawerTop}>
             Talks
           </Link>
           {groups.map((g) => (
-            <div key={g.key} className="border-b border-[#e5e5e5] py-3">
-              <p className="py-2 text-[20px] font-bold">{g.label}</p>
-              <ul>
+            <div key={g.key} className="border-b border-[#e5e5e5] pb-1 pt-1.5">
+              <p className="flex min-h-[40px] items-center text-[22px] font-bold">{g.label}</p>
+              <ul className="grid grid-cols-2 gap-x-3">
                 {g.items.map((it) => (
                   <li key={it.label}>
                     {it.href ? (
                       <Link
                         href={it.href}
                         onClick={() => setOpen(false)}
-                        className="flex min-h-[48px] items-center text-[17px]"
+                        className="flex min-h-[44px] items-center text-[16px] leading-tight text-[#333]"
                       >
                         {it.label}
                       </Link>
                     ) : (
-                      <span className="flex min-h-[48px] items-center gap-2 text-[17px] text-[#666]">
-                        {it.label} <span className="text-[14px]">{it.note}</span>
+                      <span className="flex min-h-[44px] flex-col justify-center text-[16px] leading-tight text-[#666]">
+                        {it.label} <span className="text-[13px]">{it.note}</span>
                       </span>
                     )}
                   </li>
@@ -286,15 +292,8 @@ export default function NavBar({ nav, salonPaths }: { nav?: NavConfig; salonPath
               </ul>
             </div>
           ))}
-          <Link
-            href="/contact"
-            onClick={() => setOpen(false)}
-            className="flex min-h-[56px] items-center border-b border-[#e5e5e5] text-[24px] font-bold"
-          >
+          <Link href="/contact" onClick={() => setOpen(false)} className={drawerTop}>
             Contact
-          </Link>
-          <Link href="/subscribe" onClick={() => setOpen(false)} className="st-btn st-r mt-5 w-full">
-            Join the list
           </Link>
         </div>
       )}

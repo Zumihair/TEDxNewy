@@ -47,12 +47,12 @@ export default async function RecentEvents({
           : "relative border-t border-white/10 text-white"
       }
     >
-      <div className="st-wrap py-16 md:py-20">
+      <div className="st-wrap py-10 md:py-20">
         <h2 className="text-[34px] leading-[1.05] text-white md:text-[44px]">
           Check out our recent events
         </h2>
 
-        <ul className="mt-8 grid grid-cols-1 gap-x-2 gap-y-6 md:grid-cols-3">
+        <ul className="mt-5 grid grid-cols-1 gap-x-2 gap-y-2 md:mt-8 md:grid-cols-3 md:gap-y-6">
           {recent.map((e) => (
             <li key={e.id}>
               <PastEventCard
@@ -68,7 +68,7 @@ export default async function RecentEvents({
           ))}
         </ul>
 
-        <div className="mt-8 flex flex-wrap items-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-2 md:mt-8">
           <Link href="/events" className="st-btn st-r">
             All events
           </Link>

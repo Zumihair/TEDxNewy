@@ -49,15 +49,13 @@ export default async function VolunteerRolePage({ params }: Props) {
               {role.title}
             </h1>
             <p className="text-[16px] leading-[1.6] text-[#d6d6d6] md:text-[17px]">{role.summary}</p>
-            {facts.length > 0 && (
-              <ul className="flex flex-wrap gap-2">
-                {facts.map((f) => (
-                  <li key={f.label} className="inline-flex min-h-9 items-center rounded-[6px] bg-[#1c1c1c] px-4 py-1.5 text-[14px] text-white">
-                    {f.value}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <ul className="flex flex-wrap gap-2">
+              {[...facts.map((f) => f.value), "Unpaid, all of us volunteer"].map((v) => (
+                <li key={v} className="inline-flex min-h-9 items-center rounded-[6px] bg-[#1c1c1c] px-4 py-1.5 text-[14px] text-white">
+                  {v}
+                </li>
+              ))}
+            </ul>
             <div className="flex w-full flex-col gap-2 sm:flex-row">
               <Button href="#apply" variant="accent" size="lg">
                 Apply for this role
@@ -69,35 +67,15 @@ export default async function VolunteerRolePage({ params }: Props) {
 
       {/* THE ROLE */}
       <section className="st-wrap pt-2">
-        <div className="grid items-start gap-2 lg:grid-cols-[minmax(0,8fr)_minmax(0,4fr)]">
-          <div className="st-t st-g flex flex-col p-6 md:p-10">
-            <RoleList title="What you'll do" items={role.does} filled />
-            {role.helps && <RoleList title="What helps" items={role.helps} />}
-          </div>
-          <aside className="st-t st-g flex flex-col gap-4 p-6 md:p-8">
-            <h2 className="text-[24px] text-black">The short version</h2>
-            <dl className="flex flex-col">
-              {facts.map((f) => (
-                <div key={f.label} className="flex justify-between gap-4 border-t border-black/15 py-3 text-[16px] first:border-t-0">
-                  <dt className="text-[#555]">{f.label}</dt>
-                  <dd className="text-right font-semibold text-black">{f.value}</dd>
-                </div>
-              ))}
-              <div className="flex justify-between gap-4 border-t border-black/15 py-3 text-[16px]">
-                <dt className="text-[#555]">Paid</dt>
-                <dd className="text-right font-semibold text-black">No, all of us volunteer</dd>
-              </div>
-            </dl>
-            <Button href="#apply" variant="accent" size="lg">
-              Apply for this role
-            </Button>
-          </aside>
+        <div className="st-t st-g flex flex-col p-6 md:p-10">
+          <RoleList title="What you'll do" items={role.does} filled />
+          {role.helps && <RoleList title="What helps" items={role.helps} />}
         </div>
       </section>
 
       {/* APPLY */}
       <section id="apply" className="scroll-mt-24">
-        <div className="mx-auto flex max-w-[900px] flex-col gap-8 px-5 py-16 md:px-6 md:py-20">
+        <div className="st-wrap grid items-start gap-6 py-10 md:py-20 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:gap-16">
           <div className="flex flex-col gap-4">
             <h2 className="st-big text-black">Apply for {role.title}.</h2>
             <p className="text-[16px] leading-[1.6] text-[#222]">

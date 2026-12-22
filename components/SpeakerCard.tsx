@@ -50,7 +50,7 @@ export default function SpeakerCard({
           {speaker.name}
         </div>
         {!speaker.title.includes("to be added") && (
-          <div className="mt-1.5 text-[13.5px] leading-[1.5] text-[#6b6459]">
+          <div className="mt-1.5 text-[14px] leading-[1.45] text-[#555]">
             {speaker.title}
           </div>
         )}

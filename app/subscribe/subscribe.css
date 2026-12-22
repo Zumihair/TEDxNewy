@@ -1,0 +1,29 @@
+/* /subscribe: the homepage sign-up tiles on their own screen. Square outer edges, 8px gaps. */
+.sb{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#fff;color:#000}
+.sb-bar{display:flex;align-items:center;justify-content:space-between;height:76px;padding:0 12px 0 24px}
+.sb-close{display:flex;width:48px;height:48px;align-items:center;justify-content:center;border-radius:6px;color:#000}
+.sb-close:hover{background:#f1f1f1}
+.sb-grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sb .sb-grid>.st-t{border-radius:0}
+.sb-join{display:flex;flex-direction:column;justify-content:flex-end;padding:48px}
+.sb-join h1{font-size:clamp(52px,5vw,92px);line-height:1;max-width:11em}
+.sb-join p{margin-top:18px;font-size:clamp(17px,1.25vw,21px);max-width:30em}
+.sb-join .st-form{max-width:560px}
+.sb .st-ghost.sb-ghost{width:520px;right:-200px;top:-40px;opacity:.15}
+.sb-card{display:flex;flex-direction:column}
+.sb-photo{position:relative;flex:1;min-height:300px}
+.sb-list{list-style:none;padding:24px 36px}
+.sb-list li{display:flex;align-items:center;gap:16px;padding:12px 0;font-size:17px;font-weight:600}
+.sb-list li+li{border-top:1px solid #333}
+@media(max-width:900px){.sb-grid{grid-template-columns:1fr;gap:6px}}
+@media(max-width:700px){
+ .sb-bar{height:60px;padding:0 6px 0 16px}
+ .sb-grid{flex:none}
+ .sb-join{padding:30px 22px 22px}
+ .sb-join h1{font-size:42px}
+ .sb-join p{font-size:16px;margin-top:12px}
+ .sb-join .st-form{margin-top:18px}
+ .sb-photo{flex:none;height:230px;min-height:0}
+ .sb-list{padding:10px 22px}
+ .sb-list li{font-size:16px;gap:14px}
+}

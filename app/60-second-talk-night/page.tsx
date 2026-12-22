@@ -1,11 +1,4 @@
-import {
-  ArrowUpRight,
-  Calendar,
-  Clock,
-  MapPin,
-  Mic,
-  Timer,
-} from "lucide-react";
+import { ArrowRight, Calendar, Clock, MapPin, Mic, Timer } from "lucide-react";
 import PageHero from "@/components/PageHero";
 import PhotoFill from "@/components/PhotoFill";
 import {
@@ -336,7 +329,7 @@ export default async function TalkNightPage() {
             </ul>
             <span className="mt-6 flex min-h-[44px] items-center gap-1.5 text-[16px] font-bold text-black">
               Visit site
-              <ArrowUpRight className="h-4 w-4 text-[#e62b1e]" strokeWidth={2.25} />
+              <ArrowRight className="h-4 w-4 text-[#e62b1e]" strokeWidth={2.25} />
             </span>
           </div>
         </a>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
 import PhotoFill from "@/components/PhotoFill";
-import { ArrowUpRight, Bell, CalendarDays, CheckCircle2, Mic, X } from "lucide-react";
+import { ArrowRight, Bell, CalendarDays, CheckCircle2, Mic, X } from "lucide-react";
 import { ORG } from "@/lib/data";
 import { trackSubscribeLead } from "@/lib/pixel-events";
 import { pushModalOpen, popModalOpen } from "@/lib/modal-open";
@@ -279,11 +279,11 @@ export default function SeasonAnnouncePopup() {
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Link href="/salons" onClick={goto} className="btn-secondary flex-1">
                   Our past salons
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+                  <ArrowRight className="h-4 w-4" strokeWidth={2} />
                 </Link>
                 <Link href="/talks" onClick={goto} className="btn-secondary flex-1">
                   Watch our talks
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={2} />
+                  <ArrowRight className="h-4 w-4" strokeWidth={2} />
                 </Link>
               </div>
             </div>
@@ -322,7 +322,7 @@ export default function SeasonAnnouncePopup() {
                 />
                 <button type="submit" disabled={status === "sending"} className="btn-red w-full">
                   {status === "sending" ? "Joining…" : "Join the community"}
-                  <ArrowUpRight className="h-4 w-4" strokeWidth={2.5} />
+                  <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
                 </button>
                 {status === "error" && (
                   <p className="text-[12.5px] text-[#b91404]">

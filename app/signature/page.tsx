@@ -36,8 +36,8 @@ export default async function SignaturePage() {
 
       {/* Upcoming signature event (only shown when one is announced) */}
       {upcoming.length > 0 && (
-        <section className="st-wrap pb-4 pt-14 md:pt-20">
-          <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Coming up</h2>
+        <section className="st-wrap pb-0 pt-10 md:pb-4 md:pt-20">
+          <h2 className="mb-4 text-[34px] md:mb-6 leading-[1.05] md:text-[44px]">Coming up</h2>
           <div className="ev-list">
             {upcoming.map((e) => (
               <EventRow
@@ -59,8 +59,8 @@ export default async function SignaturePage() {
 
       {/* Past signature events */}
       {past.length > 0 && (
-        <section className="st-wrap pb-16 pt-14 md:pb-20 md:pt-20">
-          <h2 className="mb-6 text-[34px] leading-[1.05] md:text-[44px]">Past signature events</h2>
+        <section className="st-wrap pb-10 pt-10 md:pb-20 md:pt-20">
+          <h2 className="mb-4 text-[34px] md:mb-6 leading-[1.05] md:text-[44px]">Past signature events</h2>
           <div className="ev-list">
             {past.map((e) => (
               <EventRow

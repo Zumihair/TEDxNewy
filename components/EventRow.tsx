@@ -43,8 +43,8 @@ export default function EventRow({
     : {};
 
   return (
-    <Link href={href} {...innerProps} className="ev-row group">
-      <div className="st-t ev-ph relative">
+    <Link href={href} {...innerProps} className="ev-row ev-card group">
+      <div className="st-t ev-ph ev-card-ph relative">
         {image ? (
           <PhotoFill
             src={image}
@@ -57,11 +57,11 @@ export default function EventRow({
         )}
       </div>
 
-      <div className="st-t st-info ev-info">
-        {(meta || label) && <div className="st-d" style={{ marginBottom: "auto", paddingBottom: 24 }}>{meta || label}</div>}
+      <div className="st-t st-info ev-info ev-card-body">
+        {(meta || label) && <div className="st-d ev-card-date">{meta || label}</div>}
         <h3>{title}</h3>
-        {description && <p className="text-[16px] leading-[1.5]">{description}</p>}
-        <div className="st-go underline-offset-4 group-hover:underline">{linkLabel}</div>
+        {description && <p className="ev-card-more text-[16px] leading-[1.5]">{description}</p>}
+        <div className="st-go ev-card-more underline-offset-4 group-hover:underline">{linkLabel}</div>
       </div>
     </Link>
   );
@@ -70,7 +70,7 @@ export default function EventRow({
 /** Black title area, matching the talk library's. */
 export function EventsTitle({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <header className="st-top bg-black">
+    <header className="ev-title st-top bg-black">
       <div className="st-lib">
         <div className="st-wrap flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
           <h1 className="min-w-0 text-white">{title}</h1>

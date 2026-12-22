@@ -1,6 +1,7 @@
 import Link from "next/link";
 import PhotoFill from "./PhotoFill";
 import PhotoPending from "./PhotoPending";
+import "./event-rows.css";
 import type { Motif } from "@/lib/programme-motif";
 
 type Props = {
@@ -41,10 +42,10 @@ export default function PastEventCard({
     <Link
       href={href}
       {...linkProps}
-      className="group flex h-full flex-col"
+      className="ev-card group flex h-full flex-col"
     >
       <div
-        className="st-t relative aspect-[4/3] w-full"
+        className="st-t ev-card-ph relative aspect-[4/3] w-full"
         style={{ background: imageGradient }}
       >
         {image ? (
@@ -57,11 +58,11 @@ export default function PastEventCard({
           <PhotoPending title={title} motif={motif} />
         )}
       </div>
-      <div className="st-t st-g mt-2 flex flex-1 flex-col p-6 text-black">
-        <div className="text-[16px] font-semibold">{date}</div>
+      <div className="st-t st-g ev-card-body mt-2 flex flex-1 flex-col p-6 text-black">
+        <div className="ev-card-date text-[16px] font-semibold">{date}</div>
         <h3 className="mt-3 text-[26px] leading-[1.1]">{title}</h3>
-        {subtitle && <div className="mt-2 text-[16px]">{subtitle}</div>}
-        <div className="mt-auto pt-5 text-[16px] font-bold underline-offset-4 group-hover:underline">
+        {subtitle && <div className="ev-card-more mt-2 text-[16px]">{subtitle}</div>}
+        <div className="ev-card-more mt-auto pt-5 text-[16px] font-bold underline-offset-4 group-hover:underline">
           {cta}
         </div>
       </div>
