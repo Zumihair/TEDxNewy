@@ -3164,3 +3164,11 @@ workspace under `Website/Assets/09_Created_Resources/Email_Signatures/`, finals 
   settings, General, Signature, Create new "Full", paste; back on the admin page Copy the reply signature, create "Reply",
   paste; Signature defaults: For new emails use Full, On reply/forward use Reply; Save changes. The Gmail connector cannot
   set signatures, so this is a manual paste. Outlook: Settings, Signatures, New messages and Replies/forwards.
+
+## #web-alerts Slack feed (branch `web-alerts-bot`, 2026-12-23)
+
+- Every form route already calls `sendFormNotification` (`lib/email-notify.ts`); it now also calls `sendFormWebAlert` (`lib/web-alerts.ts`), which posts a short Block Kit message to the `#web-alerts` channel (C0CV4QMNA76) through an Incoming Webhook on the TEDxNewy Bot app (A0CJX8NTSRW). Env var: `SLACK_WEB_ALERTS_WEBHOOK_URL` (sensitive). Unset means no-op. 5s timeout, never throws, never logs the URL.
+- Message shape (built by the pure `lib/web-alerts-message.ts`): bold subject from the admin email, up to 4 structured "Label: value" lines, then an "Open in admin" link. Email, phone, address, DOB, parent or guardian rows and all free text blocks are never posted. Unit test: `node scripts/web-alerts-test.mts`.
+- The old email-forward feeds (#notify-web-form, #notify-registrations) keep running in parallel until Will retires them.
+- **Ticket sales:** `sendTicketSaleWebAlert` exists but nothing calls it. The Humanitix API is read only and the site has no Humanitix webhook route, so a trigger is still needed (options: a Vercel cron that compares the sold count from `getHumanitixEventStats` with the last count kept in Supabase and posts the difference; or a Humanitix integration that can call a new route). Not built because no event is on sale and nothing could be tested.
+- **Promote:** add `SLACK_WEB_ALERTS_WEBHOOK_URL` to Production (`vercel env add SLACK_WEB_ALERTS_WEBHOOK_URL production --sensitive`, value from api.slack.com/apps, TEDxNewy Bot, Incoming Webhooks, the #web-alerts row), then merge on Will's "push". Today the variable exists in Preview only.

@@ -1,5 +1,6 @@
 import { getSupabase } from "@/lib/supabase";
 import { enqueueEmail, type OutboxEmail } from "@/lib/email-outbox";
+import { sendFormWebAlert } from "@/lib/web-alerts";
 
 /**
  * Form submission notifier — fans out to whichever channels are configured
@@ -53,6 +54,7 @@ export async function sendFormNotification(
     sendSlack(payload, formSource),
     sendDiscord(payload, formSource),
     sendResendNotification(formSource, payload),
+    sendFormWebAlert(payload),
   ]);
 }
 
