@@ -2,20 +2,27 @@
  * Pure message builders for the #web-alerts Slack channel (no I/O, no
  * server-only, so they can be unit tested with `node scripts/web-alerts-test.mts`).
  *
- * Privacy rules (kept deliberately strict):
- *  - Title is the same subject line the admin email already uses.
- *  - At most 4 short "Label: value" lines, taken from the structured fields
- *    of the admin email, never the free-text blocks (messages, ideas,
- *    answers), which can hold anything, including details about children.
- *  - Contact details (email, phone, address, DOB, parent or guardian) are
- *    dropped. People follow the admin link for the full submission.
+ * Content rule (Will, 2026-12-23): the alert carries EVERY submitted field in
+ * the form's order (empty fields skipped), including free text, then an
+ * "Open in admin" link. Honeypots, Turnstile tokens and internal ids never
+ * reach here: the fields come from the admin email template, which only lists
+ * real answers.
+ *
+ * Slack limits handled: a section text is capped at 3000 chars, so fields are
+ * packed into sections of at most SECTION_MAX and long values are split across
+ * sections; a message holds at most 50 blocks; an absurdly long value is cut
+ * with a "see admin for the rest" note.
  */
+
+export type AlertField = { label: string; value: string };
 
 export type WebAlertInput = {
   /** Admin email subject, e.g. "New speaker nomination: Jane Doe". */
   subject: string;
-  /** Admin email plain text (intro, blank line, "Label: value" rows, ...). */
+  /** Admin email plain text, used only if `fields` is absent. */
   text: string;
+  /** Every submitted field, in form order. */
+  fields?: AlertField[];
   /** Explicit admin link, when the caller has one. */
   url?: string;
 };
@@ -25,40 +32,45 @@ export type SlackBlocksPayload = {
   blocks: Array<Record<string, unknown>>;
 };
 
-const MAX_LINES = 4;
-const MAX_VALUE = 80;
-const PRIVATE_LABEL =
-  /e-?mail|phone|mobile|address|post ?code|dob|birth|parent|guardian|password|card|payment/i;
-// "Label: value" rows are short labels; free text never starts like this.
-const ROW = /^([A-Za-z][A-Za-z0-9 '()/&.-]{0,29}):\s+(.+)$/;
-
-function clip(v: string): string {
-  const one = v.replace(/\s+/g, " ").trim();
-  return one.length > MAX_VALUE ? `${one.slice(0, MAX_VALUE - 1)}…` : one;
-}
+const SECTION_MAX = 2800; // Slack hard limit is 3000 per section text
+const VALUE_MAX = 10000; // one value longer than this is cut
+const TOTAL_MAX = 30000; // whole message budget
+const MAX_BLOCKS = 48;
+const TRUNC_NOTE = "… (truncated, see admin for the rest)";
 
 /** Slack mrkdwn needs & < > escaped. */
 function esc(v: string): string {
   return v.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-export function pickKeyLines(text: string): string[] {
+/** Fallback when no structured fields are supplied: read every row and long block from the email text. */
+export function fieldsFromText(text: string): AlertField[] {
   const lines = text.split("\n");
-  // Rows sit after the first blank line; stop at the next blank line so the
-  // free-text blocks ("The idea:", "Message:") are never read.
-  const start = lines.findIndex((l) => l.trim() === "");
-  if (start < 0) return [];
-  const out: string[] = [];
-  for (let i = start + 1; i < lines.length; i++) {
-    const line = lines[i].trim();
-    if (line === "") break;
-    const m = ROW.exec(line);
-    if (!m) continue;
-    const [, label, value] = m;
-    if (PRIVATE_LABEL.test(label)) continue;
-    if (/^https?:\/\//i.test(value) && /open in admin/i.test(label)) continue;
-    out.push(`${label}: ${clip(value)}`);
-    if (out.length >= MAX_LINES) break;
+  const out: AlertField[] = [];
+  const first = lines.findIndex((l) => l.trim() === "");
+  if (first < 0) return out;
+  let i = first + 1;
+  // Rows: "Label: value" until a blank line.
+  for (; i < lines.length && lines[i].trim() !== ""; i++) {
+    const m = /^([^:]{1,60}):\s+(.+)$/.exec(lines[i]);
+    if (m) out.push({ label: m[1].trim(), value: m[2].trim() });
+  }
+  // Long blocks: blank line, "Label:", then text until the next blank line or the admin link.
+  while (i < lines.length) {
+    const head = /^(.{1,200}):$/.exec(lines[i].trim());
+    if (head && lines[i].trim() !== "" && !/^open in admin/i.test(lines[i])) {
+      const body: string[] = [];
+      for (i++; i < lines.length; i++) {
+        if (/^Open in admin:/i.test(lines[i])) break;
+        const next = lines[i + 1] ?? "";
+        if (lines[i].trim() === "" && /^.{1,200}:$/.test(next.trim())) break;
+        body.push(lines[i]);
+      }
+      const value = body.join("\n").trim();
+      if (value) out.push({ label: head[1], value });
+    } else {
+      i++;
+    }
   }
   return out;
 }
@@ -69,6 +81,41 @@ export function adminLinkFrom(input: WebAlertInput): string | null {
   return m ? m[1] : null;
 }
 
+function splitLong(s: string, max: number): string[] {
+  const parts: string[] = [];
+  let rest = s;
+  while (rest.length > max) {
+    let cut = rest.lastIndexOf("\n", max);
+    if (cut < max * 0.5) cut = rest.lastIndexOf(" ", max);
+    if (cut < max * 0.5) cut = max;
+    parts.push(rest.slice(0, cut));
+    rest = rest.slice(cut).replace(/^\s+/, "");
+  }
+  parts.push(rest);
+  return parts;
+}
+
+function fieldLines(fields: AlertField[]): string[] {
+  const lines: string[] = [];
+  let budget = TOTAL_MAX;
+  let truncated = false;
+  for (const f of fields) {
+    if (!f.value) continue;
+    let v = f.value.trim();
+    if (!v) continue;
+    if (v.length > VALUE_MAX) v = v.slice(0, VALUE_MAX) + TRUNC_NOTE;
+    const line = `${f.label}: ${v}`;
+    if (budget - line.length < 0) {
+      truncated = true;
+      break;
+    }
+    budget -= line.length;
+    lines.push(line);
+  }
+  if (truncated) lines.push(`(Message too long, see admin for the remaining fields.)`);
+  return lines;
+}
+
 function toBlocks(
   title: string,
   lines: string[],
@@ -76,35 +123,44 @@ function toBlocks(
   test: boolean,
 ): SlackBlocksPayload {
   const head = `${test ? "[TEST] " : ""}${title}`;
-  const body = lines.map((l) => esc(l)).join("\n");
-  const blocks: Array<Record<string, unknown>> = [
-    {
-      type: "section",
-      text: {
-        type: "mrkdwn",
-        text: `*${esc(head)}*${body ? `\n${body}` : ""}`,
-      },
-    },
-  ];
-  if (link) {
+  const chunks: string[] = [];
+  let cur = `*${esc(head)}*`;
+  for (const raw of lines) {
+    const pieces = splitLong(esc(raw), SECTION_MAX - 20);
+    for (const piece of pieces) {
+      if (cur.length + 1 + piece.length > SECTION_MAX) {
+        chunks.push(cur);
+        cur = piece;
+      } else {
+        cur += `\n${piece}`;
+      }
+    }
+  }
+  chunks.push(cur);
+  let blocks: Array<Record<string, unknown>> = chunks.map((t) => ({
+    type: "section",
+    text: { type: "mrkdwn", text: t },
+  }));
+  const tail: Array<Record<string, unknown>> = link
+    ? [{ type: "context", elements: [{ type: "mrkdwn", text: `<${link}|Open in admin>` }] }]
+    : [];
+  if (blocks.length + tail.length > MAX_BLOCKS) {
+    blocks = blocks.slice(0, MAX_BLOCKS - 1 - tail.length);
     blocks.push({
-      type: "context",
-      elements: [{ type: "mrkdwn", text: `<${link}|Open in admin>` }],
+      type: "section",
+      text: { type: "mrkdwn", text: "(Message too long, see admin for the rest.)" },
     });
   }
-  return { text: head, blocks };
+  return { text: head, blocks: [...blocks, ...tail] };
 }
 
 export function buildFormAlert(
   input: WebAlertInput,
   opts: { test?: boolean } = {},
 ): SlackBlocksPayload {
-  return toBlocks(
-    input.subject,
-    pickKeyLines(input.text),
-    adminLinkFrom(input),
-    Boolean(opts.test),
-  );
+  const fields =
+    input.fields && input.fields.length ? input.fields : fieldsFromText(input.text);
+  return toBlocks(input.subject, fieldLines(fields), adminLinkFrom(input), Boolean(opts.test));
 }
 
 export type TicketSale = {
@@ -129,7 +185,7 @@ export function buildTicketSaleAlert(
     .join(", ");
   const title = `Ticket sale: ${what || "tickets"}, ${sale.buyerName}`;
   const lines: string[] = [];
-  if (sale.eventName) lines.push(`Event: ${clip(sale.eventName)}`);
+  if (sale.eventName) lines.push(`Event: ${sale.eventName}`);
   if (sale.sold != null) {
     lines.push(
       sale.capacity

@@ -14,6 +14,8 @@ export type EmailContent = {
   text: string;
   /** Branded HTML body. */
   html?: string;
+  /** Every submitted field in form order (admin notifications only), for the #web-alerts Slack feed. */
+  fields?: { label: string; value: string }[];
 };
 
 // --- Brand constants -------------------------------------------------
@@ -254,8 +256,17 @@ function notification(o: {
     .filter((b) => b.text)
     .map((b) => `\n${b.label}:\n${b.text}`)
     .join("\n");
+  const fields = [
+    ...o.rows
+      .filter((r): r is [string, string] => !!r && r[1] != null && r[1] !== "")
+      .map(([label, value]) => ({ label, value })),
+    ...(o.long ?? [])
+      .filter((b) => b.text)
+      .map((b) => ({ label: b.label, value: b.text })),
+  ];
   return {
     subject: o.subject,
+    fields,
     text: `${plainLines(o.textIntro, o.rows)}${longText}\n\nOpen in admin: ${ADMIN}${o.adminPath}`,
     html: emailShell({
       eyebrow: o.eyebrow,
@@ -432,37 +443,6 @@ export function notifyYouthFutures(d: {
     long: d.comments ? [{ label: "Comments", text: d.comments }] : [],
     adminPath: "/forms/youth-futures",
     textIntro: [`${d.schoolName} registered interest in Youth Futures Lab.`],
-  });
-}
-
-export function notifyStudentSpeaker(d: {
-  fullName: string;
-  email: string;
-  phone: string;
-  school: string;
-  postCode: string;
-  city: string;
-  talkTitle: string;
-  videoUrl: string;
-}): EmailContent {
-  return notification({
-    subject: `New Student Speaker entry: ${d.fullName} (${d.school})`,
-    eyebrow: "New submission · Student Speaker",
-    heading: "New Student Speaker entry",
-    lead: `${escapeHtml(
-      d.fullName,
-    )} entered the 2026 Student Speaker Competition.`,
-    rows: [
-      ["Name", d.fullName],
-      ["Email", d.email],
-      ["Phone", d.phone],
-      ["School", d.school],
-      ["City", `${d.city} ${d.postCode}`],
-      ["Talk title", d.talkTitle],
-      ["Video", d.videoUrl],
-    ],
-    adminPath: "/forms/student-speaker",
-    textIntro: [`${d.fullName} entered the Student Speaker Competition.`],
   });
 }
 
@@ -755,53 +735,6 @@ export function confirmYouthFutures(d: {
         <li class="e-soft" style="margin-top:6px;color:#6b6459">Morning tea and lunch are not provided. Students bring their own food or use the university cafe on campus.</li>
       </ul>
       <p class="e-soft" style="margin:18px 0 0;color:#6b6459">Any questions or concerns can be directed to <a href="mailto:${YFL_EMAIL}" style="color:#e62b1e;text-decoration:none">${YFL_EMAIL}</a>.</p>`,
-    }),
-  };
-}
-
-export function confirmStudentSpeaker(d: {
-  fullName: string;
-  talkTitle: string;
-  school: string;
-}): EmailContent {
-  const name = firstName(d.fullName);
-  return {
-    subject: "Your Student Speaker entry · TEDxNewy",
-    text: [
-      `Hi ${name},`,
-      ``,
-      `Thanks for entering the 2026 TEDxNewy Student Speaker Competition. Your talk "${d.talkTitle}" is in. We'll be in touch as judging progresses.`,
-      ``,
-      `What you submitted:`,
-      `  Name:        ${d.fullName}`,
-      `  School:      ${d.school}`,
-      `  Talk title:  ${d.talkTitle}`,
-      ``,
-      `What happens next:`,
-      `  Entries close 6 September 2026.`,
-      `  Our team reviews every submission. Finalists hear back by email.`,
-      `  Finalists may be invited to deliver their talk at TEDxNewy 2026 in front of a live audience.`,
-      ``,
-      `Questions? Reply to this email or write to ${REPLY_EMAIL}.`,
-    ].join("\n"),
-    html: emailShell({
-      eyebrow: "Student Speaker Competition · Entry received",
-      heading: `Entry received. Thanks ${escapeHtml(name)}.`,
-      bodyHtml: `${p(
-        `Thanks for entering the 2026 TEDxNewy Student Speaker Competition. Your talk &ldquo;<strong>${escapeHtml(
-          d.talkTitle,
-        )}</strong>&rdquo; is in. We&rsquo;ll be in touch as judging progresses.`,
-      )}${fieldTable([
-        { label: "Name", value: d.fullName },
-        { label: "School", value: d.school },
-        { label: "Talk title", value: d.talkTitle },
-      ])}
-      <div class="e-muted" style="margin-top:18px;font-size:13px;font-weight:600;color:#6b6459">What happens next</div>
-      <ul class="e-ink" style="margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.6;color:#000000">
-        <li>Entries close <strong>6 September 2026</strong>.</li>
-        <li>Our team reviews every submission. Finalists hear back by email.</li>
-        <li>Finalists may be invited to deliver their talk at TEDxNewy 2026 in front of a live audience.</li>
-      </ul>`,
     }),
   };
 }
@@ -1454,17 +1387,6 @@ const SAMPLE_TALK_NIGHT = {
   guestIdea: null,
   guestReason: "I love a good idea and want to support a friend on stage.",
 };
-const SAMPLE_SSC = {
-  fullName: "Mia Roberts",
-  email: "mia.roberts@example.com",
-  phone: "0423 456 789",
-  school: "Merewether High School",
-  postCode: "2291",
-  city: "Merewether",
-  talkTitle: "Why boredom is good for you",
-  videoUrl: "https://youtu.be/dQw4w9WgXcQ",
-};
-
 export const EMAIL_PREVIEWS: EmailPreview[] = [
   // --- Confirmations (to submitter) ---
   preview(
@@ -1509,14 +1431,7 @@ export const EMAIL_PREVIEWS: EmailPreview[] = [
     "the school contact",
     confirmYouthFutures(SAMPLE_YFL),
   ),
-  preview(
-    "confirm-student-speaker",
-    "Student Speaker — confirmation",
-    "confirmation",
-    "the student",
-    confirmStudentSpeaker(SAMPLE_SSC),
-  ),
-  preview(
+ preview(
     "confirm-talk-night",
     "60-Second Talk Night — confirmation",
     "confirmation",
@@ -1601,14 +1516,7 @@ export const EMAIL_PREVIEWS: EmailPreview[] = [
     "admin recipients",
     notifyYouthFutures(SAMPLE_YFL),
   ),
-  preview(
-    "notify-student-speaker",
-    "Student Speaker — admin notification",
-    "notification",
-    "admin recipients",
-    notifyStudentSpeaker(SAMPLE_SSC),
-  ),
-  preview(
+ preview(
     "notify-talk-night",
     "60-Second Talk Night — admin notification",
     "notification",

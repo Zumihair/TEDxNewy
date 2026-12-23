@@ -42,6 +42,8 @@ export type NotifyPayload = {
   html?: string;
   /** Optional URL to deep-link from the notification (e.g. /admin/...). */
   url?: string;
+  /** Every submitted field in form order, for the #web-alerts Slack feed. */
+  fields?: { label: string; value: string }[];
 };
 
 export async function sendFormNotification(

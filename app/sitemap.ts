@@ -50,11 +50,6 @@ const STATIC_ROUTES: Array<{
 
   // Active campaign pages — high SEO value while the date is live.
   {
-    path: "/student-speaker-competition",
-    changeFrequency: "weekly",
-    priority: 0.9,
-  },
-  {
     path: "/60-second-talk-night",
     changeFrequency: "weekly",
     priority: 0.9,
