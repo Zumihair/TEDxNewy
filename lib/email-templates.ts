@@ -446,61 +446,6 @@ export function notifyYouthFutures(d: {
   });
 }
 
-const TALK_NIGHT_INTEREST: Record<string, string> = {
-  speak: "Speak (share a 60-second idea)",
-  listen: "Listen (come along for the night)",
-};
-
-export function notifyTalkNight(d: {
-  fullName: string;
-  email: string;
-  phone?: string | null;
-  attendanceType: string;
-  idea?: string | null;
-  reason?: string | null;
-  guestName?: string | null;
-  guestEmail?: string | null;
-  guestAttendanceType?: string | null;
-  guestIdea?: string | null;
-  guestReason?: string | null;
-}): EmailContent {
-  const interest = TALK_NIGHT_INTEREST[d.attendanceType] ?? d.attendanceType;
-  const guestInterest = d.guestAttendanceType
-    ? TALK_NIGHT_INTEREST[d.guestAttendanceType] ?? d.guestAttendanceType
-    : null;
-  return notification({
-    subject: `New 60-Second Talk Night EOI: ${d.fullName}`,
-    eyebrow: "New submission · 60-Second Talk Night",
-    heading: "New 60-Second Talk Night EOI",
-    lead: `${escapeHtml(
-      d.fullName,
-    )} registered interest in the 60-Second Talk Night.`,
-    rows: [
-      ["Name", d.fullName],
-      ["Email", d.email],
-      ["Phone", d.phone ?? null],
-      ["Interest", interest],
-      ["Guest", d.guestName ?? null],
-      ["Guest email", d.guestEmail ?? null],
-      ["Guest interest", guestInterest],
-    ],
-    long: [
-      ...(d.idea ? [{ label: "Their idea", text: d.idea }] : []),
-      ...(d.reason ? [{ label: "Why they want to come", text: d.reason }] : []),
-      ...(d.guestIdea ? [{ label: "Guest's idea", text: d.guestIdea }] : []),
-      ...(d.guestReason
-        ? [{ label: "Why the guest wants to come", text: d.guestReason }]
-        : []),
-    ],
-    adminPath: "/forms/talk-night",
-    textIntro: [
-      `${d.fullName} registered interest in the 60-Second Talk Night (${interest})${
-        d.guestName ? `, plus guest ${d.guestName}` : ""
-      }.`,
-    ],
-  });
-}
-
 // =====================================================================
 // Submitter confirmations — branded HTML
 // =====================================================================
@@ -735,65 +680,6 @@ export function confirmYouthFutures(d: {
         <li class="e-soft" style="margin-top:6px;color:#6b6459">Morning tea and lunch are not provided. Students bring their own food or use the university cafe on campus.</li>
       </ul>
       <p class="e-soft" style="margin:18px 0 0;color:#6b6459">Any questions or concerns can be directed to <a href="mailto:${YFL_EMAIL}" style="color:#e62b1e;text-decoration:none">${YFL_EMAIL}</a>.</p>`,
-    }),
-  };
-}
-
-export function confirmTalkNight(d: {
-  fullName: string;
-  attendanceType: string;
-  guestName?: string | null;
-}): EmailContent {
-  const name = firstName(d.fullName);
-  const interest = TALK_NIGHT_INTEREST[d.attendanceType] ?? d.attendanceType;
-  const speaking = d.attendanceType === "speak";
-  const speakerNote = speaking
-    ? "Because you'd like to speak, we'll be in touch with a few details on how the 60-second talks run once your place is confirmed."
-    : "We'll send everything you need to know closer to the night.";
-  const intimateNote =
-    "This is an intimate evening and spots are limited, so we'll be in touch soon to confirm your place.";
-  const guestLine = d.guestName
-    ? `We've also noted your guest, ${d.guestName}. Their spot is part of the same registration.`
-    : null;
-  return {
-    subject: "Your 60-Second Talk Night registration · TEDxNewy",
-    text: [
-      `Hi ${name},`,
-      ``,
-      `Thanks for registering for the TEDxNewy 60-Second Talk Night. We've got your registration.`,
-      ``,
-      intimateNote,
-      ``,
-      `What you told us:`,
-      `  Interest:  ${interest}`,
-      ...(d.guestName ? [`  Guest:     ${d.guestName}`] : []),
-      ``,
-      speakerNote,
-      ...(guestLine ? [``, guestLine] : []),
-      ``,
-      `Event details:`,
-      `  Thursday 16 July 2026, 6:00pm to 8:00pm`,
-      `  Newcastle West`,
-      `  Free · limited spots`,
-      ``,
-      `Any questions? Just reply to this email or write to ${REPLY_EMAIL}.`,
-    ].join("\n"),
-    html: emailShell({
-      eyebrow: "60-Second Talk Night · Registration received",
-      heading: `Registration received. Thanks ${escapeHtml(name)}.`,
-      bodyHtml: `${p(
-        "Thanks for registering for the TEDxNewy 60-Second Talk Night. We&rsquo;ve got your registration.",
-      )}${p(intimateNote)}${fieldTable([
-        { label: "Interest", value: interest },
-        { label: "Guest", value: d.guestName ?? null },
-      ])}${p(speakerNote)}${guestLine ? p(escapeHtml(guestLine)) : ""}
-      <div class="e-muted" style="margin-top:18px;font-size:13px;font-weight:600;color:#6b6459">Event details</div>
-      <ul class="e-ink" style="margin:8px 0 0;padding-left:20px;font-size:14px;line-height:1.6;color:#000000">
-        <li><strong>Thursday 16 July 2026</strong>, 6:00pm to 8:00pm</li>
-        <li>Newcastle West</li>
-        <li>Free · limited spots</li>
-      </ul>
-      <p class="e-soft" style="margin:18px 0 0;color:#6b6459">Any questions? Just reply to this email or write to <a href="mailto:${REPLY_EMAIL}" style="color:#e62b1e;text-decoration:none">${REPLY_EMAIL}</a>.</p>`,
     }),
   };
 }
@@ -1374,19 +1260,6 @@ const SAMPLE_YFL = {
   marketingConsent: true,
   comments: "Our students are really keen on the climate stream.",
 };
-const SAMPLE_TALK_NIGHT = {
-  fullName: "Daniel Cole",
-  email: "daniel.cole@example.com",
-  phone: "0431 222 333",
-  attendanceType: "speak",
-  idea: "Why every street should have a bench: small design, big belonging.",
-  reason: null,
-  guestName: "Priya Shah",
-  guestEmail: "priya.shah@example.com",
-  guestAttendanceType: "listen",
-  guestIdea: null,
-  guestReason: "I love a good idea and want to support a friend on stage.",
-};
 export const EMAIL_PREVIEWS: EmailPreview[] = [
   // --- Confirmations (to submitter) ---
   preview(
@@ -1430,13 +1303,6 @@ export const EMAIL_PREVIEWS: EmailPreview[] = [
     "confirmation",
     "the school contact",
     confirmYouthFutures(SAMPLE_YFL),
-  ),
- preview(
-    "confirm-talk-night",
-    "60-Second Talk Night — confirmation",
-    "confirmation",
-    "the registrant",
-    confirmTalkNight(SAMPLE_TALK_NIGHT),
   ),
   preview(
     "feedback-request",
@@ -1515,12 +1381,5 @@ export const EMAIL_PREVIEWS: EmailPreview[] = [
     "notification",
     "admin recipients",
     notifyYouthFutures(SAMPLE_YFL),
-  ),
- preview(
-    "notify-talk-night",
-    "60-Second Talk Night — admin notification",
-    "notification",
-    "admin recipients",
-    notifyTalkNight(SAMPLE_TALK_NIGHT),
   ),
 ];
