@@ -17,7 +17,6 @@ const RETRY_PATH: Record<string, string> = {
   partner: "/partner",
   contact: "/contact",
   nominate: "/speak",
-  "talk-night": "/60-second-talk-night",
 };
 
 const copy: Record<string, { title: string; body: string }> = {
@@ -48,10 +47,6 @@ const copy: Record<string, { title: string; body: string }> = {
   "youth-futures": {
     title: "EOIs are closed.",
     body: "Expressions of interest for the 2026 Youth Futures Lab have now closed, and selected schools have been contacted directly. Subscribe to hear about the next round first.",
-  },
-  "talk-night": {
-    title: "Registration received.",
-    body: "Thanks for registering for the 60-Second Talk Night. Spots are limited, so we'll be in touch by email soon to confirm your place and share everything you need for the night.",
   },
 };
 
