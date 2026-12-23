@@ -17,7 +17,6 @@ const RETRY_PATH: Record<string, string> = {
   partner: "/partner",
   contact: "/contact",
   nominate: "/speak",
-  "student-speaker": "/student-speaker-competition",
   "talk-night": "/60-second-talk-night",
 };
 
@@ -49,10 +48,6 @@ const copy: Record<string, { title: string; body: string }> = {
   "youth-futures": {
     title: "EOIs are closed.",
     body: "Expressions of interest for the 2026 Youth Futures Lab have now closed, and selected schools have been contacted directly. Subscribe to hear about the next round first.",
-  },
-  "student-speaker": {
-    title: "Entry received.",
-    body: "Thanks for entering the TEDxNewy Student Speaker Competition. We can't wait to watch your talk. Our team reviews every submission and finalists hear back by email. Entries close 6 September 2026.",
   },
   "talk-night": {
     title: "Registration received.",

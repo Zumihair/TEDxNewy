@@ -39,7 +39,6 @@ const STATIC_ROUTES: Array<[path: string, changeFrequency: Entry["changeFrequenc
   ["/newcastle-2050-salon", "yearly", 0.5],
   ["/60-second-talk-night", "yearly", 0.5],
   ["/youth-futures-lab", "yearly", 0.5],
-  ["/student-speaker-competition", "yearly", 0.4],
 
   // Legal.
   ["/privacy", "yearly", 0.2],

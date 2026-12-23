@@ -9,13 +9,11 @@ export const metadata = {
 };
 
 /**
- * Retired 2026-09-06: entries closed on schedule (6 September 2026) and this
- * page dropped from an active entry form to a closed notice, same pattern
- * as the 60-Second Talk Night recap. The entry form, its API route and
- * student_speaker_submissions table are all untouched (see
- * StudentSpeakerEntryForm.tsx and app/api/student-speaker-competition/) so
- * the 2027 competition can just reuse them: rebuild this page from the
- * pre-2026-09-06 version in git history when entries reopen.
+ * Closed notice. Entries closed 6 September 2026. The entry form, its API
+ * route, the email templates and the Slack alert were removed 2026-12-23; the
+ * student_speaker_submissions table and the admin entries viewer
+ * (/admin/forms/student-speaker) stay so past entries remain viewable. Rebuild
+ * the form from git history when the 2027 competition opens.
  */
 export default function StudentSpeakerCompetitionPage() {
   return (
