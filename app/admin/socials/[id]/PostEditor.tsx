@@ -36,7 +36,8 @@ import CreativeStudio, {
 } from "@/components/team-brand/CreativeStudio";
 import { Card, Field, Flash, PageHeader, SectionLabel, inputCls } from "../../ui";
 import { Segmented } from "@/components/ds";
-import AutoGrowTextarea from "../../AutoGrowTextarea";
+import WriterTextarea from "../../writer/WriterTextarea";
+import { clearBackup, isStale, readBackup, writeBackup } from "../../writer/backup";
 import { PendingButton, PendingIconButton } from "../../PendingButtons";
 import { useConfirm } from "../../ConfirmDialog";
 import DateTimePicker from "../../DateTimePicker";
@@ -205,6 +206,82 @@ export default function PostEditor({
   const dirty = serialize() !== baseline;
   const { release } = useUnsavedGuard({ dirty, confirm });
 
+  // ---- typed text kept on this device ----
+  // Every change goes to this device straight away (iOS can end the page at any moment), so closing, reloading or a
+  // failed save never loses what was typed. It is only ever applied over the server's text when the server has not
+  // moved on since; otherwise it is offered, never forced. See app/admin/writer/backup.ts.
+  type Kept = {
+    title: string;
+    caption: string;
+    notes: string;
+    channels: ChannelId[];
+    overrides: Partial<Record<ChannelId, string>>;
+    customChannels: ChannelId[];
+    publishLocal: string;
+  };
+  const SCOPE = "social";
+  const [keptState, setKeptState] = useState<"none" | "kept" | "failed">("none");
+  const [keptReady, setKeptReady] = useState(false);
+  const [notice, setNotice] = useState<null | { kind: "restored" } | { kind: "older"; copy: Kept }>(null);
+  const applyKept = (k: Kept) => {
+    setTitle(k.title);
+    setCaption(k.caption);
+    setNotes(k.notes);
+    setChannels(k.channels);
+    setOverrides(k.overrides);
+    setCustomChannels(k.customChannels);
+    setPublishLocal(k.publishLocal);
+  };
+  const serverKeptSign = useRef("");
+  useEffect(() => {
+    if (post.status === "posted") return;
+    serverKeptSign.current = serialize();
+    const mine = readBackup<Kept>(SCOPE, post.id);
+    const sign = (k: Kept) =>
+      JSON.stringify({
+        title: k.title,
+        caption: k.caption,
+        notes: k.notes,
+        channels: [...k.channels].sort(),
+        overrides: Object.fromEntries(
+          [...k.customChannels].sort().map((c) => [c, (k.overrides[c] ?? "").trim()]),
+        ),
+        publishLocal: k.publishLocal,
+      });
+    if (mine && sign(mine.data) === serverKeptSign.current) clearBackup(SCOPE, post.id);
+    else if (mine && !isStale(mine, post.updated_at)) {
+      applyKept(mine.data);
+      setNotice({ kind: "restored" });
+    } else if (mine) {
+      // The server has newer text: keep showing that, and put the local copy aside rather than choosing for the user.
+      writeBackup(SCOPE, post.id, mine, true);
+      clearBackup(SCOPE, post.id);
+    }
+    const older = readBackup<Kept>(SCOPE, post.id, true);
+    if (older && sign(older.data) !== serverKeptSign.current)
+      setNotice((n) => n ?? { kind: "older", copy: older.data });
+    else if (older) clearBackup(SCOPE, post.id, true);
+    setKeptReady(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!keptReady || post.status === "posted") return;
+    if (!dirty) {
+      clearBackup(SCOPE, post.id);
+      setKeptState("none");
+      return;
+    }
+    const ok = writeBackup<Kept>(SCOPE, post.id, {
+      data: { title, caption, notes, channels, overrides, customChannels, publishLocal },
+      base: post.updated_at,
+      at: Date.now(),
+    });
+    setKeptState(ok ? "kept" : "failed");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keptReady, dirty, title, caption, notes, channels, overrides, customChannels, publishLocal]);
+  const keptText =
+    keptState === "failed" ? "Not backed up" : dirty ? "Kept on this device" : "Saved";
+
   // ---- design studio ----
   const [studioOpen, setStudioOpen] = useState(false);
   const [editing, setEditing] = useState<SocialMediaRow | null>(null);
@@ -235,6 +312,22 @@ export default function PostEditor({
   const [publishChannel, setPublishChannel] = useState<ChannelId | null>(null);
   const [publishPending, setPublishPending] = useState(false);
   const publishingRef = useRef(false);
+
+  // The full-screen writer's Save is the form's own Save button (it sits inside the same <form>).
+  const writerSave = (
+    <button type="submit" className="tx-btn tx-btn--auto" disabled={pending || publishPending}>
+      {pending ? "Saving…" : "Save"}
+    </button>
+  );
+  const serverKept = (): Kept => ({
+    title: post.title,
+    caption: post.caption,
+    notes: post.status_note ?? "",
+    channels: post.channels ?? [],
+    overrides: post.channel_captions ?? {},
+    customChannels: CHANNELS.map((c) => c.id).filter((id) => (post.channel_captions?.[id] ?? "").trim()),
+    publishLocal: isoToLocalInput(post.publish_at),
+  });
 
   /** A post is either one video or a set of images, so this switches the
    *  whole media section between the two modes. */
@@ -608,6 +701,57 @@ export default function PostEditor({
       <form action={formAction}>
         <Card className="space-y-6 p-6">
           <SectionLabel>Post</SectionLabel>
+          {notice && (
+            <div className="wr-notice" role="status">
+              {notice.kind === "restored" ? (
+                <>
+                  <span>Your unsaved text from this device has been put back. Save to keep it.</span>
+                  <button
+                    type="button"
+                    className="tx-btn tx-btn--secondary tx-btn--sm tx-btn--auto"
+                    onClick={async () => {
+                      const ok = await confirm({
+                        title: "Go back to the saved version?",
+                        body: "Your unsaved changes on this device will be deleted.",
+                        confirmLabel: "Discard changes",
+                      });
+                      if (!ok) return;
+                      clearBackup(SCOPE, post.id);
+                      applyKept(serverKept());
+                      setNotice(null);
+                    }}
+                  >
+                    Discard
+                  </button>
+                </>
+              ) : (
+                <>
+                  <span>A newer version was saved since this older copy on this device was typed. The saved text is showing.</span>
+                  <button
+                    type="button"
+                    className="tx-btn tx-btn--secondary tx-btn--sm tx-btn--auto"
+                    onClick={() => {
+                      applyKept(notice.copy);
+                      clearBackup(SCOPE, post.id, true);
+                      setNotice(null);
+                    }}
+                  >
+                    Use the older copy
+                  </button>
+                  <button
+                    type="button"
+                    className="tx-btn tx-btn--secondary tx-btn--sm tx-btn--auto"
+                    onClick={() => {
+                      clearBackup(SCOPE, post.id, true);
+                      setNotice(null);
+                    }}
+                  >
+                    Delete it
+                  </button>
+                </>
+              )}
+            </div>
+          )}
           <input type="hidden" name="id" value={post.id} />
           <input
             type="hidden"
@@ -697,13 +841,33 @@ export default function PostEditor({
           </div>
 
           <Field label="Caption" hint="Used on every channel unless overridden below.">
-            <AutoGrowTextarea
+            <WriterTextarea
               name="caption"
               minRows={6}
               value={caption}
               onChange={(e) => setCaption(e.target.value)}
               placeholder="The caption, hashtags and call to action…"
               className={`${inputCls} leading-[1.55]`}
+              mid={
+                <>
+                  <span>{caption.length.toLocaleString()} characters</span>
+                  <span className="flex flex-wrap justify-center gap-x-3">
+                    {channels.map((id) => {
+                      const c = CHANNELS.find((x) => x.id === id)!;
+                      const len = effectiveCaption(id).length;
+                      const over = len > c.captionLimit;
+                      return (
+                        <span key={id} className={over ? "is-over" : undefined}>
+                          {c.label} {len.toLocaleString()}/{c.captionLimit.toLocaleString()}
+                          {over ? " · too long" : ""}
+                        </span>
+                      );
+                    })}
+                  </span>
+                  <span className="wr__state">{keptText}</span>
+                </>
+              }
+              save={writerSave}
             />
             {channels.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-ui text-[12px]">
@@ -762,7 +926,7 @@ export default function PostEditor({
                     label={`${c.label} version`}
                     hint={`Leave blank to fall back to the main caption on ${c.label}.`}
                   >
-                    <AutoGrowTextarea
+                    <WriterTextarea
                       name={`caption_${c.id}`}
                       minRows={3}
                       value={overrides[c.id] ?? ""}
@@ -774,6 +938,17 @@ export default function PostEditor({
                       }
                       placeholder={`A ${c.label}-specific take, if it needs one…`}
                       className={`${inputCls} leading-[1.55]`}
+                      doneLabel="Back to the post"
+                      mid={
+                        <>
+                          <span className={(overrides[c.id] ?? "").length > c.captionLimit ? "is-over" : undefined}>
+                            {c.label} {(overrides[c.id] ?? "").length.toLocaleString()}/{c.captionLimit.toLocaleString()}
+                            {(overrides[c.id] ?? "").length > c.captionLimit ? " · too long" : ""}
+                          </span>
+                          <span className="wr__state">{keptText}</span>
+                        </>
+                      }
+                      save={writerSave}
                     />
                   </Field>
                 ))}
@@ -800,7 +975,9 @@ export default function PostEditor({
                 <Smartphone className="h-4 w-4" strokeWidth={2.25} />
                 Preview post
               </button>
-              <PendingButton disabled={pending || publishPending}>Save changes</PendingButton>
+              <span data-writer-save>
+                <PendingButton disabled={pending || publishPending}>Save changes</PendingButton>
+              </span>
             </div>
           </div>
         </Card>

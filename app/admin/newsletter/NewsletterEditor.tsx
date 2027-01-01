@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import {
   CalendarClock,
   CalendarX,
@@ -46,6 +46,9 @@ import {
   unscheduleNewsletter,
 } from "./actions";
 import { useToast } from "../Toaster";
+import { useCanEdit } from "../EditContext";
+import { WriterContext } from "../writer/WriterContext";
+import { clearBackup, isStale, readBackup, writeBackup } from "../writer/backup";
 
 type Status = "draft" | "scheduled" | "sending" | "sent";
 
@@ -61,6 +64,8 @@ export type NewsletterRow = {
   /** Editorial stage: early / polish / ready. See app/admin/stages.ts. */
   stage: string | null;
   scheduled_at: string | null;
+  /** When the saved copy last changed; the device backup is only applied over text that has not moved on since. */
+  updated_at?: string | null;
 };
 
 export type EditorTemplate = {
@@ -164,6 +169,77 @@ export default function NewsletterEditor({
   const dirty = !readOnly && serialize() !== baseline;
   useUnsavedGuard({ dirty, confirm });
 
+  // --- Typed text kept on this device ----------------------------------------
+  // Written on every change, so closing, reloading or a failed save never loses what was typed. It is only applied
+  // over the saved text when the saved text has not moved on since it was started; otherwise it is offered, never
+  // forced. See app/admin/writer/backup.ts.
+  type Kept = {
+    title: string;
+    subject: string;
+    preheader: string;
+    audience: NewsletterSegment;
+    scheduledLocal: string;
+    blocks: NewsletterBlock[];
+  };
+  const SCOPE = "newsletter";
+  const [keptState, setKeptState] = useState<"none" | "kept" | "failed">("none");
+  const [keptReady, setKeptReady] = useState(false);
+  // Bumped when a backup is put back, so the rich text editors (seeded once on mount) are rebuilt with it.
+  const [canvasKey, setCanvasKey] = useState(0);
+  const [notice, setNotice] = useState<null | { kind: "restored" } | { kind: "older"; copy: Kept }>(null);
+  const applyKept = (k: Kept) => {
+    setTitle(k.title);
+    setSubject(k.subject);
+    setPreheader(k.preheader);
+    setAudience(asNewsletterSegment(k.audience));
+    setScheduledLocal(k.scheduledLocal);
+    setBlocks(validateBlocks(k.blocks));
+    setCanvasKey((n) => n + 1);
+  };
+  const keptSign = (k: Kept) =>
+    JSON.stringify({
+      title: k.title,
+      subject: k.subject,
+      preheader: k.preheader,
+      audience: k.audience,
+      scheduledLocal: k.scheduledLocal,
+      blocks: validateBlocks(k.blocks),
+    });
+  useEffect(() => {
+    if (readOnly) return;
+    const server = serialize();
+    const mine = readBackup<Kept>(SCOPE, newsletter.id);
+    if (mine && keptSign(mine.data) === server) clearBackup(SCOPE, newsletter.id);
+    else if (mine && !isStale(mine, newsletter.updated_at)) {
+      applyKept(mine.data);
+      setNotice({ kind: "restored" });
+    } else if (mine) {
+      // The saved text is newer: keep showing that, and put the local copy aside rather than choosing for the user.
+      writeBackup(SCOPE, newsletter.id, mine, true);
+      clearBackup(SCOPE, newsletter.id);
+    }
+    const older = readBackup<Kept>(SCOPE, newsletter.id, true);
+    if (older && keptSign(older.data) !== server) setNotice((n) => n ?? { kind: "older", copy: older.data });
+    else if (older) clearBackup(SCOPE, newsletter.id, true);
+    setKeptReady(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!keptReady || readOnly) return;
+    if (!dirty) {
+      clearBackup(SCOPE, newsletter.id);
+      setKeptState("none");
+      return;
+    }
+    const ok = writeBackup<Kept>(SCOPE, newsletter.id, {
+      data: { title, subject, preheader, audience, scheduledLocal, blocks },
+      base: newsletter.updated_at ?? null,
+      at: Date.now(),
+    });
+    setKeptState(ok ? "kept" : "failed");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [keptReady, dirty, title, subject, preheader, audience, scheduledLocal, blocks]);
+
   const saveData = () => ({
     title,
     subject,
@@ -184,6 +260,17 @@ export default function NewsletterEditor({
       }
     });
   };
+
+  const canEdit = useCanEdit();
+  const writerCtx = useMemo(
+    () => ({
+      enabled: !readOnly && canEdit,
+      save: { run: onSave, pending },
+      stateText: keptState === "failed" ? "Not backed up" : dirty ? "Kept on this device" : "Saved",
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [readOnly, canEdit, pending, keptState, dirty, title, subject, preheader, audience, blocks],
+  );
 
   const onSaveTemplate = async () => {
     const name = await prompt({
@@ -458,7 +545,64 @@ export default function NewsletterEditor({
                 </div>
               )}
             </div>
-            <BlockCanvas blocks={blocks} onChange={readOnly ? () => {} : setBlocks} />
+            {notice && (
+              <div className="wr-notice" role="status">
+                {notice.kind === "restored" ? (
+                  <>
+                    <span>Your unsaved text from this device has been put back. Save the draft to keep it.</span>
+                    <SecondaryButton
+                      type="button"
+                      onClick={async () => {
+                        const ok = await confirm({
+                          title: "Go back to the saved version?",
+                          body: "Your unsaved changes on this device will be deleted.",
+                          confirmLabel: "Discard changes",
+                        });
+                        if (!ok) return;
+                        clearBackup(SCOPE, newsletter.id);
+                        applyKept({
+                          title: newsletter.title ?? "",
+                          subject: newsletter.subject ?? "",
+                          preheader: newsletter.preheader ?? "",
+                          audience: asNewsletterSegment(newsletter.audience),
+                          scheduledLocal: isoToLocalInput(newsletter.scheduled_at),
+                          blocks: validateBlocks(newsletter.blocks),
+                        });
+                        setNotice(null);
+                      }}
+                    >
+                      Discard
+                    </SecondaryButton>
+                  </>
+                ) : (
+                  <>
+                    <span>A newer version was saved since this older copy on this device was typed. The saved text is showing.</span>
+                    <SecondaryButton
+                      type="button"
+                      onClick={() => {
+                        applyKept(notice.copy);
+                        clearBackup(SCOPE, newsletter.id, true);
+                        setNotice(null);
+                      }}
+                    >
+                      Use the older copy
+                    </SecondaryButton>
+                    <SecondaryButton
+                      type="button"
+                      onClick={() => {
+                        clearBackup(SCOPE, newsletter.id, true);
+                        setNotice(null);
+                      }}
+                    >
+                      Delete it
+                    </SecondaryButton>
+                  </>
+                )}
+              </div>
+            )}
+            <WriterContext.Provider value={writerCtx}>
+              <BlockCanvas key={canvasKey} blocks={blocks} onChange={readOnly ? () => {} : setBlocks} />
+            </WriterContext.Provider>
           </section>
         </div>
 

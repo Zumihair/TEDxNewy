@@ -12,6 +12,7 @@ import { NAV_GROUPS } from "../../../admin/nav-config";
 import EventsTable, { type EventRow } from "../../../admin/events/EventsTable";
 import { Field, Meter, Segmented } from "@/components/ds";
 import BrandPortal from "@/components/team-brand/BrandPortal";
+import PostEditor from "../../../admin/socials/[id]/PostEditor";
 import NewsletterEditor from "../../../admin/newsletter/NewsletterEditor";
 import SubmissionsTable from "../../../admin/SubmissionsTable";
 import TemplateEditor from "@/components/team-brand/TemplateEditor";
@@ -160,10 +161,10 @@ export default async function AdminPreview({ params }: { params: Promise<{ slug?
   const { slug } = await params;
   const key = slug?.[0] ?? "home";
   const group = NAV_GROUPS.find((g) => g.key === key);
-  const special = ["sample", "brand", "template", "access", "comms-dash", "newsletter-edit", "submissions", "campaigns", "talks", "speakers", "sponsors", "compose", "graphic", "deck", "templates", "tickets", "studio", "people", "grants", "grant", "grant-library", "volunteer-roles"].includes(key);
+  const special = ["sample", "brand", "template", "access", "comms-dash", "newsletter-edit", "socials-post", "submissions", "campaigns", "talks", "speakers", "sponsors", "compose", "graphic", "deck", "templates", "tickets", "studio", "people", "grants", "grant", "grant-library", "volunteer-roles"].includes(key);
   if (!group && !special) notFound();
   const activeKey =
-    ["sample", "comms-dash", "newsletter-edit", "campaigns", "compose", "graphic", "people"].includes(key) ? "comms"
+    ["sample", "comms-dash", "newsletter-edit", "socials-post", "campaigns", "compose", "graphic", "people"].includes(key) ? "comms"
     : key === "submissions" || key === "volunteer-roles" ? "inbox"
     : ["brand", "template", "deck", "templates", "studio"].includes(key) ? "library"
     : key === "access" ? "settings"
@@ -280,6 +281,31 @@ export default async function AdminPreview({ params }: { params: Promise<{ slug?
             templates={[]}
             subscriberCount={1284}
             staticPreviewHtml={'<body style="font-family:Inter,sans-serif;margin:0;background:#fff"><div style="max-width:520px;margin:24px auto;padding:0 20px"><img src="/brand/media/TEDxNewy-Standard-black.png" height="28" alt=""/><h1 style="font-size:28px;margin:28px 0 8px">One week to go</h1><p style="color:#555">Signal, Saturday 24 October</p><p>Doors open at 1:30pm at the Conservatorium of Music.</p></div></body>'}
+          />
+        </div>
+      ) : key === "socials-post" ? (
+        <div className="adm-stack">
+          <PageHeader title="Speaker reveal 1 of 3" description="Sample post. Nothing here is saved." backHref="/dev/admin-preview/graphic" />
+          <PostEditor
+            post={{
+              id: "sample-post",
+              created_at: "2026-10-01T00:00:00Z",
+              updated_at: "2026-10-02T00:00:00Z",
+              created_by: null,
+              title: "Speaker reveal 1 of 3",
+              caption: "Meet the first speaker on the Signal stage.\n\nShe has spent twenty years listening to what a city remembers, and she has a lot to say about what it forgets.\n\nTickets on sale now. Link in bio.\n\n#TEDxNewy #Signal",
+              channel_captions: { linkedin: "Meet our first Signal speaker. Twenty years of listening to what a city remembers, and what it forgets." },
+              channels: ["instagram", "linkedin"],
+              status: "draft",
+              stage: "polish",
+              status_note: null,
+              publish_at: null,
+              posted_at: null,
+              posted_by: null,
+              channel_results: {},
+            }}
+            media={[]}
+            connections={[]}
           />
         </div>
       ) : key === "campaigns" ? (
