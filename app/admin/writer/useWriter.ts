@@ -124,6 +124,10 @@ export function useWriter(ref: RefObject<HTMLElement | null>, enabled: boolean) 
       const up = tallest - height() > KEYBOARD;
       if (up) seen = true;
       box.style.top = `${vv?.offsetTop ?? 0}px`;
+      // Size to the real visible width too, so page overflow can never widen the overlay.
+      box.style.left = `${vv?.offsetLeft ?? 0}px`;
+      box.style.right = "auto";
+      box.style.width = `${vv?.width ?? window.innerWidth}px`;
       box.style.height = `${height()}px`;
       box.classList.toggle("is-typing", up);
       cancelAnimationFrame(raf);
@@ -185,7 +189,7 @@ export function useWriter(ref: RefObject<HTMLElement | null>, enabled: boolean) 
       el.removeEventListener("focus", onFocus);
       el.removeEventListener("input", onInput);
       document.removeEventListener("visibilitychange", onHide);
-      box.style.top = box.style.height = "";
+      box.style.top = box.style.height = box.style.left = box.style.right = box.style.width = "";
       box.classList.remove("is-typing");
       // iOS can leave the page nudged up after the keyboard. Put it back where the editor was, not at the top.
       window.scrollTo(0, scrollY.current);
