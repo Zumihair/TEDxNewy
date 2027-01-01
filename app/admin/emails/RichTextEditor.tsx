@@ -14,6 +14,9 @@ import {
   Underline,
 } from "lucide-react";
 import { useConfirm } from "../ConfirmDialog";
+import { useWriter } from "../writer/useWriter";
+import { WriterBar, WriterFoot } from "../writer/WriterBars";
+import { useWriterContext } from "../writer/WriterContext";
 
 /**
  * Small WYSIWYG editor for the Compose body. A contentEditable surface plus a
@@ -49,11 +52,18 @@ export default function RichTextEditor({
   const [html, setHtml] = useState(initialHtml);
   const [align, setAlign] = useState<Align>("left");
   const { prompt, dialogs } = useConfirm();
+  // Full-screen writing on phones, only inside an editor that turned it on (see WriterContext).
+  const wctx = useWriterContext();
+  const writer = useWriter(ref, !!wctx?.enabled);
+  const [chars, setChars] = useState(0);
 
   // Seed the editable surface once on mount. React must not manage its
   // children (it can't, for contentEditable), so we set innerHTML directly.
   useEffect(() => {
-    if (ref.current) ref.current.innerHTML = initialHtml;
+    if (ref.current) {
+      ref.current.innerHTML = initialHtml;
+      setChars(ref.current.textContent?.length ?? 0);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -85,6 +95,7 @@ export default function RichTextEditor({
   const sync = () => {
     const v = ref.current?.innerHTML ?? "";
     setHtml(v);
+    setChars(ref.current?.textContent?.length ?? 0);
     onChange?.(v);
     refreshAlign();
   };
@@ -130,11 +141,38 @@ export default function RichTextEditor({
   const isEmpty =
     html.replace(/<[^>]*>/g, "").replace(/&nbsp;/gi, "").trim() === "";
 
+  const saveButton = wctx?.save ? (
+    <button
+      type="button"
+      className="tx-btn tx-btn--auto"
+      disabled={wctx.save.pending}
+      onClick={wctx.save.run}
+    >
+      {wctx.save.pending ? "Saving…" : "Save"}
+    </button>
+  ) : undefined;
+
   return (
     <>
       {dialogs}
-      <div className="overflow-hidden rounded-[var(--radius-md)] border border-[rgba(0,0,0,0.15)] bg-white focus-within:border-[#e62b1e]/40 focus-within:ring-2 focus-within:ring-[#e62b1e]/20">
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-[rgba(0,0,0,0.10)] bg-[rgba(0,0,0,0.02)] px-2 py-1.5">
+      <div className={`wr overflow-hidden rounded-[var(--radius-md)] border border-[rgba(0,0,0,0.15)] bg-white focus-within:border-[#e62b1e]/40 focus-within:ring-2 focus-within:ring-[#e62b1e]/20${writer.full ? " wr--full" : ""}`}>
+      {writer.full && (
+        <WriterBar
+          bar={writer.bar}
+          onDone={writer.close}
+          mid={
+            <>
+              <span>{chars.toLocaleString()} characters</span>
+              <span className="wr__state">{wctx?.stateText}</span>
+            </>
+          }
+          save={saveButton}
+        />
+      )}
+      <div
+        {...(writer.full ? writer.bar : {})}
+        className="wr__tools flex flex-wrap items-center gap-0.5 border-b border-[rgba(0,0,0,0.10)] bg-[rgba(0,0,0,0.02)] px-2 py-1.5"
+      >
         <Btn label="Bold" onClick={() => exec("bold")}>
           <Bold className="h-4 w-4" strokeWidth={2.5} />
         </Btn>
@@ -182,7 +220,7 @@ export default function RichTextEditor({
         </Btn>
       </div>
 
-      <div className="relative">
+      <div className="wr__surface relative">
         <div
           ref={ref}
           contentEditable
@@ -192,9 +230,12 @@ export default function RichTextEditor({
           aria-label="Message"
           onInput={sync}
           onBlur={sync}
-          onFocus={refreshAlign}
+          onFocus={() => {
+            refreshAlign();
+            writer.open();
+          }}
           onPaste={onPaste}
-          className="min-h-[220px] w-full px-4 py-3 text-[14.5px] leading-[1.6] text-[#000000] focus:outline-none [&_a]:text-[#e62b1e] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6"
+          className="wr-text min-h-[220px] w-full px-4 py-3 text-[14.5px] leading-[1.6] text-[#000000] focus:outline-none [&_a]:text-[#e62b1e] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6"
         />
         {isEmpty && placeholder && (
           <div className="pointer-events-none absolute left-4 top-3 text-[14.5px] text-[#8a7e74]/60">
@@ -204,6 +245,9 @@ export default function RichTextEditor({
       </div>
 
       <input type="hidden" name={name} value={html} />
+      {writer.full && (
+        <WriterFoot bar={writer.bar} onDone={writer.close} label="Back to the email" save={saveButton} />
+      )}
       </div>
     </>
   );
