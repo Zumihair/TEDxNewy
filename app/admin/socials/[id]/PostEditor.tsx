@@ -670,7 +670,7 @@ export default function PostEditor({
 
           {notes && <ReadOnlyField label="Notes">{notes}</ReadOnlyField>}
 
-          <div className="flex items-center justify-between gap-3 border-t border-[rgba(0,0,0,0.08)] pt-5">
+          <div className="adm-actionrow flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(0,0,0,0.08)] pt-5">
             <button
               type="button"
               onClick={handleDeletePost}
@@ -679,7 +679,7 @@ export default function PostEditor({
               <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} />
               Delete post
             </button>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setPreviewOpen(true)}
@@ -957,7 +957,7 @@ export default function PostEditor({
 
           <input type="hidden" name="notes" value={notes} />
 
-          <div className="flex items-center justify-between gap-3 border-t border-[rgba(0,0,0,0.08)] pt-5">
+          <div className="adm-actionrow flex flex-wrap items-center justify-between gap-3 border-t border-[rgba(0,0,0,0.08)] pt-5">
             <button
               type="button"
               onClick={handleDeletePost}
@@ -966,7 +966,7 @@ export default function PostEditor({
               <Trash2 className="h-3.5 w-3.5" strokeWidth={2.25} />
               Delete post
             </button>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => setPreviewOpen(true)}
